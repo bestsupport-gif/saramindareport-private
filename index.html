@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<!-- 
+  © 2026 Saramin. All rights reserved.
+  이 대시보드는 사람인 광고주 전용으로 제작되었습니다. 무단 복제·재배포·상업적 재사용을 금지합니다.
+  build-fingerprint: saramin-da-cpi-dashboard-2026
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사람인 DA·CPI 통합 리포트</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"></script>
+<style>
+<style>
+:root{
+  --bg:#F4F7FE;
+  --surface:#FFFFFF;
+  --border:#E6ECF7;
+  --text:#0F1A33;
+  --text-sub:#5A6785;
+  --text-faint:#93A0B8;
+  --primary:#2F6BFF;
+  --primary-dark:#1B4FD8;
+  --primary-tint:#E8F0FF;
+  --shadow:0 1px 2px rgba(15,26,51,.04), 0 8px 24px rgba(15,26,51,.06);
+  --shadow-hi:0 8px 18px rgba(15,26,51,.06), 0 22px 48px rgba(47,107,255,.14);
+  --grid-line:#EEF2FA;
+  --good:#0F9D58;
+  --bad:#BB240A;
+  --radius:20px;
+
+  --accent-red:#E0472B;
+  --accent-navy:#2F6BFF;
+  --accent-sand:#E5DBD1;
+  --accent-yellow:#EDCC4D;
+  --accent-brown:#623F1B;
+
+  --c-saramin:#2F6BFF;
+  --c-jobkorea:#F2643C;
+  --c-wanted:#F2B134;
+  --c-incruit:#7C5CFF;
+  --c-remember:#14B8A6;
+  --c-wishket:#8B98AE;
+  --c-albamon:#DB6FA6;
+  --c-albachunkuk:#37A76F;
+  --c-dongnae:#B08968;
+  --c-geupgu:#6E86B8;
+  --c-jobplanet:#A0724A;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Apple SD Gothic Neo","Helvetica Neue",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+}
+.app{display:flex;min-height:100vh;}
+
+/* ---------- Sidebar ---------- */
+.sidebar{
+  width:236px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);
+  padding:22px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px 10px;}
+.brand-mark{
+  width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--primary),#5B4A9E);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;
+  letter-spacing:-0.5px;
+}
+.brand-name{font-size:15px;font-weight:700;line-height:1.2;}
+.brand-sub{font-size:11px;color:var(--text-faint);font-weight:400;}
+
+.nav{list-style:none;margin:6px 0 0 0;padding:0;display:flex;flex-direction:column;gap:2px;}
+.nav-label{font-size:11px;color:var(--text-faint);font-weight:600;letter-spacing:0.06em;padding:14px 12px 6px;text-transform:uppercase;}
+.nav-label.src-tag{
+  display:flex;align-items:center;gap:6px;margin:16px 8px 8px;padding:0 14px;height:34px;border-radius:10px;
+  color:#fff;font-size:12px;font-weight:700;letter-spacing:.01em;text-transform:none;width:calc(100% - 16px);
+}
+.nav-label.src-tag.kc{background:#2F6BFF;}
+.nav-label.src-tag.mi{background:#2F6BFF;}
+.src-badge{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#fff;
+  padding:3px 9px;border-radius:100px;vertical-align:middle;margin-left:8px;letter-spacing:.01em;
+}
+.src-badge.kc{background:var(--accent-navy);}
+.src-badge.mi{background:#2F6BFF;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;
+  font-size:13.5px;font-weight:500;color:var(--text-sub);transition:background .15s,color .15s;
+  user-select:none;
+}
+.nav-item:hover{background:var(--bg);color:var(--text);}
+.nav-item{color:#B4BDCC;}
+.nav-item.active{background:transparent;color:var(--primary);font-weight:700;box-shadow:none;}
+.nav-item:hover{background:transparent;color:var(--primary-dark);}
+.nav-item .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:0;transition:opacity .15s;}
+.nav-item.active .dot{opacity:1;background:var(--primary);}
+.nav-icon{width:17px;text-align:center;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nav-icon svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+
+.sidebar-foot{margin-top:18px;padding:12px;border-radius:12px;background:var(--bg);font-size:11px;color:var(--text-faint);line-height:1.6;}
+
+/* ---------- Main ---------- */
+.main{flex:1;min-width:0;padding:26px 34px 60px;}
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px;gap:16px;flex-wrap:wrap;}
+.page-title{font-size:22px;font-weight:700;letter-spacing:-0.3px;}
+.page-desc{font-size:13px;color:var(--text-sub);margin-top:4px;}
+.updated-chip{
+  font-size:11.5px;color:var(--text-sub);background:var(--surface);border:1px solid var(--border);
+  padding:7px 12px;border-radius:100px;font-weight:500;white-space:nowrap;
+}
+
+.section{display:none;}
+.section.active{display:block;animation:sectionIn .42s cubic-bezier(.22,1,.36,1);}
+@keyframes sectionIn{from{opacity:0;transform:translateX(22px);}to{opacity:1;transform:translateX(0);}}
+
+.grid{display:grid;gap:16px;}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+@media(max-width:1100px){.grid-4{grid-template-columns:repeat(2,1fr);}.grid-3{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:640px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr;}}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 20px;box-shadow:0 1px 2px rgba(34,27,22,.03), 0 6px 20px rgba(34,27,22,.04);
+}
+.card-title{font-size:13px;font-weight:600;color:var(--text);}
+.card-sub{font-size:11.5px;color:var(--text-faint);margin-top:2px;}
+
+/* KPI cards */
+.kpi{padding:20px 22px;}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;}
+.kpi-label{font-size:12.5px;color:var(--text-sub);font-weight:500;}
+.kpi-badge{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.02);}
+.kpi-value{font-size:26px;font-weight:700;letter-spacing:-0.5px;margin-top:10px;}
+.kpi-value span{font-size:13px;font-weight:500;color:var(--text-faint);margin-left:2px;}
+.kpi-delta{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;margin-top:8px;padding:3px 8px;border-radius:100px;}
+.kpi-delta.up{color:var(--accent-red);background:#FBE7E2;}
+.kpi-delta.down{color:var(--accent-navy);background:var(--primary-tint);}
+.kpi-delta.flat{color:var(--text-faint);background:var(--bg);}
+.kpi-delta-row{display:flex;flex-wrap:wrap;gap:6px;}
+.kpi-foot{font-size:11px;color:var(--text-faint);margin-top:8px;}
+.kpi-split{margin-top:6px;}
+.kpi-split-row{padding:10px 0;border-top:1px solid var(--border);}
+.kpi-split-row:first-child{border-top:none;padding-top:4px;}
+.kpi-split-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.kpi-split-label{font-size:11px;font-weight:600;color:var(--text-faint);letter-spacing:.03em;text-transform:uppercase;}
+.kpi-split-value{font-size:20px;font-weight:700;letter-spacing:-0.4px;}
+.kpi-split-value span{font-size:12px;font-weight:500;color:var(--text-faint);margin-left:2px;}
+
+.insight-list{display:flex;flex-direction:column;gap:10px;}
+.insight-item{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:var(--bg);}
+.insight-tag{
+  font-size:10.5px;font-weight:700;color:#fff;background:var(--primary);padding:3px 8px;border-radius:6px;
+  white-space:nowrap;margin-top:1px;
+}
+.insight-text{font-size:12.8px;line-height:1.55;color:var(--text);}
+.insight-text b{color:var(--primary-dark);}
+
+.section-row{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px;flex-wrap:wrap;gap:10px;}
+.section-row h3{font-size:15px;font-weight:700;margin:0;}
+.section-row .hint{font-size:11.5px;color:var(--text-faint);}
+
+/* Tabs / segmented control */
+.segmented{display:inline-flex;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;}
+.segmented button{
+  border:none;background:transparent;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--text-sub);
+  border-radius:8px;cursor:pointer;font-family:inherit;
+}
+.segmented button.active{background:var(--surface);color:var(--primary-dark);box-shadow:0 1px 3px rgba(20,26,46,.08);}
+
+.range-picker{display:inline-flex;align-items:center;gap:6px;}
+.range-select{
+  appearance:none;-webkit-appearance:none;
+  background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:6px 26px 6px 10px;font-size:12.5px;font-weight:600;color:var(--text);
+  font-family:inherit;cursor:pointer;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%236B7280'/></svg>");
+  background-repeat:no-repeat;background-position:right 9px center;
+}
+.range-select:focus{outline:2px solid var(--primary-tint);border-color:var(--primary);}
+.range-tilde{color:var(--text-faint);font-size:12px;font-weight:600;}
+.text-input{
+  background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--text);
+  font-family:inherit;
+}
+.text-input:focus{outline:2px solid var(--primary-tint);border-color:var(--primary);}
+
+.upload-btn{
+  display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;
+  background:var(--primary);color:#fff;font-size:13px;font-weight:600;border:none;cursor:pointer;
+  font-family:inherit;
+}
+.upload-btn:hover{background:var(--primary-dark);}
+.upload-btn:disabled{background:var(--border);color:var(--text-faint);cursor:not-allowed;}
+.upload-btn.secondary{background:var(--surface);color:var(--text);border:1px solid var(--border);}
+.upload-btn.secondary:hover{background:var(--bg);}
+.raw-drop{
+  border:1.5px dashed var(--border);border-radius:12px;padding:26px;text-align:center;
+  color:var(--text-faint);font-size:12.5px;transition:.15s;
+}
+.raw-drop.drag{border-color:var(--primary);background:var(--primary-tint);}
+.raw-log{
+  margin-top:14px;font-size:12px;color:var(--text-sub);background:var(--bg);border-radius:10px;
+  padding:12px 14px;line-height:1.7;white-space:pre-wrap;display:none;
+}
+.raw-log.show{display:block;}
+.raw-log.error{color:var(--bad);background:#FDEAEC;}
+.status-pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:4px 10px;
+  border-radius:100px;background:var(--bg);color:var(--text-faint);
+}
+.status-pill.ok{background:#E7F7EE;color:#0F9D58;}
+
+.legend-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:100px;
+  border:1px solid var(--border);font-size:11.5px;font-weight:600;color:var(--text-sub);cursor:pointer;
+  background:var(--surface);transition:.12s;
+}
+.chip .sw{width:8px;height:8px;border-radius:50%;background:var(--c);}
+.chip.active{color:#fff;border-color:transparent;}
+.chip.active{background:var(--c);}
+.chip.dim{opacity:.45;}
+.chip:not(.active){border-style:dashed;}
+.chip:not(.active):hover{border-style:solid;border-color:var(--c);color:var(--text);background:var(--bg);}
+.chip .plus{font-size:12px;font-weight:700;color:var(--text-faint);line-height:1;margin-right:-1px;}
+.chip:not(.active):hover .plus{color:var(--c);}
+.legend-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.legend-hint{font-size:11.5px;color:var(--text-faint);font-weight:500;}
+.legend-hint b{color:var(--primary);font-weight:700;}
+.legend-bulk{display:flex;gap:6px;margin-left:auto;}
+.legend-bulk button{
+  border:1px solid var(--border);background:var(--surface);color:var(--text-sub);border-radius:100px;
+  padding:4px 11px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s;
+}
+.legend-bulk button:hover{color:var(--primary-dark);border-color:var(--primary);background:var(--primary-tint);}
+.legend-chips{margin-top:8px;}
+
+.chart-wrap{position:relative;height:320px;margin-top:6px;}
+.chart-wrap.short{height:250px;}
+
+table.data-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+table.data-table th{
+  text-align:right;font-weight:600;color:var(--text-faint);font-size:11px;padding:8px 10px;
+  border-bottom:1px solid var(--border);white-space:nowrap;text-transform:uppercase;letter-spacing:.03em;
+}
+table.data-table th:first-child, table.data-table td:first-child{
+  text-align:left;position:sticky;left:0;background:var(--surface);z-index:2;
+  box-shadow:1px 0 0 var(--border);
+}
+table.data-table th:first-child{background:var(--surface);z-index:3;}
+table.data-table td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;}
+table.data-table tr:last-child td{border-bottom:none;}
+table.data-table tr.highlight td{background:var(--primary-tint);font-weight:700;color:var(--primary-dark);}
+table.data-table tr.highlight td:first-child{background:var(--primary-tint);}
+table.data-table tr.total td{font-weight:700;background:var(--bg);}
+table.data-table tr.total td:first-child{background:var(--bg);}
+.table-scroll{overflow-x:auto;}
+
+.rank-row{display:flex;align-items:center;gap:10px;padding:9px 0;}
+.rank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;}
+.rk-panel{border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column;}
+.rk-head{display:flex;align-items:baseline;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg);}
+.rk-dev{font-size:13px;font-weight:700;letter-spacing:-0.2px;}
+.rk-store{font-size:11px;color:var(--text-faint);font-weight:500;}
+.rk-list{display:flex;flex-direction:column;}
+.rk-row{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border);}
+.rk-row:last-child{border-bottom:none;}
+.rk-row.me{background:var(--primary-tint);}
+.rk-no{width:26px;flex-shrink:0;text-align:center;font-size:12px;font-weight:700;color:var(--text-faint);font-variant-numeric:tabular-nums;}
+.rk-no.top{color:#fff;background:var(--primary);border-radius:7px;padding:3px 0;}
+.rk-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.rk-name{font-size:13px;font-weight:600;color:var(--text);}
+.rk-row.me .rk-name{color:var(--primary-dark);font-weight:700;}
+.rk-delta{margin-left:auto;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:100px;}
+.rk-delta.up{color:var(--accent-red);background:rgba(214,69,69,.10);}
+.rk-delta.down{color:var(--accent-navy);background:rgba(46,74,138,.10);}
+.rk-delta.flat{color:var(--text-faint);background:var(--bg);}
+.rk-empty{padding:28px 16px;text-align:center;font-size:12.5px;color:var(--text-faint);font-weight:500;}
+.rk-out{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-top:1px solid var(--border);background:var(--bg);margin-top:auto;}
+.rk-out-label{font-size:10.5px;font-weight:600;color:var(--text-faint);letter-spacing:.04em;text-transform:uppercase;flex-shrink:0;padding-top:3px;}
+.rk-out-list{display:flex;flex-wrap:wrap;gap:6px;}
+.rk-out-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;color:var(--text-sub);background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:3px 9px;}
+.rk-out-chip i{width:6px;height:6px;border-radius:50%;display:block;}
+.rk-out-chip.me{color:var(--primary-dark);border-color:var(--primary);font-weight:700;}
+.rank-idx{width:20px;font-size:12px;font-weight:700;color:var(--text-faint);}
+.rank-name{width:88px;font-size:12.5px;font-weight:600;flex-shrink:0;}
+.rank-bar-bg{flex:1;height:9px;background:var(--bg);border-radius:5px;overflow:hidden;}
+.rank-bar{height:100%;border-radius:5px;}
+.rank-val{width:96px;text-align:right;font-size:12px;font-weight:600;color:var(--text-sub);flex-shrink:0;}
+
+.two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;}
+@media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+
+.note{font-size:11.5px;color:var(--text-faint);line-height:1.6;margin-top:10px;}
+.small-donut-wrap{display:flex;align-items:center;gap:16px;}
+.donut-legend{display:flex;flex-direction:column;gap:8px;font-size:12px;}
+.donut-legend .li{display:flex;align-items:center;gap:7px;}
+.donut-legend .sw{width:9px;height:9px;border-radius:3px;}
+.donut-legend b{margin-left:auto;font-weight:700;}
+
+.footer-note{margin-top:36px;padding:16px 20px;border-radius:12px;background:var(--surface);border:1px dashed var(--border);font-size:11.5px;color:var(--text-faint);line-height:1.7;}
+
+::-webkit-scrollbar{height:8px;width:8px;}
+::-webkit-scrollbar-thumb{background:#D7DBE4;border-radius:10px;}
+
+@media(max-width:900px){
+  .app{flex-direction:column;}
+  .sidebar{width:100%;height:auto;position:relative;border-right:none;border-bottom:1px solid var(--border);}
+  .nav{flex-direction:row;overflow-x:auto;}
+  .nav-label{display:none;}
+  .main{padding:20px;}
+}
+/* ================= v6 : tone & interaction ================= */
+html[data-theme="dark"]{
+  --bg:#0C1424;
+  --surface:#141E33;
+  --border:#243352;
+  --text:#E9EFFC;
+  --text-sub:#9EACC9;
+  --text-faint:#6E7D9B;
+  --primary:#5B8CFF;
+  --primary-dark:#8AAEFF;
+  --primary-tint:#1C2B4A;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.34);
+  --shadow-hi:0 10px 22px rgba(0,0,0,.36), 0 24px 52px rgba(0,0,0,.44);
+  --grid-line:#22304C;
+  --accent-sand:#243352;
+}
+html{transition:background .3s ease;}
+body{transition:background .3s ease,color .3s ease;}
+.card,.sidebar,.segmented,.updated-chip,.chip,.text-input,.range-select{transition:background .3s ease,border-color .3s ease,color .3s ease,transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease;}
+
+.card{box-shadow:var(--shadow);}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hi);border-color:color-mix(in oklab,var(--primary) 22%,var(--border));}
+.card.kpi{position:relative;overflow:hidden;}
+.card.kpi::after{
+  content:"";position:absolute;inset:auto -30% -60% auto;width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in oklab,var(--primary) 16%,transparent),transparent 70%);
+  opacity:0;transition:opacity .35s ease;pointer-events:none;
+}
+.card.kpi:hover::after{opacity:1;}
+.kpi-badge{background:linear-gradient(135deg,var(--primary-tint),var(--surface))!important;transition:transform .3s cubic-bezier(.22,1,.36,1);}
+.card.kpi:hover .kpi-badge{transform:scale(1.12) rotate(-6deg);}
+.kpi-split-value{font-variant-numeric:tabular-nums;}
+
+.rv{opacity:0;transform:translateY(16px);}
+.rv.in{opacity:1;transform:none;transition:opacity .55s ease,transform .6s cubic-bezier(.22,1,.36,1);}
+
+.rank-bar{width:0;transform-origin:left center;transition:width .85s cubic-bezier(.22,1,.36,1);}
+.rank-row{border-radius:10px;padding-left:8px;padding-right:8px;transition:background .2s ease;}
+.rank-row:hover{background:var(--bg);}
+.rank-val{font-variant-numeric:tabular-nums;}
+
+.side-ctrl{display:flex;gap:6px;padding:0 10px 12px;}
+
+/* Competitor news calendar */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.cal-weekday{text-align:center;font-size:11px;font-weight:600;color:var(--text-faint);padding:4px 0;text-transform:uppercase;}
+.cal-day{
+  min-height:78px;border-radius:10px;background:var(--bg);border:1px solid transparent;
+  padding:5px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:2px;overflow:hidden;
+}
+.cal-day:hover{border-color:var(--border);background:var(--surface);}
+.cal-day.today{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset;}
+.cal-day.selected{background:var(--primary-tint);}
+.cal-day.empty{background:transparent;cursor:default;}
+.cal-day.empty:hover{border-color:transparent;background:transparent;}
+.cal-day-num{font-size:11px;font-weight:600;color:var(--text-sub);flex-shrink:0;}
+.cal-day.today .cal-day-num{color:var(--primary);}
+.cal-issue-lines{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.cal-issue-line{display:flex;align-items:center;gap:3px;min-width:0;}
+.cal-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.cal-issue-text{font-size:9px;color:#5B5348;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.cal-day-more{font-size:9.5px;color:var(--text-faint);font-weight:600;margin-top:1px;}
+.upload-btn:disabled, .upload-btn.secondary:disabled{opacity:.35;cursor:not-allowed;}
+
+.news-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.news-item:last-child{border-bottom:none;}
+.news-item-tag{
+  flex-shrink:0;font-size:10.5px;font-weight:700;color:#fff;padding:3px 9px;border-radius:100px;
+  white-space:nowrap;margin-top:2px;
+}
+.news-item-body{flex:1;min-width:0;}
+.news-item-title{font-size:13px;font-weight:600;color:var(--text);text-decoration:none;line-height:1.4;}
+.news-item-title:hover{text-decoration:underline;}
+.news-item-meta{font-size:11px;color:var(--text-faint);margin-top:4px;}
+.sentiment-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;margin-left:6px;vertical-align:middle;}
+.sentiment-badge.positive{background:#FBE7E2;color:var(--accent-red);}
+.sentiment-badge.negative{background:var(--primary-tint);color:var(--accent-navy);}
+.ctrl-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:10px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text-sub);cursor:pointer;
+  font-family:inherit;font-size:12px;font-weight:600;transition:.18s;
+}
+.ctrl-btn:hover{background:var(--primary-tint);color:var(--primary-dark);border-color:transparent;}
+.sidebar{transition:width .32s cubic-bezier(.22,1,.36,1);}
+.app.collapsed .sidebar{width:74px;padding-left:10px;padding-right:10px;}
+.app.collapsed .sidebar .brand img,
+.app.collapsed .brand-sub,
+.app.collapsed .nav-label,
+.app.collapsed .sidebar-foot,
+.app.collapsed .nav-item .label{display:none;}
+.app.collapsed .nav-item{justify-content:center;padding:12px 0;}
+.app.collapsed .nav-item .dot{display:none;}
+.app.collapsed .side-ctrl{flex-direction:column;}
+.nav-item .label{white-space:nowrap;overflow:hidden;}
+
+.chart-wrap canvas{transition:opacity .3s ease;}
+.segmented button{transition:background .2s ease,color .2s ease,box-shadow .2s ease;}
+.segmented button.active{background:var(--surface);color:var(--primary);}
+.upload-btn{transition:transform .18s ease,background .2s ease;}
+.upload-btn:hover{transform:translateY(-1px);}
+table.data-table tbody tr:hover td{background:var(--bg);}
+table.data-table tbody tr:hover td:first-child{background:var(--bg);}
+table.data-table tr.highlight:hover td,
+table.data-table tr.highlight:hover td:first-child{background:var(--primary-tint);}
+table.data-table td:first-child{z-index:5;}
+table.data-table th:first-child{z-index:6;}
+.card.table-scroll:hover{transform:none;}
+.table-scroll{overscroll-behavior-x:contain;}
+/* 가로 스크롤 시 좌측 여백으로 숫자가 비쳐 보이지 않도록 패딩을 셀로 옮김 */
+.card.table-scroll{padding-left:0;padding-right:0;}
+.card.table-scroll table.data-table th:first-child,
+.card.table-scroll table.data-table td:first-child{padding-left:20px;}
+.card.table-scroll table.data-table th:last-child,
+.card.table-scroll table.data-table td:last-child{padding-right:20px;}
+a{color:var(--primary);} a:hover{color:var(--primary-dark);}
+</style>
+
+
+/* ---- placeholder / empty-state (신규 추가) ---- */
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:56px 24px;color:var(--text-faint);
+}
+.empty-state-icon{font-size:32px;margin-bottom:14px;opacity:.5;}
+.empty-state-title{font-size:14px;font-weight:800;color:var(--text-sub);margin-bottom:6px;}
+.empty-state-desc{font-size:12.5px;line-height:1.6;max-width:420px;}
+.media-badge{
+  display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
+  padding:4px 10px;border-radius:100px;background:var(--bg);color:var(--text-sub);
+  border:1px solid var(--border);
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand" style="flex-direction:column;align-items:flex-start;gap:7px;padding:6px 10px 18px 10px;">
+      <div class="brand-name" style="font-size:16px;font-weight:800;">사람인 DA·CPI 리포트</div>
+      <div class="brand-sub" style="margin-left:1px;">매체별 광고 성과 통합 대시보드</div>
+    </div>
+    <div class="side-ctrl">
+      <button class="ctrl-btn" id="collapseBtn" title="사이드바 접기">⇤ <span class="label">접기</span></button>
+      <button class="ctrl-btn" id="themeBtn" title="다크모드 전환">🌙</button>
+    </div>
+    <ul class="nav" id="nav">
+      <div class="nav-label">현황</div>
+      <li class="nav-item active" data-section="overview"><span class="nav-icon">▤</span><span class="label">Summary</span><span class="dot"></span></li>
+
+      <div class="nav-label src-tag kc">CPI</div>
+      <li class="nav-item" data-section="cpi-asa"><span class="nav-icon">🍎</span><span class="label">ASA (Apple Search Ads)</span><span class="dot"></span></li>
+      <li class="nav-item" data-section="cpi-google"><span class="nav-icon">🔍</span><span class="label">Google Ads</span><span class="dot"></span></li>
+
+      <div class="nav-label src-tag mi">DA</div>
+      <li class="nav-item" data-section="da-meta-store"><span class="nav-icon">📘</span><span class="label">Meta(사람인스토어)</span><span class="dot"></span></li>
+      <li class="nav-item" data-section="da-meta-install"><span class="nav-icon">📘</span><span class="label">Meta(Install)</span><span class="dot"></span></li>
+      <li class="nav-item" data-section="da-criteo"><span class="nav-icon">🎯</span><span class="label">Criteo</span><span class="dot"></span></li>
+      <li class="nav-item" data-section="da-appier"><span class="nav-icon">🎮</span><span class="label">Appier</span><span class="dot"></span></li>
+      <li class="nav-item" data-section="da-inmobi"><span class="nav-icon">📲</span><span class="label">Inmobi</span><span class="dot"></span></li>
+      <li class="nav-item" data-section="da-rtbhouse"><span class="nav-icon">🖥️</span><span class="label">RTBH</span><span class="dot"></span></li>
+      <li class="nav-item" data-section="da-taboola"><span class="nav-icon">📰</span><span class="label">Taboola</span><span class="dot"></span></li>
+      <li class="nav-item" data-section="da-reward"><span class="nav-icon">🎁</span><span class="label">Reward</span><span class="dot"></span></li>
+
+      <div class="nav-label">데이터 관리</div>
+      <li class="nav-item" data-section="settings"><span class="nav-icon">⚙</span><span class="label">연동 설정</span><span class="dot"></span></li>
+    </ul>
+    <div class="sidebar-foot">본 대시보드는 사람인 CPI·DA 광고 리포트를 매체 API와 직접 연동하여 제작됩니다. 사람인 광고주 공유 전용입니다.<br><span style="opacity:.7;">© 2026 Saramin · 무단 복제·재배포 금지</span></div>
+  </aside>
+
+  <main class="main">
+
+    <!-- SUMMARY -->
+    <section class="section active" id="sec-overview">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Summary</div>
+          <div class="page-desc">CPI · DA 매체별 광고 성과 개요 (연동 완료 후 표시됩니다)</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon">📊</div>
+          <div class="empty-state-title">아직 연동된 데이터가 없습니다</div>
+          <div class="empty-state-desc">각 매체 탭에서 API 연동이 완료되면, 이 화면에 전체 매체 통합 KPI(지출·노출·클릭·전환)와 추이 차트가 표시됩니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CPI: ASA -->
+    <section class="section" id="sec-cpi-asa">
+      <div class="topbar">
+        <div>
+          <div class="page-title">ASA (Apple Search Ads) <span class="src-badge kc">CPI</span></div>
+          <div class="page-desc">Apple Search Ads API 연동 예정</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon">🍎</div>
+          <div class="empty-state-title">API 연동 대기 중</div>
+          <div class="empty-state-desc">Apple Search Ads API(OAuth2, Client ID/Key 발급 필요)로 캠페인별 지출·노출·탭·전환 데이터를 가져올 예정입니다. MMP(에어브릿지) 데이터는 이 탭 안에서 피벗으로 매칭해서 같이 보여드릴 예정입니다.</div>
+          <div style="margin-top:14px;"><span class="media-badge">필요 정보: ASA API 인증서 · Client ID · Org ID</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CPI: Google Ads -->
+    <section class="section" id="sec-cpi-google">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Google Ads <span class="src-badge kc">CPI</span></div>
+          <div class="page-desc">Google Ads API 연동 예정</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon">🔍</div>
+          <div class="empty-state-title">API 연동 대기 중</div>
+          <div class="empty-state-desc">Google Ads API(OAuth2 Refresh Token + Developer Token 필요)로 캠페인별 비용·노출·클릭·전환 데이터를 가져올 예정입니다. MMP(에어브릿지) 데이터는 이 탭 안에서 피벗으로 매칭해서 같이 보여드릴 예정입니다.</div>
+          <div style="margin-top:14px;"><span class="media-badge">필요 정보: Developer Token · Client ID/Secret · Refresh Token · Customer ID</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DA: 리워드 -->
+    <section class="section" id="sec-da-reward">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Reward <span class="src-badge mi">DA</span></div>
+          <div class="page-desc">AdisonOfferwall · CookieOven · Greenp · Pincrux · Buzzvil (5개 매체 통합)</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon">🎁</div>
+          <div class="empty-state-title">API 연동 대기 중</div>
+          <div class="empty-state-desc">5개 리워드 매체 각각의 로그인/API 로직(이미 주신 Apps Script 기준)을 그대로 재사용해서 매체별 탭으로 세분화해 보여드릴 예정입니다. (Appier · Inmobi · RTB House는 별도 탭으로 분리했습니다)</div>
+          <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
+            <span class="media-badge">AdisonOfferwall</span>
+            <span class="media-badge">CookieOven</span>
+            <span class="media-badge">Greenp</span>
+            <span class="media-badge">Pincrux</span>
+            <span class="media-badge">Buzzvil</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DA: Appier -->
+    <section class="section" id="sec-da-appier">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Appier <span class="src-badge mi">DA</span></div>
+          <div class="page-desc">Appier API 연동 예정 (OAuth2 PKCE + 이메일 MFA 인증)</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon">🎮</div>
+          <div class="empty-state-title">API 연동 대기 중</div>
+          <div class="empty-state-desc">이미 주신 Appier 로그인/리포트 로직(app_engagement, aibid)을 그대로 재사용할 예정입니다. 로그인 시 이메일 MFA 인증 단계가 있어서, 최초 1회는 수동 인증이 필요할 수 있습니다.</div>
+          <div style="margin-top:14px;"><span class="media-badge">필요 정보: APPIER_ID · APPIER_PW (또는 세션 토큰)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DA: Inmobi -->
+    <section class="section" id="sec-da-inmobi">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Inmobi <span class="src-badge mi">DA</span></div>
+          <div class="page-desc">Inmobi 채널 데이터 연동 예정</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon">📲</div>
+          <div class="empty-state-title">연동 정보 확인 필요</div>
+          <div class="empty-state-desc">Inmobi는 MMP_DA 매칭 테이블에서 특별 처리되는 채널로 확인됐어요(term 값 기준 검증 로직 있음). Inmobi 자체 API로 직접 붙일지, MMP_DA 데이터에서 channel=inmobi로 필터링해서 보여줄지 확인이 필요합니다.</div>
+          <div style="margin-top:14px;"><span class="media-badge">확인 필요: Inmobi 전용 API 계정 여부</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DA: RTB House -->
+    <section class="section" id="sec-da-rtbhouse">
+      <div class="topbar">
+        <div>
+          <div class="page-title">RTBH <span class="src-badge mi">DA</span></div>
+          <div class="page-desc">RTB House API 연동 예정</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon">🖥️</div>
+          <div class="empty-state-title">API 연동 대기 중</div>
+          <div class="empty-state-desc">이미 주신 RTB House 로그인/리포트 로직(광고주 API, AOS/iOS 서브캠페인별 impression·click·cost·전환)을 그대로 재사용할 예정입니다.</div>
+          <div style="margin-top:14px;"><span class="media-badge">필요 정보: RTBHOUSE_ID · RTBHOUSE_PW (또는 API 해시)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DA: 메타 -->
+    <section class="section" id="sec-da-meta-store">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Meta (사람인스토어) <span class="src-badge mi">DA</span></div>
+          <div class="page-desc">사람인스토어 전환 캠페인 (캠페인명에 conversion/store/brand 포함) — 지출·노출·클릭·구매전환</div>
+        </div>
+        <span class="status-pill" id="metaStoreStatusPill">데이터 불러오는 중...</span>
+      </div>
+      <div class="grid grid-3" id="metaStoreKpiCards" style="margin-bottom:16px;"></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">일별 지출 · 구매전환 추이</div>
+        <div class="chart-wrap" style="height:300px;"><canvas id="chartMetaStore"></canvas></div>
+      </div>
+      <div class="section-row"><h3>캠페인별 성과</h3><span class="hint">지출 기준 상위 30개, 최근 60일 누적</span></div>
+      <div class="card table-scroll"><table class="data-table" id="metaStoreTable"></table></div>
+    </section>
+
+    <section class="section" id="sec-da-meta-install">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Meta (Install) <span class="src-badge mi">DA</span></div>
+          <div class="page-desc">앱 설치(install) 캠페인 (캠페인명에 install 포함) — 지출·노출·클릭</div>
+        </div>
+        <span class="status-pill" id="metaInstallStatusPill">데이터 불러오는 중...</span>
+      </div>
+      <div class="grid grid-3" id="metaInstallKpiCards" style="margin-bottom:16px;"></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">일별 지출 · 클릭 추이</div>
+        <div class="chart-wrap" style="height:300px;"><canvas id="chartMetaInstall"></canvas></div>
+      </div>
+      <div class="section-row"><h3>캠페인별 성과</h3><span class="hint">지출 기준 상위 30개, 최근 60일 누적</span></div>
+      <div class="card table-scroll"><table class="data-table" id="metaInstallTable"></table></div>
+    </section>
+
+    <!-- DA: Taboola -->
+    <section class="section" id="sec-da-taboola">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Taboola <span class="src-badge mi">DA</span></div>
+          <div class="page-desc">Taboola Backstage API 실시간 연동</div>
+        </div>
+        <span class="status-pill" id="taboolaStatusPill">데이터 불러오는 중...</span>
+      </div>
+      <div class="grid grid-3" id="taboolaKpiCards" style="margin-bottom:16px;"></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">일별 지출 · 클릭 추이</div>
+        <div class="chart-wrap" style="height:300px;"><canvas id="chartTaboola"></canvas></div>
+      </div>
+      <div class="section-row"><h3>캠페인별 성과</h3><span class="hint">지출 기준 상위 30개, 최근 30일 누적</span></div>
+      <div class="card table-scroll"><table class="data-table" id="taboolaTable"></table></div>
+    </section>
+
+    <!-- DA: Criteo -->
+    <section class="section" id="sec-da-criteo">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Criteo <span class="src-badge mi">DA</span></div>
+          <div class="page-desc">사람인-DA Report RAW 시트의 Criteo 데이터 연동 예정</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon">🎯</div>
+          <div class="empty-state-title">스프레드시트 연동 대기 중</div>
+          <div class="empty-state-desc">Criteo는 별도 API 자동화 스크립트가 없어서, 이미 값이 쌓여있는 "사람인-DA Report RAW" 시트의 Criteo 데이터를 읽어오는 방식으로 연동할 예정입니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 설정 -->
+    <section class="section" id="sec-settings">
+      <div class="topbar">
+        <div>
+          <div class="page-title">연동 설정</div>
+          <div class="page-desc">각 매체 API 인증 정보 등록 안내</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">필요한 인증 정보 목록</div>
+        <div class="note" style="margin-top:12px;line-height:2;">
+          <b>메타(Facebook)</b> — META_ACCESS_TOKEN, META_AD_ACCOUNT_ID<br>
+          <b>Taboola</b> — TABOOLA_CLIENT_ID, TABOOLA_CLIENT_SECRET<br>
+          <b>ASA</b> — Apple Search Ads API 인증서/키<br>
+          <b>Google Ads</b> — Developer Token, OAuth Client ID/Secret, Refresh Token, Customer ID<br>
+          <b>리워드 7개 매체</b> — 각 매체별 로그인 정보 (Apps Script 스크립트 속성값과 동일)
+        </div>
+        <div class="note" style="margin-top:14px;color:var(--accent-red);">
+          ⚠️ 이 값들은 GitHub 저장소의 "Secrets"(암호화 저장)에만 등록해서 사용합니다 — 대시보드 코드나 화면에는 절대 노출되지 않습니다.
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    const sec = document.getElementById('sec-'+item.dataset.section);
+    if(sec) sec.classList.add('active');
+  });
+});
+
+document.getElementById('collapseBtn').addEventListener('click', ()=>{
+  document.querySelector('.app').classList.toggle('collapsed');
+});
+
+document.getElementById('themeBtn').addEventListener('click', ()=>{
+  document.body.classList.toggle('dark');
+});
+
+/* ============ 공통 유틸 ============ */
+function fmt(n){ if(n==null||isNaN(n)) return '—'; return Math.round(n).toLocaleString('ko-KR'); }
+const CHANNEL_COLORS = {
+  'google.adwords': '#4285F4',
+  'apple.searchads': '#8B5CF6',
+  'facebook.business': '#1877F2',
+  'criteo': '#FF6B35',
+  'adison': '#12B5A6',
+  'adpopcorn': '#E4609B',
+  'nstation': '#3E9A63',
+};
+function colorForChannel(ch){ return CHANNEL_COLORS[ch] || '#9AA1B2'; }
+
+function kpiCardHtml(label, value, unit){
+  return `<div class="card kpi">
+    <div class="kpi-top"><div class="kpi-label">${label}</div></div>
+    <div class="kpi-value">${fmt(value)}<span>${unit||''}</span></div>
+  </div>`;
+}
+
+function sumMetricByDate(daily, metricIdx, days){
+  // daily: [{date, channel, values:[...]}] -> {labels, datasets by channel}
+  const dates = [...new Set(daily.map(d=>d.date))].sort().slice(-days);
+  const channels = [...new Set(daily.map(d=>d.channel))];
+  const datasets = channels.map(ch=>{
+    const data = dates.map(d=>{
+      const row = daily.find(x=>x.date===d && x.channel===ch);
+      return row ? row.values[metricIdx] : 0;
+    });
+    return {
+      label: ch,
+      data,
+      borderColor: colorForChannel(ch),
+      backgroundColor: colorForChannel(ch)+'22',
+      tension: .3, borderWidth: 2, pointRadius: 1, fill: false,
+    };
+  });
+  return { labels: dates.map(d=>d.slice(5)), datasets };
+}
+
+function latestTotalsByChannel(daily, metricIdx){
+  const dates = [...new Set(daily.map(d=>d.date))].sort();
+  const lastDate = dates[dates.length-1];
+  const rows = daily.filter(d=>d.date===lastDate);
+  const total = rows.reduce((s,r)=>s+r.values[metricIdx],0);
+  return { lastDate, total };
+}
+
+/* ============ Meta (사람인스토어 / Install) ============ */
+let metaStoreChart=null, metaInstallChart=null;
+
+function renderMetaBucket(bucketKey, data, kpiElId, chartElId, tableElId, statusElId, chartVarName){
+  const pill = document.getElementById(statusElId);
+  const rows = data.daily.filter(d=>d.bucket===bucketKey);
+  const campaigns = data.campaigns.filter(c=>c.bucket===bucketKey);
+
+  if(!rows.length){
+    pill.textContent = '⚠ 해당 분류의 캠페인이 없습니다 (분류 규칙 확인 필요)';
+    return;
+  }
+
+  const dates = [...new Set(rows.map(d=>d.date))].sort();
+  const lastDate = dates[dates.length-1];
+  const lastRows = rows.filter(d=>d.date===lastDate);
+  const spendToday = lastRows.reduce((s,r)=>s+r.spend,0);
+  const clicksToday = lastRows.reduce((s,r)=>s+r.clicks,0);
+  const convToday = lastRows.reduce((s,r)=>s+r.conversions,0);
+
+  document.getElementById(kpiElId).innerHTML =
+    kpiCardHtml(`지출 (${lastDate})`, spendToday, '원') +
+    kpiCardHtml(`클릭 (${lastDate})`, clicksToday, '건') +
+    kpiCardHtml(`전환 (${lastDate})`, convToday, '건');
+
+  const chartData = {
+    labels: dates.slice(-30).map(d=>d.slice(5)),
+    datasets: [
+      { label:'지출', data: dates.slice(-30).map(d=>rows.filter(r=>r.date===d).reduce((s,r)=>s+r.spend,0)),
+        borderColor:'#322470', backgroundColor:'#32247022', tension:.3, borderWidth:2, pointRadius:1 },
+      { label:'클릭', data: dates.slice(-30).map(d=>rows.filter(r=>r.date===d).reduce((s,r)=>s+r.clicks,0)),
+        borderColor:'#BB240A', backgroundColor:'#BB240A22', tension:.3, borderWidth:2, pointRadius:1, yAxisID:'y1' },
+    ]
+  };
+  if(window[chartVarName]) window[chartVarName].destroy();
+  window[chartVarName] = new Chart(document.getElementById(chartElId), {
+    type:'line', data: chartData,
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom'}},
+      scales:{ y:{position:'left'}, y1:{position:'right', grid:{drawOnChartArea:false}} }
+    }
+  });
+
+  document.getElementById(tableElId).innerHTML =
+    '<thead><tr><th>캠페인</th><th>지출</th><th>노출</th><th>클릭</th><th>전환</th></tr></thead><tbody>' +
+    campaigns.slice(0,30).map(c=>`<tr><td>${c.campaign}</td><td>${fmt(c.spend)}</td><td>${fmt(c.impressions)}</td><td>${fmt(c.clicks)}</td><td>${fmt(c.conversions)}</td></tr>`).join('') +
+    '</tbody>';
+
+  pill.textContent = `최신 데이터 · 갱신 ${new Date(data.updatedAt).toLocaleString('ko-KR')}`;
+  pill.classList.add('ok');
+}
+
+async function loadMeta(){
+  try{
+    const res = await fetch('./meta.json', {cache:'no-store'});
+    if(!res.ok) throw new Error('not found');
+    const data = await res.json();
+    renderMetaBucket('store', data, 'metaStoreKpiCards','chartMetaStore','metaStoreTable','metaStoreStatusPill','metaStoreChart');
+    renderMetaBucket('install', data, 'metaInstallKpiCards','chartMetaInstall','metaInstallTable','metaInstallStatusPill','metaInstallChart');
+  }catch(e){
+    document.getElementById('metaStoreStatusPill').textContent = '⚠ 아직 수집된 데이터가 없습니다 (GitHub Actions 실행 필요)';
+    document.getElementById('metaInstallStatusPill').textContent = '⚠ 아직 수집된 데이터가 없습니다 (GitHub Actions 실행 필요)';
+  }
+}
+
+/* ============ Taboola ============ */
+let taboolaChart=null;
+
+async function loadTaboola(){
+  const pill = document.getElementById('taboolaStatusPill');
+  try{
+    const res = await fetch('./taboola.json', {cache:'no-store'});
+    if(!res.ok) throw new Error('not found');
+    const data = await res.json();
+    if(!data.daily.length) throw new Error('empty');
+
+    const last = data.daily[data.daily.length-1];
+    document.getElementById('taboolaKpiCards').innerHTML =
+      kpiCardHtml(`지출 (${last.date})`, last.spend, '원') +
+      kpiCardHtml(`노출 (${last.date})`, last.impressions, '건') +
+      kpiCardHtml(`클릭 (${last.date})`, last.clicks, '건');
+
+    const recent = data.daily.slice(-30);
+    if(taboolaChart) taboolaChart.destroy();
+    taboolaChart = new Chart(document.getElementById('chartTaboola'), {
+      type:'line',
+      data:{
+        labels: recent.map(d=>d.date.slice(5)),
+        datasets:[
+          { label:'지출', data: recent.map(d=>d.spend), borderColor:'#322470', backgroundColor:'#32247022', tension:.3, borderWidth:2, pointRadius:1 },
+          { label:'클릭', data: recent.map(d=>d.clicks), borderColor:'#BB240A', backgroundColor:'#BB240A22', tension:.3, borderWidth:2, pointRadius:1, yAxisID:'y1' },
+        ]
+      },
+      options:{ responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom'}},
+        scales:{ y:{position:'left'}, y1:{position:'right', grid:{drawOnChartArea:false}} }
+      }
+    });
+
+    document.getElementById('taboolaTable').innerHTML =
+      '<thead><tr><th>캠페인</th><th>지출</th><th>노출</th><th>클릭</th></tr></thead><tbody>' +
+      data.campaigns.slice(0,30).map(c=>`<tr><td>${c.campaign}</td><td>${fmt(c.spend)}</td><td>${fmt(c.impressions)}</td><td>${fmt(c.clicks)}</td></tr>`).join('') +
+      '</tbody>';
+
+    pill.textContent = `최신 데이터 · 갱신 ${new Date(data.updatedAt).toLocaleString('ko-KR')}`;
+    pill.classList.add('ok');
+  }catch(e){
+    pill.textContent = '⚠ 아직 수집된 데이터가 없습니다 (GitHub Actions 실행 필요)';
+  }
+}
+
+loadMeta();
+loadTaboola();
+
+// 참고: CPI/DA의 MMP(에어브릿지) 데이터는 fetch-mmp-cpi.js / fetch-mmp-da.js가 계속
+// mmp-cpi.json / mmp-da.json으로 수집해두고, 나중에 각 매체(ASA/Google Ads/Meta/Criteo 등)
+// 탭 안에서 피벗으로 매칭해서 보여줄 예정이라 여기서는 별도 탭으로 렌더링하지 않습니다.
+
+</script>
+</body>
+</html>
