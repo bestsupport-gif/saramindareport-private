@@ -1,0 +1,1527 @@
+{
+  "updatedAt": "2026-08-09T02:49:32.763Z",
+  "daily": [
+    {
+      "date": "2026-06-10",
+      "bucket": "store",
+      "spend": 299724,
+      "impressions": 38807,
+      "clicks": 1887,
+      "conversions": 6
+    },
+    {
+      "date": "2026-06-10",
+      "bucket": "install",
+      "spend": 207937,
+      "impressions": 44149,
+      "clicks": 1020,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-10",
+      "bucket": "other",
+      "spend": 214350,
+      "impressions": 276896,
+      "clicks": 2101,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-11",
+      "bucket": "store",
+      "spend": 319944,
+      "impressions": 53772,
+      "clicks": 4100,
+      "conversions": 5
+    },
+    {
+      "date": "2026-06-11",
+      "bucket": "install",
+      "spend": 218662,
+      "impressions": 46254,
+      "clicks": 1183,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-11",
+      "bucket": "other",
+      "spend": 207364,
+      "impressions": 262193,
+      "clicks": 2055,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-12",
+      "bucket": "store",
+      "spend": 262554,
+      "impressions": 41574,
+      "clicks": 2414,
+      "conversions": 3
+    },
+    {
+      "date": "2026-06-12",
+      "bucket": "install",
+      "spend": 231895,
+      "impressions": 43005,
+      "clicks": 946,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-12",
+      "bucket": "other",
+      "spend": 169756,
+      "impressions": 186482,
+      "clicks": 1402,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-13",
+      "bucket": "store",
+      "spend": 311958,
+      "impressions": 38024,
+      "clicks": 1209,
+      "conversions": 2
+    },
+    {
+      "date": "2026-06-13",
+      "bucket": "install",
+      "spend": 311180,
+      "impressions": 117146,
+      "clicks": 1078,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-13",
+      "bucket": "other",
+      "spend": 287035,
+      "impressions": 291497,
+      "clicks": 2324,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-14",
+      "bucket": "store",
+      "spend": 309897,
+      "impressions": 32197,
+      "clicks": 906,
+      "conversions": 2
+    },
+    {
+      "date": "2026-06-14",
+      "bucket": "install",
+      "spend": 304438,
+      "impressions": 77121,
+      "clicks": 2059,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-14",
+      "bucket": "other",
+      "spend": 254146,
+      "impressions": 252414,
+      "clicks": 2270,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-15",
+      "bucket": "store",
+      "spend": 276720,
+      "impressions": 27183,
+      "clicks": 1018,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-15",
+      "bucket": "install",
+      "spend": 310663,
+      "impressions": 89569,
+      "clicks": 3468,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-15",
+      "bucket": "other",
+      "spend": 197635,
+      "impressions": 193964,
+      "clicks": 1902,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-16",
+      "bucket": "store",
+      "spend": 290654,
+      "impressions": 31149,
+      "clicks": 1225,
+      "conversions": 2
+    },
+    {
+      "date": "2026-06-16",
+      "bucket": "install",
+      "spend": 274953,
+      "impressions": 75891,
+      "clicks": 2106,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-16",
+      "bucket": "other",
+      "spend": 217771,
+      "impressions": 222831,
+      "clicks": 2106,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-17",
+      "bucket": "store",
+      "spend": 277701,
+      "impressions": 30538,
+      "clicks": 650,
+      "conversions": 2
+    },
+    {
+      "date": "2026-06-17",
+      "bucket": "install",
+      "spend": 236051,
+      "impressions": 44251,
+      "clicks": 1298,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-17",
+      "bucket": "other",
+      "spend": 215731,
+      "impressions": 193143,
+      "clicks": 2048,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-18",
+      "bucket": "store",
+      "spend": 314351,
+      "impressions": 50306,
+      "clicks": 1707,
+      "conversions": 3
+    },
+    {
+      "date": "2026-06-18",
+      "bucket": "install",
+      "spend": 275877,
+      "impressions": 71947,
+      "clicks": 1481,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-18",
+      "bucket": "other",
+      "spend": 233185,
+      "impressions": 219282,
+      "clicks": 2266,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-19",
+      "bucket": "store",
+      "spend": 286978,
+      "impressions": 54024,
+      "clicks": 2237,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-19",
+      "bucket": "install",
+      "spend": 270378,
+      "impressions": 64010,
+      "clicks": 1291,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-19",
+      "bucket": "other",
+      "spend": 212338,
+      "impressions": 163682,
+      "clicks": 1767,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-20",
+      "bucket": "store",
+      "spend": 364063,
+      "impressions": 49736,
+      "clicks": 2052,
+      "conversions": 4
+    },
+    {
+      "date": "2026-06-20",
+      "bucket": "install",
+      "spend": 236648,
+      "impressions": 57555,
+      "clicks": 919,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-20",
+      "bucket": "other",
+      "spend": 206298,
+      "impressions": 150511,
+      "clicks": 1778,
+      "conversions": 3
+    },
+    {
+      "date": "2026-06-21",
+      "bucket": "store",
+      "spend": 333461,
+      "impressions": 34726,
+      "clicks": 2220,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-21",
+      "bucket": "install",
+      "spend": 312383,
+      "impressions": 127535,
+      "clicks": 1169,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-21",
+      "bucket": "other",
+      "spend": 229355,
+      "impressions": 178506,
+      "clicks": 2056,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-22",
+      "bucket": "store",
+      "spend": 368862,
+      "impressions": 53022,
+      "clicks": 3933,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-22",
+      "bucket": "install",
+      "spend": 320621,
+      "impressions": 119466,
+      "clicks": 835,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-22",
+      "bucket": "other",
+      "spend": 211256,
+      "impressions": 154826,
+      "clicks": 1746,
+      "conversions": 3
+    },
+    {
+      "date": "2026-06-23",
+      "bucket": "store",
+      "spend": 290211,
+      "impressions": 31733,
+      "clicks": 1942,
+      "conversions": 5
+    },
+    {
+      "date": "2026-06-23",
+      "bucket": "install",
+      "spend": 230497,
+      "impressions": 50975,
+      "clicks": 1040,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-23",
+      "bucket": "other",
+      "spend": 202535,
+      "impressions": 177425,
+      "clicks": 1832,
+      "conversions": 2
+    },
+    {
+      "date": "2026-06-24",
+      "bucket": "store",
+      "spend": 291718,
+      "impressions": 36813,
+      "clicks": 1810,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-24",
+      "bucket": "install",
+      "spend": 246416,
+      "impressions": 48228,
+      "clicks": 1452,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-24",
+      "bucket": "other",
+      "spend": 203218,
+      "impressions": 165599,
+      "clicks": 1672,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-25",
+      "bucket": "store",
+      "spend": 318434,
+      "impressions": 45233,
+      "clicks": 1391,
+      "conversions": 2
+    },
+    {
+      "date": "2026-06-25",
+      "bucket": "install",
+      "spend": 284432,
+      "impressions": 100058,
+      "clicks": 1242,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-25",
+      "bucket": "other",
+      "spend": 188399,
+      "impressions": 176748,
+      "clicks": 1618,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-26",
+      "bucket": "store",
+      "spend": 260383,
+      "impressions": 48380,
+      "clicks": 1623,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-26",
+      "bucket": "install",
+      "spend": 234690,
+      "impressions": 43523,
+      "clicks": 1805,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-26",
+      "bucket": "other",
+      "spend": 192543,
+      "impressions": 215660,
+      "clicks": 1960,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-27",
+      "bucket": "store",
+      "spend": 257214,
+      "impressions": 67246,
+      "clicks": 2422,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-27",
+      "bucket": "install",
+      "spend": 280000,
+      "impressions": 46454,
+      "clicks": 1629,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-27",
+      "bucket": "other",
+      "spend": 194269,
+      "impressions": 207956,
+      "clicks": 2063,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-28",
+      "bucket": "store",
+      "spend": 312021,
+      "impressions": 54526,
+      "clicks": 2116,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-28",
+      "bucket": "install",
+      "spend": 338977,
+      "impressions": 66677,
+      "clicks": 1624,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-28",
+      "bucket": "other",
+      "spend": 198514,
+      "impressions": 184077,
+      "clicks": 1753,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-29",
+      "bucket": "store",
+      "spend": 355234,
+      "impressions": 54097,
+      "clicks": 1967,
+      "conversions": 3
+    },
+    {
+      "date": "2026-06-29",
+      "bucket": "install",
+      "spend": 268132,
+      "impressions": 58667,
+      "clicks": 1007,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-29",
+      "bucket": "other",
+      "spend": 163964,
+      "impressions": 165109,
+      "clicks": 1457,
+      "conversions": 1
+    },
+    {
+      "date": "2026-06-30",
+      "bucket": "store",
+      "spend": 323417,
+      "impressions": 55203,
+      "clicks": 2202,
+      "conversions": 4
+    },
+    {
+      "date": "2026-06-30",
+      "bucket": "install",
+      "spend": 279501,
+      "impressions": 52319,
+      "clicks": 1240,
+      "conversions": 0
+    },
+    {
+      "date": "2026-06-30",
+      "bucket": "other",
+      "spend": 170044,
+      "impressions": 160979,
+      "clicks": 1503,
+      "conversions": 4
+    },
+    {
+      "date": "2026-07-01",
+      "bucket": "store",
+      "spend": 361496,
+      "impressions": 60201,
+      "clicks": 1549,
+      "conversions": 116
+    },
+    {
+      "date": "2026-07-01",
+      "bucket": "install",
+      "spend": 235970,
+      "impressions": 46384,
+      "clicks": 1666,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-01",
+      "bucket": "other",
+      "spend": 317323,
+      "impressions": 78850,
+      "clicks": 5706,
+      "conversions": 4
+    },
+    {
+      "date": "2026-07-02",
+      "bucket": "store",
+      "spend": 313798,
+      "impressions": 66031,
+      "clicks": 2599,
+      "conversions": 92
+    },
+    {
+      "date": "2026-07-02",
+      "bucket": "install",
+      "spend": 217945,
+      "impressions": 32075,
+      "clicks": 936,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-02",
+      "bucket": "other",
+      "spend": 289018,
+      "impressions": 67665,
+      "clicks": 6037,
+      "conversions": 19
+    },
+    {
+      "date": "2026-07-03",
+      "bucket": "store",
+      "spend": 265707,
+      "impressions": 59760,
+      "clicks": 2067,
+      "conversions": 107
+    },
+    {
+      "date": "2026-07-03",
+      "bucket": "install",
+      "spend": 242220,
+      "impressions": 41382,
+      "clicks": 917,
+      "conversions": 1
+    },
+    {
+      "date": "2026-07-03",
+      "bucket": "other",
+      "spend": 202296,
+      "impressions": 61436,
+      "clicks": 4396,
+      "conversions": 23
+    },
+    {
+      "date": "2026-07-04",
+      "bucket": "store",
+      "spend": 228760,
+      "impressions": 54764,
+      "clicks": 2014,
+      "conversions": 16
+    },
+    {
+      "date": "2026-07-04",
+      "bucket": "install",
+      "spend": 241613,
+      "impressions": 38340,
+      "clicks": 1002,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-04",
+      "bucket": "other",
+      "spend": 238597,
+      "impressions": 54140,
+      "clicks": 4091,
+      "conversions": 6
+    },
+    {
+      "date": "2026-07-05",
+      "bucket": "store",
+      "spend": 256352,
+      "impressions": 54032,
+      "clicks": 2390,
+      "conversions": 14
+    },
+    {
+      "date": "2026-07-05",
+      "bucket": "install",
+      "spend": 277325,
+      "impressions": 44302,
+      "clicks": 1380,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-05",
+      "bucket": "other",
+      "spend": 290989,
+      "impressions": 63660,
+      "clicks": 5028,
+      "conversions": 7
+    },
+    {
+      "date": "2026-07-06",
+      "bucket": "store",
+      "spend": 348352,
+      "impressions": 83201,
+      "clicks": 3174,
+      "conversions": 65
+    },
+    {
+      "date": "2026-07-06",
+      "bucket": "install",
+      "spend": 259493,
+      "impressions": 49605,
+      "clicks": 1452,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-06",
+      "bucket": "other",
+      "spend": 268883,
+      "impressions": 62953,
+      "clicks": 4695,
+      "conversions": 8
+    },
+    {
+      "date": "2026-07-07",
+      "bucket": "store",
+      "spend": 327505,
+      "impressions": 78129,
+      "clicks": 3357,
+      "conversions": 75
+    },
+    {
+      "date": "2026-07-07",
+      "bucket": "install",
+      "spend": 229944,
+      "impressions": 41819,
+      "clicks": 1202,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-07",
+      "bucket": "other",
+      "spend": 250395,
+      "impressions": 53257,
+      "clicks": 4048,
+      "conversions": 16
+    },
+    {
+      "date": "2026-07-08",
+      "bucket": "store",
+      "spend": 310523,
+      "impressions": 65453,
+      "clicks": 3194,
+      "conversions": 16
+    },
+    {
+      "date": "2026-07-08",
+      "bucket": "install",
+      "spend": 234945,
+      "impressions": 58220,
+      "clicks": 684,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-08",
+      "bucket": "other",
+      "spend": 258087,
+      "impressions": 53404,
+      "clicks": 4022,
+      "conversions": 8
+    },
+    {
+      "date": "2026-07-09",
+      "bucket": "store",
+      "spend": 315558,
+      "impressions": 68435,
+      "clicks": 3247,
+      "conversions": 7
+    },
+    {
+      "date": "2026-07-09",
+      "bucket": "install",
+      "spend": 200282,
+      "impressions": 34045,
+      "clicks": 1054,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-09",
+      "bucket": "other",
+      "spend": 242944,
+      "impressions": 45670,
+      "clicks": 3569,
+      "conversions": 14
+    },
+    {
+      "date": "2026-07-10",
+      "bucket": "store",
+      "spend": 298946,
+      "impressions": 72492,
+      "clicks": 2919,
+      "conversions": 5
+    },
+    {
+      "date": "2026-07-10",
+      "bucket": "install",
+      "spend": 227150,
+      "impressions": 54474,
+      "clicks": 1136,
+      "conversions": 1
+    },
+    {
+      "date": "2026-07-10",
+      "bucket": "other",
+      "spend": 254255,
+      "impressions": 51109,
+      "clicks": 3640,
+      "conversions": 15
+    },
+    {
+      "date": "2026-07-11",
+      "bucket": "store",
+      "spend": 228958,
+      "impressions": 58726,
+      "clicks": 2896,
+      "conversions": 4
+    },
+    {
+      "date": "2026-07-11",
+      "bucket": "install",
+      "spend": 208861,
+      "impressions": 51587,
+      "clicks": 781,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-11",
+      "bucket": "other",
+      "spend": 275446,
+      "impressions": 53667,
+      "clicks": 3866,
+      "conversions": 7
+    },
+    {
+      "date": "2026-07-12",
+      "bucket": "store",
+      "spend": 304781,
+      "impressions": 68492,
+      "clicks": 3198,
+      "conversions": 6
+    },
+    {
+      "date": "2026-07-12",
+      "bucket": "install",
+      "spend": 245944,
+      "impressions": 45410,
+      "clicks": 1263,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-12",
+      "bucket": "other",
+      "spend": 310160,
+      "impressions": 62447,
+      "clicks": 4537,
+      "conversions": 6
+    },
+    {
+      "date": "2026-07-13",
+      "bucket": "store",
+      "spend": 339646,
+      "impressions": 69623,
+      "clicks": 2366,
+      "conversions": 5
+    },
+    {
+      "date": "2026-07-13",
+      "bucket": "install",
+      "spend": 254050,
+      "impressions": 40908,
+      "clicks": 1665,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-13",
+      "bucket": "other",
+      "spend": 283815,
+      "impressions": 63454,
+      "clicks": 4547,
+      "conversions": 18
+    },
+    {
+      "date": "2026-07-14",
+      "bucket": "store",
+      "spend": 317008,
+      "impressions": 56334,
+      "clicks": 1959,
+      "conversions": 6
+    },
+    {
+      "date": "2026-07-14",
+      "bucket": "install",
+      "spend": 220466,
+      "impressions": 34030,
+      "clicks": 1005,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-14",
+      "bucket": "other",
+      "spend": 265139,
+      "impressions": 64416,
+      "clicks": 4860,
+      "conversions": 22
+    },
+    {
+      "date": "2026-07-15",
+      "bucket": "store",
+      "spend": 317997,
+      "impressions": 51110,
+      "clicks": 1418,
+      "conversions": 10
+    },
+    {
+      "date": "2026-07-15",
+      "bucket": "install",
+      "spend": 237034,
+      "impressions": 48812,
+      "clicks": 1004,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-15",
+      "bucket": "other",
+      "spend": 230904,
+      "impressions": 56075,
+      "clicks": 3726,
+      "conversions": 70
+    },
+    {
+      "date": "2026-07-16",
+      "bucket": "store",
+      "spend": 242595,
+      "impressions": 53247,
+      "clicks": 1948,
+      "conversions": 8
+    },
+    {
+      "date": "2026-07-16",
+      "bucket": "install",
+      "spend": 221160,
+      "impressions": 34408,
+      "clicks": 1114,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-16",
+      "bucket": "other",
+      "spend": 237297,
+      "impressions": 52317,
+      "clicks": 3512,
+      "conversions": 26
+    },
+    {
+      "date": "2026-07-17",
+      "bucket": "store",
+      "spend": 246912,
+      "impressions": 48789,
+      "clicks": 2239,
+      "conversions": 5
+    },
+    {
+      "date": "2026-07-17",
+      "bucket": "install",
+      "spend": 252033,
+      "impressions": 49113,
+      "clicks": 1958,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-17",
+      "bucket": "other",
+      "spend": 261481,
+      "impressions": 53346,
+      "clicks": 3831,
+      "conversions": 10
+    },
+    {
+      "date": "2026-07-18",
+      "bucket": "store",
+      "spend": 306561,
+      "impressions": 77645,
+      "clicks": 3946,
+      "conversions": 7
+    },
+    {
+      "date": "2026-07-18",
+      "bucket": "install",
+      "spend": 207289,
+      "impressions": 38078,
+      "clicks": 1434,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-18",
+      "bucket": "other",
+      "spend": 252203,
+      "impressions": 51131,
+      "clicks": 3685,
+      "conversions": 17
+    },
+    {
+      "date": "2026-07-19",
+      "bucket": "store",
+      "spend": 374464,
+      "impressions": 150053,
+      "clicks": 7698,
+      "conversions": 4
+    },
+    {
+      "date": "2026-07-19",
+      "bucket": "install",
+      "spend": 221546,
+      "impressions": 32961,
+      "clicks": 913,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-19",
+      "bucket": "other",
+      "spend": 287793,
+      "impressions": 59096,
+      "clicks": 4327,
+      "conversions": 6
+    },
+    {
+      "date": "2026-07-20",
+      "bucket": "store",
+      "spend": 366121,
+      "impressions": 183385,
+      "clicks": 7263,
+      "conversions": 6
+    },
+    {
+      "date": "2026-07-20",
+      "bucket": "install",
+      "spend": 255094,
+      "impressions": 39607,
+      "clicks": 1000,
+      "conversions": 2
+    },
+    {
+      "date": "2026-07-20",
+      "bucket": "other",
+      "spend": 289181,
+      "impressions": 66592,
+      "clicks": 4772,
+      "conversions": 16
+    },
+    {
+      "date": "2026-07-21",
+      "bucket": "store",
+      "spend": 339262,
+      "impressions": 174158,
+      "clicks": 7162,
+      "conversions": 10
+    },
+    {
+      "date": "2026-07-21",
+      "bucket": "install",
+      "spend": 244418,
+      "impressions": 38407,
+      "clicks": 1066,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-21",
+      "bucket": "other",
+      "spend": 230040,
+      "impressions": 50276,
+      "clicks": 3500,
+      "conversions": 23
+    },
+    {
+      "date": "2026-07-22",
+      "bucket": "store",
+      "spend": 383715,
+      "impressions": 178922,
+      "clicks": 7873,
+      "conversions": 3
+    },
+    {
+      "date": "2026-07-22",
+      "bucket": "install",
+      "spend": 241589,
+      "impressions": 41899,
+      "clicks": 1192,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-22",
+      "bucket": "other",
+      "spend": 398123,
+      "impressions": 103213,
+      "clicks": 8693,
+      "conversions": 28
+    },
+    {
+      "date": "2026-07-23",
+      "bucket": "store",
+      "spend": 346988,
+      "impressions": 140848,
+      "clicks": 6656,
+      "conversions": 2
+    },
+    {
+      "date": "2026-07-23",
+      "bucket": "install",
+      "spend": 232176,
+      "impressions": 38404,
+      "clicks": 1237,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-23",
+      "bucket": "other",
+      "spend": 248067,
+      "impressions": 70555,
+      "clicks": 5854,
+      "conversions": 27
+    },
+    {
+      "date": "2026-07-24",
+      "bucket": "store",
+      "spend": 360375,
+      "impressions": 172439,
+      "clicks": 7438,
+      "conversions": 4
+    },
+    {
+      "date": "2026-07-24",
+      "bucket": "install",
+      "spend": 237758,
+      "impressions": 47792,
+      "clicks": 1478,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-24",
+      "bucket": "other",
+      "spend": 165412,
+      "impressions": 38885,
+      "clicks": 3497,
+      "conversions": 14
+    },
+    {
+      "date": "2026-07-25",
+      "bucket": "store",
+      "spend": 372239,
+      "impressions": 162062,
+      "clicks": 8618,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-25",
+      "bucket": "install",
+      "spend": 205409,
+      "impressions": 37647,
+      "clicks": 1092,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-25",
+      "bucket": "other",
+      "spend": 222278,
+      "impressions": 55392,
+      "clicks": 5141,
+      "conversions": 2
+    },
+    {
+      "date": "2026-07-26",
+      "bucket": "store",
+      "spend": 350072,
+      "impressions": 108156,
+      "clicks": 8480,
+      "conversions": 1
+    },
+    {
+      "date": "2026-07-26",
+      "bucket": "install",
+      "spend": 285299,
+      "impressions": 65169,
+      "clicks": 2758,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-26",
+      "bucket": "other",
+      "spend": 270065,
+      "impressions": 62948,
+      "clicks": 5038,
+      "conversions": 2
+    },
+    {
+      "date": "2026-07-27",
+      "bucket": "store",
+      "spend": 413365,
+      "impressions": 136413,
+      "clicks": 8212,
+      "conversions": 3
+    },
+    {
+      "date": "2026-07-27",
+      "bucket": "install",
+      "spend": 207442,
+      "impressions": 41093,
+      "clicks": 1058,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-27",
+      "bucket": "other",
+      "spend": 238887,
+      "impressions": 61393,
+      "clicks": 4726,
+      "conversions": 20
+    },
+    {
+      "date": "2026-07-28",
+      "bucket": "store",
+      "spend": 415204,
+      "impressions": 129971,
+      "clicks": 8080,
+      "conversions": 7
+    },
+    {
+      "date": "2026-07-28",
+      "bucket": "install",
+      "spend": 232430,
+      "impressions": 45796,
+      "clicks": 1754,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-28",
+      "bucket": "other",
+      "spend": 251948,
+      "impressions": 61927,
+      "clicks": 4893,
+      "conversions": 16
+    },
+    {
+      "date": "2026-07-29",
+      "bucket": "store",
+      "spend": 384877,
+      "impressions": 96345,
+      "clicks": 7226,
+      "conversions": 8
+    },
+    {
+      "date": "2026-07-29",
+      "bucket": "install",
+      "spend": 245569,
+      "impressions": 54278,
+      "clicks": 1682,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-29",
+      "bucket": "other",
+      "spend": 318383,
+      "impressions": 83250,
+      "clicks": 8543,
+      "conversions": 9
+    },
+    {
+      "date": "2026-07-30",
+      "bucket": "store",
+      "spend": 318393,
+      "impressions": 75678,
+      "clicks": 5059,
+      "conversions": 4
+    },
+    {
+      "date": "2026-07-30",
+      "bucket": "install",
+      "spend": 202199,
+      "impressions": 31603,
+      "clicks": 917,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-30",
+      "bucket": "other",
+      "spend": 253912,
+      "impressions": 70930,
+      "clicks": 6560,
+      "conversions": 11
+    },
+    {
+      "date": "2026-07-31",
+      "bucket": "store",
+      "spend": 421937,
+      "impressions": 89645,
+      "clicks": 4874,
+      "conversions": 5
+    },
+    {
+      "date": "2026-07-31",
+      "bucket": "install",
+      "spend": 217046,
+      "impressions": 35205,
+      "clicks": 954,
+      "conversions": 0
+    },
+    {
+      "date": "2026-07-31",
+      "bucket": "other",
+      "spend": 211255,
+      "impressions": 59346,
+      "clicks": 5723,
+      "conversions": 14
+    },
+    {
+      "date": "2026-08-01",
+      "bucket": "store",
+      "spend": 294067,
+      "impressions": 71207,
+      "clicks": 5035,
+      "conversions": 5
+    },
+    {
+      "date": "2026-08-01",
+      "bucket": "install",
+      "spend": 205758,
+      "impressions": 44087,
+      "clicks": 859,
+      "conversions": 0
+    },
+    {
+      "date": "2026-08-01",
+      "bucket": "other",
+      "spend": 146340,
+      "impressions": 41240,
+      "clicks": 3988,
+      "conversions": 3
+    },
+    {
+      "date": "2026-08-02",
+      "bucket": "store",
+      "spend": 279893,
+      "impressions": 53823,
+      "clicks": 4683,
+      "conversions": 4
+    },
+    {
+      "date": "2026-08-02",
+      "bucket": "install",
+      "spend": 217868,
+      "impressions": 92994,
+      "clicks": 962,
+      "conversions": 0
+    },
+    {
+      "date": "2026-08-02",
+      "bucket": "other",
+      "spend": 184431,
+      "impressions": 51153,
+      "clicks": 4994,
+      "conversions": 4
+    },
+    {
+      "date": "2026-08-03",
+      "bucket": "store",
+      "spend": 391729,
+      "impressions": 80369,
+      "clicks": 5183,
+      "conversions": 10
+    },
+    {
+      "date": "2026-08-03",
+      "bucket": "install",
+      "spend": 206996,
+      "impressions": 45611,
+      "clicks": 981,
+      "conversions": 0
+    },
+    {
+      "date": "2026-08-03",
+      "bucket": "other",
+      "spend": 150794,
+      "impressions": 45758,
+      "clicks": 4150,
+      "conversions": 13
+    },
+    {
+      "date": "2026-08-04",
+      "bucket": "store",
+      "spend": 325172,
+      "impressions": 75987,
+      "clicks": 3922,
+      "conversions": 7
+    },
+    {
+      "date": "2026-08-04",
+      "bucket": "install",
+      "spend": 249427,
+      "impressions": 81417,
+      "clicks": 769,
+      "conversions": 1
+    },
+    {
+      "date": "2026-08-04",
+      "bucket": "other",
+      "spend": 127780,
+      "impressions": 41291,
+      "clicks": 3642,
+      "conversions": 10
+    },
+    {
+      "date": "2026-08-05",
+      "bucket": "store",
+      "spend": 210538,
+      "impressions": 44957,
+      "clicks": 3138,
+      "conversions": 4
+    },
+    {
+      "date": "2026-08-05",
+      "bucket": "install",
+      "spend": 179232,
+      "impressions": 37857,
+      "clicks": 950,
+      "conversions": 0
+    },
+    {
+      "date": "2026-08-05",
+      "bucket": "other",
+      "spend": 135267,
+      "impressions": 41810,
+      "clicks": 3989,
+      "conversions": 6
+    },
+    {
+      "date": "2026-08-06",
+      "bucket": "store",
+      "spend": 361704,
+      "impressions": 87719,
+      "clicks": 4406,
+      "conversions": 6
+    },
+    {
+      "date": "2026-08-06",
+      "bucket": "install",
+      "spend": 201408,
+      "impressions": 30691,
+      "clicks": 1313,
+      "conversions": 0
+    },
+    {
+      "date": "2026-08-06",
+      "bucket": "other",
+      "spend": 162276,
+      "impressions": 52973,
+      "clicks": 4947,
+      "conversions": 13
+    },
+    {
+      "date": "2026-08-07",
+      "bucket": "store",
+      "spend": 374774,
+      "impressions": 80300,
+      "clicks": 2622,
+      "conversions": 5
+    },
+    {
+      "date": "2026-08-07",
+      "bucket": "install",
+      "spend": 168884,
+      "impressions": 24140,
+      "clicks": 1119,
+      "conversions": 0
+    },
+    {
+      "date": "2026-08-07",
+      "bucket": "other",
+      "spend": 124092,
+      "impressions": 41165,
+      "clicks": 3348,
+      "conversions": 15
+    },
+    {
+      "date": "2026-08-08",
+      "bucket": "store",
+      "spend": 216130,
+      "impressions": 48228,
+      "clicks": 1854,
+      "conversions": 4
+    },
+    {
+      "date": "2026-08-08",
+      "bucket": "install",
+      "spend": 212288,
+      "impressions": 32746,
+      "clicks": 1426,
+      "conversions": 0
+    },
+    {
+      "date": "2026-08-08",
+      "bucket": "other",
+      "spend": 141559,
+      "impressions": 39217,
+      "clicks": 3390,
+      "conversions": 4
+    },
+    {
+      "date": "2026-08-09",
+      "bucket": "store",
+      "spend": 116472,
+      "impressions": 23894,
+      "clicks": 934,
+      "conversions": 0
+    },
+    {
+      "date": "2026-08-09",
+      "bucket": "install",
+      "spend": 74314,
+      "impressions": 11447,
+      "clicks": 535,
+      "conversions": 0
+    },
+    {
+      "date": "2026-08-09",
+      "bucket": "other",
+      "spend": 35950,
+      "impressions": 8872,
+      "clicks": 854,
+      "conversions": 1
+    }
+  ],
+  "campaigns": [
+    {
+      "bucket": "store",
+      "campaign": "251226_WB_conversion_AOS",
+      "spend": 10373877,
+      "impressions": 2538553,
+      "clicks": 116736,
+      "conversions": 463
+    },
+    {
+      "bucket": "other",
+      "campaign": "WB_Traffic(Web)",
+      "spend": 9323009,
+      "impressions": 2256236,
+      "clicks": 182365,
+      "conversions": 552
+    },
+    {
+      "bucket": "store",
+      "campaign": "260428_WB_conversion_brand_AOS",
+      "spend": 8800568,
+      "impressions": 1900759,
+      "clicks": 97191,
+      "conversions": 252
+    },
+    {
+      "bucket": "install",
+      "campaign": "251229_WB_Install_AOS",
+      "spend": 7798188,
+      "impressions": 2288357,
+      "clicks": 53939,
+      "conversions": 6
+    },
+    {
+      "bucket": "install",
+      "campaign": "251229_WB_Install_iOS",
+      "spend": 6834017,
+      "impressions": 890286,
+      "clicks": 23621,
+      "conversions": 1
+    },
+    {
+      "bucket": "other",
+      "campaign": "260112_WB_Traffic_iOS",
+      "spend": 2199469,
+      "impressions": 1252084,
+      "clicks": 6924,
+      "conversions": 11
+    },
+    {
+      "bucket": "other",
+      "campaign": "260112_WB_Traffic_AOS",
+      "spend": 2170293,
+      "impressions": 2947739,
+      "clicks": 32755,
+      "conversions": 9
+    }
+  ]
+}
