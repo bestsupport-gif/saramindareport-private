@@ -445,6 +445,45 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
   padding:4px 10px;border-radius:100px;background:var(--bg);color:var(--text-sub);
   border:1px solid var(--border);
 }
+
+/* ---- 매체 리포트 공통: 필터바 / 저장된 뷰 / 소재 이미지 미리보기 ---- */
+.report-filterbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px;
+}
+.report-filterbar .date-input{
+  border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12.5px;
+  font-family:inherit;background:var(--surface);color:var(--text);
+}
+.report-filterbar .campaign-search{
+  flex:1;min-width:160px;border:1px solid var(--border);border-radius:8px;padding:7px 12px;
+  font-size:12.5px;font-family:inherit;background:var(--surface);color:var(--text);
+}
+.view-toggle{display:flex;gap:4px;background:var(--bg);border-radius:9px;padding:3px;}
+.view-toggle button{
+  border:none;background:transparent;padding:6px 12px;border-radius:7px;font-size:12px;
+  font-weight:700;color:var(--text-faint);cursor:pointer;font-family:inherit;
+}
+.view-toggle button.active{background:var(--surface);color:var(--primary-dark);box-shadow:0 1px 2px rgba(34,27,22,.08);}
+.saved-views{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.saved-view-chip{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+  padding:5px 10px;border-radius:100px;background:var(--bg);border:1px solid var(--border);
+  color:var(--text-sub);cursor:pointer;
+}
+.saved-view-chip:hover{border-color:var(--primary);color:var(--primary-dark);}
+.saved-view-chip .del{opacity:.5;font-weight:800;margin-left:2px;}
+.saved-view-chip .del:hover{opacity:1;color:var(--accent-red);}
+.save-view-btn{
+  border:1px solid var(--primary);background:var(--primary-tint);color:var(--primary-dark);
+  border-radius:100px;padding:6px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;
+}
+.creative-name{position:relative;cursor:help;border-bottom:1px dashed var(--text-faint);}
+.creative-tooltip{
+  position:fixed;z-index:999;pointer-events:none;background:var(--surface);
+  border:1px solid var(--border);border-radius:10px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.18);
+  display:none;
+}
+.creative-tooltip img{display:block;max-width:220px;max-height:220px;border-radius:6px;}
 </style>
 </head>
 <body>
@@ -624,12 +663,29 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
         </div>
         <span class="status-pill" id="metaStoreStatusPill">데이터 불러오는 중...</span>
       </div>
-      <div class="grid grid-3" id="metaStoreKpiCards" style="margin-bottom:16px;"></div>
+
       <div class="card" style="margin-bottom:16px;">
-        <div class="card-title">일별 지출 · 구매전환 추이</div>
+        <div class="report-filterbar">
+          <input type="date" class="date-input" id="metaStoreStartDate">
+          <span class="note">~</span>
+          <input type="date" class="date-input" id="metaStoreEndDate">
+          <input type="text" class="campaign-search" id="metaStoreCampaignSearch" placeholder="캠페인명 검색...">
+          <div class="view-toggle" id="metaStoreViewToggle">
+            <button data-view="daily" class="active">일별</button>
+            <button data-view="campaign">캠페인별</button>
+            <button data-view="creative">소재별</button>
+          </div>
+          <button class="save-view-btn" id="metaStoreSaveBtn">현재 필터 저장</button>
+        </div>
+        <div class="saved-views" id="metaStoreSavedViews"></div>
+      </div>
+
+      <div class="grid grid-3" id="metaStoreKpiCards" style="margin-bottom:16px;"></div>
+      <div class="card" style="margin-bottom:16px;" id="metaStoreChartCard">
+        <div class="card-title" id="metaStoreChartTitle">일별 지출 · 구매전환 추이</div>
         <div class="chart-wrap" style="height:300px;"><canvas id="chartMetaStore"></canvas></div>
       </div>
-      <div class="section-row"><h3>캠페인별 성과</h3><span class="hint">지출 기준 상위 30개, 최근 60일 누적</span></div>
+      <div class="section-row"><h3 id="metaStoreTableTitle">일별 성과</h3><span class="hint" id="metaStoreTableHint"></span></div>
       <div class="card table-scroll"><table class="data-table" id="metaStoreTable"></table></div>
     </section>
 
@@ -641,12 +697,29 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
         </div>
         <span class="status-pill" id="metaInstallStatusPill">데이터 불러오는 중...</span>
       </div>
-      <div class="grid grid-3" id="metaInstallKpiCards" style="margin-bottom:16px;"></div>
+
       <div class="card" style="margin-bottom:16px;">
-        <div class="card-title">일별 지출 · 클릭 추이</div>
+        <div class="report-filterbar">
+          <input type="date" class="date-input" id="metaInstallStartDate">
+          <span class="note">~</span>
+          <input type="date" class="date-input" id="metaInstallEndDate">
+          <input type="text" class="campaign-search" id="metaInstallCampaignSearch" placeholder="캠페인명 검색...">
+          <div class="view-toggle" id="metaInstallViewToggle">
+            <button data-view="daily" class="active">일별</button>
+            <button data-view="campaign">캠페인별</button>
+            <button data-view="creative">소재별</button>
+          </div>
+          <button class="save-view-btn" id="metaInstallSaveBtn">현재 필터 저장</button>
+        </div>
+        <div class="saved-views" id="metaInstallSavedViews"></div>
+      </div>
+
+      <div class="grid grid-3" id="metaInstallKpiCards" style="margin-bottom:16px;"></div>
+      <div class="card" style="margin-bottom:16px;" id="metaInstallChartCard">
+        <div class="card-title" id="metaInstallChartTitle">일별 지출 · 클릭 추이</div>
         <div class="chart-wrap" style="height:300px;"><canvas id="chartMetaInstall"></canvas></div>
       </div>
-      <div class="section-row"><h3>캠페인별 성과</h3><span class="hint">지출 기준 상위 30개, 최근 60일 누적</span></div>
+      <div class="section-row"><h3 id="metaInstallTableTitle">일별 성과</h3><span class="hint" id="metaInstallTableHint"></span></div>
       <div class="card table-scroll"><table class="data-table" id="metaInstallTable"></table></div>
     </section>
 
@@ -659,12 +732,29 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
         </div>
         <span class="status-pill" id="taboolaStatusPill">데이터 불러오는 중...</span>
       </div>
-      <div class="grid grid-3" id="taboolaKpiCards" style="margin-bottom:16px;"></div>
+
       <div class="card" style="margin-bottom:16px;">
-        <div class="card-title">일별 지출 · 클릭 추이</div>
+        <div class="report-filterbar">
+          <input type="date" class="date-input" id="taboolaStartDate">
+          <span class="note">~</span>
+          <input type="date" class="date-input" id="taboolaEndDate">
+          <input type="text" class="campaign-search" id="taboolaCampaignSearch" placeholder="캠페인명 검색...">
+          <div class="view-toggle" id="taboolaViewToggle">
+            <button data-view="daily" class="active">일별</button>
+            <button data-view="campaign">캠페인별</button>
+            <button data-view="creative">소재별</button>
+          </div>
+          <button class="save-view-btn" id="taboolaSaveBtn">현재 필터 저장</button>
+        </div>
+        <div class="saved-views" id="taboolaSavedViews"></div>
+      </div>
+
+      <div class="grid grid-3" id="taboolaKpiCards" style="margin-bottom:16px;"></div>
+      <div class="card" style="margin-bottom:16px;" id="taboolaChartCard">
+        <div class="card-title" id="taboolaChartTitle">일별 지출 · 클릭 추이</div>
         <div class="chart-wrap" style="height:300px;"><canvas id="chartTaboola"></canvas></div>
       </div>
-      <div class="section-row"><h3>캠페인별 성과</h3><span class="hint">지출 기준 상위 30개, 최근 30일 누적</span></div>
+      <div class="section-row"><h3 id="taboolaTableTitle">일별 성과</h3><span class="hint" id="taboolaTableHint"></span></div>
       <div class="card table-scroll"><table class="data-table" id="taboolaTable"></table></div>
     </section>
 
@@ -778,119 +868,367 @@ function latestTotalsByChannel(daily, metricIdx){
   return { lastDate, total };
 }
 
-/* ============ Meta (사람인스토어 / Install) ============ */
-let metaStoreChart=null, metaInstallChart=null;
-
-function renderMetaBucket(bucketKey, data, kpiElId, chartElId, tableElId, statusElId, chartVarName){
-  const pill = document.getElementById(statusElId);
-  const rows = data.daily.filter(d=>d.bucket===bucketKey);
-  const campaigns = data.campaigns.filter(c=>c.bucket===bucketKey);
-
-  if(!rows.length){
-    pill.textContent = '⚠ 해당 분류의 캠페인이 없습니다 (분류 규칙 확인 필요)';
-    return;
+/* ============ 공통 애니메이션 (코리안클릭 대시보드에서 그대로 가져옴) ============ */
+const prefersReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COUNT_MS = 300;
+const easeOutExpo = t => t===1 ? 1 : 1-Math.pow(2,-9*t);
+function countUp(node, target){
+  const start = performance.now();
+  const from = Math.round(target*0.08);
+  function step(now){
+    const p = Math.min(1,(now-start)/COUNT_MS);
+    const v = from + (target-from)*easeOutExpo(p);
+    node.nodeValue = Math.round(v).toLocaleString('ko-KR');
+    if(p<1) requestAnimationFrame(step);
   }
+  requestAnimationFrame(step);
+}
+function animateKpiNumbers(containerEl){
+  if(!containerEl) return;
+  containerEl.querySelectorAll('.kpi-value').forEach(el=>{
+    const node = [...el.childNodes].find(n=>n.nodeType===3 && /[0-9]/.test(n.nodeValue));
+    if(!node) return;
+    const target = parseFloat(node.nodeValue.replace(/[^0-9.-]/g,''));
+    if(isNaN(target)) return;
+    if(el.dataset.cu === String(target)) return;
+    el.dataset.cu = String(target);
+    if(prefersReduceMotion) return;
+    countUp(node, target);
+  });
+}
 
-  const dates = [...new Set(rows.map(d=>d.date))].sort();
-  const lastDate = dates[dates.length-1];
-  const lastRows = rows.filter(d=>d.date===lastDate);
-  const spendToday = lastRows.reduce((s,r)=>s+r.spend,0);
-  const clicksToday = lastRows.reduce((s,r)=>s+r.clicks,0);
-  const convToday = lastRows.reduce((s,r)=>s+r.conversions,0);
+const linesOnTop = {
+  id:'linesOnTop',
+  afterDatasetsDraw(chart){
+    const ctx = chart.ctx;
+    chart.getSortedVisibleDatasetMetas().forEach(meta=>{
+      if(meta.dataset && meta.dataset.draw){ ctx.save(); meta.dataset.draw(ctx, chart.chartArea); ctx.restore(); }
+      if(meta.data) meta.data.forEach(p=>{ if(p && p.draw) p.draw(ctx, chart.chartArea); });
+    });
+  }
+};
+if(window.Chart) Chart.register(linesOnTop);
 
-  document.getElementById(kpiElId).innerHTML =
-    kpiCardHtml(`지출 (${lastDate})`, spendToday, '원') +
-    kpiCardHtml(`클릭 (${lastDate})`, clicksToday, '건') +
-    kpiCardHtml(`전환 (${lastDate})`, convToday, '건');
+Chart.defaults.animation = false;
+Chart.register({
+  id:'drawReveal',
+  afterInit(chart){ chart.$rev=0; chart.$revStart=null; },
+  beforeDatasetsDraw(chart){
+    if(chart.$rev===undefined||chart.$rev>=1) return;
+    const a=chart.chartArea; if(!a) return;
+    const ctx=chart.ctx; ctx.save(); ctx.beginPath();
+    ctx.rect(a.left, a.top-40, (a.right-a.left)*chart.$rev, (a.bottom-a.top)+80);
+    ctx.clip(); chart.$clipped=true;
+  },
+  afterDraw(chart){
+    if(chart.$clipped){ chart.ctx.restore(); chart.$clipped=false; }
+    if(chart.$rev!==undefined && chart.$rev<1){
+      if(chart.$revStart===null) chart.$revStart=performance.now();
+      chart.$rev = Math.min(1, (performance.now()-chart.$revStart)/1100);
+      requestAnimationFrame(()=>{ try{ chart.draw(); }catch(e){} });
+    }
+  }
+});
 
-  const chartData = {
-    labels: dates.slice(-30).map(d=>d.slice(5)),
-    datasets: [
-      { label:'지출', data: dates.slice(-30).map(d=>rows.filter(r=>r.date===d).reduce((s,r)=>s+r.spend,0)),
-        borderColor:'#322470', backgroundColor:'#32247022', tension:.3, borderWidth:2, pointRadius:1 },
-      { label:'클릭', data: dates.slice(-30).map(d=>rows.filter(r=>r.date===d).reduce((s,r)=>s+r.clicks,0)),
-        borderColor:'#BB240A', backgroundColor:'#BB240A22', tension:.3, borderWidth:2, pointRadius:1, yAxisID:'y1' },
-    ]
-  };
-  if(window[chartVarName]) window[chartVarName].destroy();
-  window[chartVarName] = new Chart(document.getElementById(chartElId), {
-    type:'line', data: chartData,
-    options:{ responsive:true, maintainAspectRatio:false,
-      plugins:{legend:{position:'bottom'}},
-      scales:{ y:{position:'left'}, y1:{position:'right', grid:{drawOnChartArea:false}} }
+/* 카드/섹션 스크롤 리빌 (코리안클릭 대시보드와 동일 방식) */
+const reportIO = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const idx = [...e.target.parentNode.children].indexOf(e.target);
+      e.target.style.transitionDelay = Math.min(idx,6)*60+'ms';
+      e.target.classList.add('in');
+      reportIO.unobserve(e.target);
     }
   });
-
-  document.getElementById(tableElId).innerHTML =
-    '<thead><tr><th>캠페인</th><th>지출</th><th>노출</th><th>클릭</th><th>전환</th></tr></thead><tbody>' +
-    campaigns.slice(0,30).map(c=>`<tr><td>${c.campaign}</td><td>${fmt(c.spend)}</td><td>${fmt(c.impressions)}</td><td>${fmt(c.clicks)}</td><td>${fmt(c.conversions)}</td></tr>`).join('') +
-    '</tbody>';
-
-  pill.textContent = `최신 데이터 · 갱신 ${new Date(data.updatedAt).toLocaleString('ko-KR')}`;
-  pill.classList.add('ok');
+}, {threshold:0.06, rootMargin:'0px 0px -40px 0px'});
+function setupReveal(root){
+  if(prefersReduceMotion) return;
+  (root||document).querySelectorAll('.card, .section-row').forEach(el=>{
+    if(el.dataset.rv) return;
+    el.dataset.rv = '1';
+    el.classList.add('rv');
+    reportIO.observe(el);
+  });
+  setTimeout(()=>{ (root||document).querySelectorAll('.rv:not(.in)').forEach(el=>{
+    const r = el.getBoundingClientRect();
+    if(r.top < window.innerHeight && r.bottom > 0) el.classList.add('in');
+  }); }, 1400);
 }
+setupReveal(document);
 
-async function loadMeta(){
-  try{
-    const res = await fetch('./meta.json', {cache:'no-store'});
-    if(!res.ok) throw new Error('not found');
-    const data = await res.json();
-    renderMetaBucket('store', data, 'metaStoreKpiCards','chartMetaStore','metaStoreTable','metaStoreStatusPill','metaStoreChart');
-    renderMetaBucket('install', data, 'metaInstallKpiCards','chartMetaInstall','metaInstallTable','metaInstallStatusPill','metaInstallChart');
-  }catch(e){
-    document.getElementById('metaStoreStatusPill').textContent = '⚠ 아직 수집된 데이터가 없습니다 (GitHub Actions 실행 필요)';
-    document.getElementById('metaInstallStatusPill').textContent = '⚠ 아직 수집된 데이터가 없습니다 (GitHub Actions 실행 필요)';
-  }
+/* ============ 소재 이미지 미리보기 (마우스 오버 툴팁) ============ */
+const creativeTooltipEl = document.createElement('div');
+creativeTooltipEl.className = 'creative-tooltip';
+document.body.appendChild(creativeTooltipEl);
+function positionCreativeTooltip(e){
+  const pad = 16;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  if(x + 236 > window.innerWidth) x = e.clientX - 236 - pad;
+  if(y + 236 > window.innerHeight) y = e.clientY - 236 - pad;
+  creativeTooltipEl.style.left = x+'px';
+  creativeTooltipEl.style.top = y+'px';
 }
-
-/* ============ Taboola ============ */
-let taboolaChart=null;
-
-async function loadTaboola(){
-  const pill = document.getElementById('taboolaStatusPill');
-  try{
-    const res = await fetch('./taboola.json', {cache:'no-store'});
-    if(!res.ok) throw new Error('not found');
-    const data = await res.json();
-    if(!data.daily.length) throw new Error('empty');
-
-    const last = data.daily[data.daily.length-1];
-    document.getElementById('taboolaKpiCards').innerHTML =
-      kpiCardHtml(`지출 (${last.date})`, last.spend, '원') +
-      kpiCardHtml(`노출 (${last.date})`, last.impressions, '건') +
-      kpiCardHtml(`클릭 (${last.date})`, last.clicks, '건');
-
-    const recent = data.daily.slice(-30);
-    if(taboolaChart) taboolaChart.destroy();
-    taboolaChart = new Chart(document.getElementById('chartTaboola'), {
-      type:'line',
-      data:{
-        labels: recent.map(d=>d.date.slice(5)),
-        datasets:[
-          { label:'지출', data: recent.map(d=>d.spend), borderColor:'#322470', backgroundColor:'#32247022', tension:.3, borderWidth:2, pointRadius:1 },
-          { label:'클릭', data: recent.map(d=>d.clicks), borderColor:'#BB240A', backgroundColor:'#BB240A22', tension:.3, borderWidth:2, pointRadius:1, yAxisID:'y1' },
-        ]
-      },
-      options:{ responsive:true, maintainAspectRatio:false,
-        plugins:{legend:{position:'bottom'}},
-        scales:{ y:{position:'left'}, y1:{position:'right', grid:{drawOnChartArea:false}} }
-      }
+function attachCreativeHover(containerEl, imageMap){
+  containerEl.querySelectorAll('.creative-name[data-ad-id]').forEach(el=>{
+    const url = imageMap[el.dataset.adId];
+    if(!url) return;
+    el.addEventListener('mouseenter', (e)=>{
+      creativeTooltipEl.innerHTML = `<img src="${url}" alt="">`;
+      creativeTooltipEl.style.display = 'block';
+      positionCreativeTooltip(e);
     });
-
-    document.getElementById('taboolaTable').innerHTML =
-      '<thead><tr><th>캠페인</th><th>지출</th><th>노출</th><th>클릭</th></tr></thead><tbody>' +
-      data.campaigns.slice(0,30).map(c=>`<tr><td>${c.campaign}</td><td>${fmt(c.spend)}</td><td>${fmt(c.impressions)}</td><td>${fmt(c.clicks)}</td></tr>`).join('') +
-      '</tbody>';
-
-    pill.textContent = `최신 데이터 · 갱신 ${new Date(data.updatedAt).toLocaleString('ko-KR')}`;
-    pill.classList.add('ok');
-  }catch(e){
-    pill.textContent = '⚠ 아직 수집된 데이터가 없습니다 (GitHub Actions 실행 필요)';
-  }
+    el.addEventListener('mousemove', positionCreativeTooltip);
+    el.addEventListener('mouseleave', ()=>{ creativeTooltipEl.style.display='none'; });
+  });
 }
 
-loadMeta();
-loadTaboola();
+/* ============ 저장된 필터(뷰) — localStorage, 계속 추가/누적 가능 ============ */
+function loadSavedState(prefix){
+  try{ return JSON.parse(localStorage.getItem('mediaReportState:'+prefix)); }catch(e){ return null; }
+}
+function persistState(prefix, state){
+  try{ localStorage.setItem('mediaReportState:'+prefix, JSON.stringify(state)); }catch(e){}
+}
+function loadSavedViews(prefix){
+  try{ return JSON.parse(localStorage.getItem('mediaReportViews:'+prefix)) || []; }catch(e){ return []; }
+}
+function persistSavedViews(prefix, list){
+  try{ localStorage.setItem('mediaReportViews:'+prefix, JSON.stringify(list)); }catch(e){}
+}
+
+/* ============ 매체 리포트 공통 모듈 (Meta/Taboola/이후 매체 전부 재사용) ============ */
+function setupMediaReport(config){
+  const { prefix, canvasId, jsonUrl, getRows, getImages, metricDefs } = config;
+  const state = { rows: [], images: {}, start:null, end:null, campaignFilter:'', view:'daily' };
+  let chart = null;
+
+  const els = {
+    statusPill: document.getElementById(prefix+'StatusPill'),
+    startDate: document.getElementById(prefix+'StartDate'),
+    endDate: document.getElementById(prefix+'EndDate'),
+    campaignSearch: document.getElementById(prefix+'CampaignSearch'),
+    viewToggle: document.getElementById(prefix+'ViewToggle'),
+    saveBtn: document.getElementById(prefix+'SaveBtn'),
+    savedViews: document.getElementById(prefix+'SavedViews'),
+    kpiCards: document.getElementById(prefix+'KpiCards'),
+    chartCard: document.getElementById(prefix+'ChartCard'),
+    tableTitle: document.getElementById(prefix+'TableTitle'),
+    table: document.getElementById(prefix+'Table'),
+  };
+
+  function computeFilteredRows(){
+    return state.rows.filter(r=>{
+      if(state.start && r.date < state.start) return false;
+      if(state.end && r.date > state.end) return false;
+      if(state.campaignFilter && !r.campaign.toLowerCase().includes(state.campaignFilter.toLowerCase())) return false;
+      return true;
+    });
+  }
+
+  function renderSavedViews(){
+    const views = loadSavedViews(prefix);
+    els.savedViews.innerHTML = views.length ? views.map((v,i)=>
+      `<span class="saved-view-chip" data-idx="${i}">${v.name}<span class="del" data-del="${i}">✕</span></span>`
+    ).join('') : '<span class="note">저장된 필터가 아직 없습니다 — 원하는 조건으로 맞춘 뒤 "현재 필터 저장"을 눌러보세요.</span>';
+    els.savedViews.querySelectorAll('.saved-view-chip').forEach(chip=>{
+      chip.addEventListener('click', (e)=>{
+        if(e.target.classList.contains('del')) return;
+        applyView(views[Number(chip.dataset.idx)]);
+      });
+    });
+    els.savedViews.querySelectorAll('.del').forEach(delBtn=>{
+      delBtn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const list = loadSavedViews(prefix);
+        list.splice(Number(delBtn.dataset.del), 1);
+        persistSavedViews(prefix, list);
+        renderSavedViews();
+      });
+    });
+  }
+
+  function applyView(v){
+    if(!v) return;
+    state.start = v.start; state.end = v.end; state.campaignFilter = v.campaignFilter; state.view = v.view;
+    els.startDate.value = v.start||''; els.endDate.value = v.end||''; els.campaignSearch.value = v.campaignFilter||'';
+    els.viewToggle.querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.view===v.view));
+    persistAndRender();
+  }
+
+  function persistAndRender(){
+    persistState(prefix, {start:state.start, end:state.end, campaignFilter:state.campaignFilter, view:state.view});
+    render();
+  }
+
+  function render(){
+    const filtered = computeFilteredRows();
+    const totals = {};
+    metricDefs.forEach(m=>{ totals[m.key] = filtered.reduce((s,r)=>s+(r[m.key]||0),0); });
+    els.kpiCards.innerHTML = metricDefs.slice(0,3).map(m=>kpiCardHtml(m.label+' 합계', totals[m.key], m.unit)).join('');
+    animateKpiNumbers(els.kpiCards);
+
+    if(state.view==='daily'){
+      els.chartCard.style.display='';
+      els.tableTitle.textContent = '일별 성과';
+      const dates = [...new Set(filtered.map(r=>r.date))].sort();
+      const grouped = dates.map(d=>{
+        const rows = filtered.filter(r=>r.date===d);
+        const o = {date:d};
+        metricDefs.forEach(m=>{ o[m.key] = rows.reduce((s,r)=>s+(r[m.key]||0),0); });
+        return o;
+      });
+      const chartData = {
+        labels: grouped.map(g=>g.date.slice(5)),
+        datasets: metricDefs.slice(0,2).map((m,i)=>({
+          label:m.label, data:grouped.map(g=>g[m.key]),
+          borderColor:m.color, backgroundColor:m.color+'22', tension:.3, borderWidth:2, pointRadius:1, fill:false,
+          yAxisID: i===0?'y':'y1',
+        })),
+      };
+      if(chart) chart.destroy();
+      chart = new Chart(document.getElementById(canvasId), {
+        type:'line', data:chartData, plugins:[linesOnTop],
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}},
+          scales:{ y:{position:'left'}, y1:{position:'right', grid:{drawOnChartArea:false}} } }
+      });
+
+      els.table.innerHTML = '<thead><tr><th>날짜</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
+        grouped.slice().reverse().map(g=>`<tr><td>${g.date}</td>${metricDefs.map(m=>`<td>${fmt(g[m.key])}</td>`).join('')}</tr>`).join('') +
+        '</tbody>';
+
+    } else if(state.view==='campaign'){
+      els.chartCard.style.display='none';
+      els.tableTitle.textContent = '캠페인별 성과';
+      const map = new Map();
+      filtered.forEach(r=>{
+        if(!map.has(r.campaign)) map.set(r.campaign, {campaign:r.campaign});
+        const o = map.get(r.campaign);
+        metricDefs.forEach(m=>{ o[m.key] = (o[m.key]||0) + (r[m.key]||0); });
+      });
+      const list = Array.from(map.values()).sort((a,b)=>b[metricDefs[0].key]-a[metricDefs[0].key]);
+      els.table.innerHTML = '<thead><tr><th>캠페인</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
+        list.map(o=>`<tr><td>${o.campaign}</td>${metricDefs.map(m=>`<td>${fmt(o[m.key])}</td>`).join('')}</tr>`).join('') +
+        '</tbody>';
+
+    } else { // creative
+      els.chartCard.style.display='none';
+      els.tableTitle.textContent = '소재별 성과';
+      const map = new Map();
+      filtered.forEach(r=>{
+        const key = r.ad || '(이름 없음)';
+        if(!map.has(key)) map.set(key, {ad:key, adId:r.adId||''});
+        const o = map.get(key);
+        metricDefs.forEach(m=>{ o[m.key] = (o[m.key]||0) + (r[m.key]||0); });
+      });
+      const list = Array.from(map.values()).sort((a,b)=>b[metricDefs[0].key]-a[metricDefs[0].key]);
+      els.table.innerHTML = '<thead><tr><th>소재</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
+        list.map(o=>{
+          const hasImg = state.images[o.adId];
+          return `<tr><td><span class="creative-name" ${hasImg?`data-ad-id="${o.adId}"`:''}>${o.ad}</span></td>${metricDefs.map(m=>`<td>${fmt(o[m.key])}</td>`).join('')}</tr>`;
+        }).join('') +
+        '</tbody>';
+      attachCreativeHover(els.table, state.images);
+    }
+
+    renderSavedViews();
+    setupReveal(document);
+  }
+
+  els.startDate.addEventListener('change', ()=>{ state.start = els.startDate.value||null; persistAndRender(); });
+  els.endDate.addEventListener('change', ()=>{ state.end = els.endDate.value||null; persistAndRender(); });
+  els.campaignSearch.addEventListener('input', ()=>{ state.campaignFilter = els.campaignSearch.value; persistAndRender(); });
+  els.viewToggle.addEventListener('click', (e)=>{
+    const btn = e.target.closest('button'); if(!btn) return;
+    els.viewToggle.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.view = btn.dataset.view;
+    persistAndRender();
+  });
+  els.saveBtn.addEventListener('click', ()=>{
+    const name = prompt('저장할 필터 이름을 입력하세요 (예: "지난주 브랜드캠페인")');
+    if(!name) return;
+    const list = loadSavedViews(prefix);
+    list.push({name, start:state.start, end:state.end, campaignFilter:state.campaignFilter, view:state.view});
+    persistSavedViews(prefix, list);
+    renderSavedViews();
+  });
+
+  (async function init(){
+    try{
+      const res = await fetch(jsonUrl, {cache:'no-store'});
+      if(!res.ok) throw new Error('not found');
+      const data = await res.json();
+      state.rows = getRows(data).map(r=>{
+        const o = {...r};
+        metricDefs.forEach(m=>{ if(o[m.key]==null) o[m.key]=0; });
+        return o;
+      });
+      state.images = getImages(data) || {};
+
+      if(!state.rows.length){
+        els.statusPill.textContent = '⚠ 해당 분류의 데이터가 없습니다 (분류 규칙 확인 필요)';
+        return;
+      }
+
+      const dates = state.rows.map(r=>r.date).sort();
+      const minDate = dates[0], maxDate = dates[dates.length-1];
+
+      const saved = loadSavedState(prefix);
+      state.start = (saved && saved.start) || minDate;
+      state.end = (saved && saved.end) || maxDate;
+      state.campaignFilter = (saved && saved.campaignFilter) || '';
+      state.view = (saved && saved.view) || 'daily';
+
+      els.startDate.min = minDate; els.startDate.max = maxDate;
+      els.endDate.min = minDate; els.endDate.max = maxDate;
+      els.startDate.value = state.start; els.endDate.value = state.end;
+      els.campaignSearch.value = state.campaignFilter;
+      els.viewToggle.querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.view===state.view));
+
+      els.statusPill.textContent = `최신 데이터 · 갱신 ${new Date(data.updatedAt).toLocaleString('ko-KR')}`;
+      els.statusPill.classList.add('ok');
+
+      render();
+    }catch(e){
+      els.statusPill.textContent = '⚠ 아직 수집된 데이터가 없습니다 (GitHub Actions 실행 필요)';
+    }
+  })();
+}
+
+setupMediaReport({
+  prefix:'metaStore', canvasId:'chartMetaStore', jsonUrl:'./meta.json',
+  getRows:(d)=>(d.rows||[]).filter(r=>r.bucket==='store'),
+  getImages:(d)=>d.creativeImages||{},
+  metricDefs:[
+    {key:'spend', label:'지출', unit:'원', color:'#322470'},
+    {key:'conversions', label:'전환', unit:'건', color:'#BB240A'},
+    {key:'clicks', label:'클릭', unit:'건', color:'#0EA5B7'},
+  ],
+});
+
+setupMediaReport({
+  prefix:'metaInstall', canvasId:'chartMetaInstall', jsonUrl:'./meta.json',
+  getRows:(d)=>(d.rows||[]).filter(r=>r.bucket==='install'),
+  getImages:(d)=>d.creativeImages||{},
+  metricDefs:[
+    {key:'spend', label:'지출', unit:'원', color:'#322470'},
+    {key:'clicks', label:'클릭', unit:'건', color:'#BB240A'},
+    {key:'impressions', label:'노출', unit:'건', color:'#0EA5B7'},
+  ],
+});
+
+setupMediaReport({
+  prefix:'taboola', canvasId:'chartTaboola', jsonUrl:'./taboola.json',
+  getRows:(d)=>d.rows||[],
+  getImages:()=>({}), // Taboola API는 소재 썸네일을 제공하지 않아 이미지 미리보기는 지원 안 함
+  metricDefs:[
+    {key:'spend', label:'지출', unit:'원', color:'#322470'},
+    {key:'clicks', label:'클릭', unit:'건', color:'#BB240A'},
+    {key:'impressions', label:'노출', unit:'건', color:'#0EA5B7'},
+  ],
+});
+
+// 참고: CPI/DA의 MMP(에어브릿지) 데이터는 fetch-mmp-cpi.js / fetch-mmp-da.js가 계속
 
 // 참고: CPI/DA의 MMP(에어브릿지) 데이터는 fetch-mmp-cpi.js / fetch-mmp-da.js가 계속
 // mmp-cpi.json / mmp-da.json으로 수집해두고, 나중에 각 매체(ASA/Google Ads/Meta/Criteo 등)
