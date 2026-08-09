@@ -98,6 +98,16 @@ async function fetchCreativeImages(adIds) {
   return map;
 }
 
+// 인사이트(지출/노출 등 실적)와 별개로, "현재 라이브 중인 캠페인" 목록을 직접 조회합니다.
+// 인사이트만 쓰면 최근에 지출/노출이 0인 신규 라이브 캠페인이 목록에서 빠질 수 있어서 따로 확인합니다.
+async function fetchLiveCampaigns() {
+  const url = `https://graph.facebook.com/${API_VERSION}/${AD_ACCOUNT_ID}/campaigns`
+    + `?effective_status=${encodeURIComponent(JSON.stringify(['ACTIVE']))}`
+    + `&fields=id,name&limit=200&access_token=${ACCESS_TOKEN}`;
+  const list = await fetchAllPages(url);
+  return list.map((c) => c.name);
+}
+
 async function main() {
   const end = new Date();
   const start = new Date();
@@ -106,6 +116,19 @@ async function main() {
   console.log(`Meta Insights 조회: ${ymd(start)} ~ ${ymd(end)}`);
   const raw = await fetchInsights(ymd(start), ymd(end));
   console.log(`총 ${raw.length}건 조회됨`);
+
+  let liveCampaignNames = [];
+  try {
+    liveCampaignNames = await fetchLiveCampaigns();
+    console.log(`현재 라이브 중인 캠페인: ${liveCampaignNames.length}개 -`, liveCampaignNames);
+  } catch (e) {
+    console.error('라이브 캠페인 목록 조회 실패(인사이트 데이터만으로 계속 진행):', e.message);
+  }
+
+  const liveCampaignsByBucket = { store: [], install: [], other: [] };
+  liveCampaignNames.forEach((name) => {
+    liveCampaignsByBucket[classifyCampaign(name)].push(name);
+  });
 
   const rows = raw.map((r) => ({
     date: r.date_start,
@@ -132,6 +155,7 @@ async function main() {
     updatedAt: new Date().toISOString(),
     rows,
     creativeImages,
+    liveCampaignsByBucket,
   };
 
   fs.writeFileSync(OUTPUT_PATH, JSON.stringify(output, null, 2), 'utf-8');
