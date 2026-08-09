@@ -483,7 +483,12 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
   border:1px solid var(--border);border-radius:10px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.18);
   display:none;
 }
-.creative-tooltip img{display:block;max-width:340px;max-height:340px;border-radius:8px;}
+.creative-tooltip img{display:block;max-width:660px;max-height:660px;border-radius:8px;}
+.creative-img-upload{
+  border:none;background:transparent;cursor:pointer;font-size:12px;opacity:.4;margin-left:6px;
+  vertical-align:middle;padding:2px;border-radius:5px;
+}
+.creative-img-upload:hover{opacity:1;background:var(--bg);}
 
 .campaign-multiselect{position:relative;}
 .campaign-select-btn{
@@ -1075,10 +1080,10 @@ creativeTooltipEl.className = 'creative-tooltip';
 document.body.appendChild(creativeTooltipEl);
 function positionCreativeTooltip(e){
   const pad = 10;
-  const size = 356; // 이미지 최대 340px + 안쪽 여백
+  const size = 676; // 이미지 최대 660px + 안쪽 여백
   let x = e.clientX + pad, y = e.clientY + pad;
-  if(x + size > window.innerWidth) x = e.clientX - size - pad;
-  if(y + size > window.innerHeight) y = e.clientY - size - pad;
+  if(x + size > window.innerWidth) x = Math.max(4, e.clientX - size - pad);
+  if(y + size > window.innerHeight) y = Math.max(4, e.clientY - size - pad);
   creativeTooltipEl.style.left = x+'px';
   creativeTooltipEl.style.top = y+'px';
 }
@@ -1093,6 +1098,48 @@ function attachCreativeHover(containerEl, imageMap){
     });
     el.addEventListener('mousemove', positionCreativeTooltip);
     el.addEventListener('mouseleave', ()=>{ creativeTooltipEl.style.display='none'; });
+  });
+}
+
+/* ============ 소재 이미지 자동 조회가 안 될 때, 직접 업로드하는 기능 (브라우저 저장) ============ */
+function loadImageOverrides(prefix){
+  try{ return JSON.parse(localStorage.getItem('creativeImgOverrides:'+prefix)) || {}; }catch(e){ return {}; }
+}
+function saveImageOverride(prefix, creativeKey, dataUrl){
+  const map = loadImageOverrides(prefix);
+  map[creativeKey] = dataUrl;
+  try{ localStorage.setItem('creativeImgOverrides:'+prefix, JSON.stringify(map)); }catch(e){
+    alert('이미지 저장에 실패했습니다 (용량이 너무 클 수 있어요, 더 작은 이미지로 시도해주세요).');
+  }
+}
+
+const creativeUploadInput = document.createElement('input');
+creativeUploadInput.type = 'file';
+creativeUploadInput.accept = 'image/*';
+creativeUploadInput.style.display = 'none';
+document.body.appendChild(creativeUploadInput);
+let creativeUploadTarget = null; // {prefix, key, onDone}
+
+creativeUploadInput.addEventListener('change', ()=>{
+  const file = creativeUploadInput.files && creativeUploadInput.files[0];
+  creativeUploadInput.value = '';
+  if(!file || !creativeUploadTarget) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    saveImageOverride(creativeUploadTarget.prefix, creativeUploadTarget.key, reader.result);
+    if(creativeUploadTarget.onDone) creativeUploadTarget.onDone();
+  };
+  reader.readAsDataURL(file);
+});
+
+// 소재 테이블 렌더링 후 호출: 업로드 아이콘 클릭 시 파일 선택창 열기
+function attachCreativeUploadButtons(containerEl, prefix, onDone){
+  containerEl.querySelectorAll('.creative-img-upload').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      creativeUploadTarget = { prefix, key: btn.dataset.key, onDone };
+      creativeUploadInput.click();
+    });
   });
 }
 
@@ -1304,12 +1351,20 @@ function setupMediaReport(config){
     const list = Array.from(map.values()).map(({ad, adId, rows})=>({ad, adId, ...aggregateMetrics(rows, metricDefs)}));
     list.sort((a,b)=> creativeSort.dir==='desc' ? b[creativeSort.key]-a[creativeSort.key] : a[creativeSort.key]-b[creativeSort.key]);
 
+    const imageOverrides = loadImageOverrides(prefix);
+    const mergedImages = Object.assign({}, state.images, imageOverrides); // 직접 업로드한 이미지가 우선
+
     els.creativeTable.innerHTML = '<thead><tr><th>소재</th>' + metricDefs.map(m=>sortableHeaderHtml(m, creativeSort)).join('') + '</tr></thead><tbody>' +
       list.map(o=>{
-        const hasImg = state.images[o.adId];
-        return `<tr><td><span class="creative-name" ${hasImg?`data-ad-id="${o.adId}"`:''}>${o.ad}</span></td>${metricDefs.map(m=>`<td>${fmtMetric(o[m.key],m)}</td>`).join('')}</tr>`;
+        const adKey = o.adId || o.ad;
+        const hasImg = mergedImages[adKey];
+        return `<tr><td>
+          <span class="creative-name" ${hasImg?`data-ad-id="${adKey}"`:''}>${o.ad}</span>
+          <button type="button" class="creative-img-upload" data-key="${adKey}" title="이미지 직접 등록/교체">🖼️</button>
+        </td>${metricDefs.map(m=>`<td>${fmtMetric(o[m.key],m)}</td>`).join('')}</tr>`;
       }).join('') + '</tbody>';
-    attachCreativeHover(els.creativeTable, state.images);
+    attachCreativeHover(els.creativeTable, mergedImages);
+    attachCreativeUploadButtons(els.creativeTable, prefix, ()=>renderCreativeSection(computeGlobalFiltered()));
     attachSortHandlers(els.creativeTable, creativeSort, ()=>renderCreativeSection(computeGlobalFiltered()));
   }
 
