@@ -10,7 +10,6 @@
 <title>사람인 DA·CPI 통합 리포트</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"></script>
 <style>
-<style>
 :root{
   --bg:#F4F7FE;
   --surface:#FFFFFF;
@@ -429,7 +428,6 @@ table.data-table th:first-child{z-index:6;}
 .card.table-scroll table.data-table th:last-child,
 .card.table-scroll table.data-table td:last-child{padding-right:20px;}
 a{color:var(--primary);} a:hover{color:var(--primary-dark);}
-</style>
 
 
 /* ---- placeholder / empty-state (신규 추가) ---- */
@@ -484,6 +482,33 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
   display:none;
 }
 .creative-tooltip img{display:block;max-width:220px;max-height:220px;border-radius:6px;}
+
+.campaign-multiselect{position:relative;}
+.campaign-select-btn{
+  border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:12.5px;font-weight:700;
+  background:var(--surface);color:var(--text);cursor:pointer;font-family:inherit;min-width:140px;text-align:left;
+}
+.campaign-select-btn:hover{border-color:var(--primary);}
+.campaign-select-panel{
+  display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:50;width:280px;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  box-shadow:0 16px 40px rgba(0,0,0,.14);padding:10px;
+}
+.campaign-select-search{
+  width:100%;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;
+  font-family:inherit;background:var(--bg);color:var(--text);margin-bottom:8px;box-sizing:border-box;
+}
+.campaign-select-actions{display:flex;gap:6px;margin-bottom:8px;}
+.campaign-select-actions button{
+  flex:1;border:1px solid var(--border);background:var(--bg);border-radius:7px;padding:5px 0;
+  font-size:11px;font-weight:700;color:var(--text-sub);cursor:pointer;font-family:inherit;
+}
+.campaign-select-list{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
+.campaign-select-item{
+  display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:6px;font-size:12px;cursor:pointer;
+}
+.campaign-select-item:hover{background:var(--bg);}
+.campaign-select-item input{margin:0;}
 </style>
 </head>
 <body>
@@ -669,11 +694,21 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
           <input type="date" class="date-input" id="metaStoreStartDate">
           <span class="note">~</span>
           <input type="date" class="date-input" id="metaStoreEndDate">
-          <input type="text" class="campaign-search" id="metaStoreCampaignSearch" placeholder="캠페인명 검색...">
+          <div class="campaign-multiselect" id="metaStoreCampaignSelect">
+            <button type="button" class="campaign-select-btn" id="metaStoreCampaignSelectBtn">캠페인 전체</button>
+            <div class="campaign-select-panel" id="metaStoreCampaignSelectPanel">
+              <input type="text" class="campaign-select-search" id="metaStoreCampaignSelectSearch" placeholder="캠페인 검색...">
+              <div class="campaign-select-actions">
+                <button type="button" data-act="all">전체선택</button>
+                <button type="button" data-act="none">전체해제</button>
+              </div>
+              <div class="campaign-select-list" id="metaStoreCampaignSelectList"></div>
+            </div>
+          </div>
           <div class="view-toggle" id="metaStoreViewToggle">
-            <button data-view="daily" class="active">일별</button>
-            <button data-view="campaign">캠페인별</button>
-            <button data-view="creative">소재별</button>
+            <button data-view="campaign" class="active">캠페인별성과</button>
+            <button data-view="creative">소재별성과</button>
+            <button data-view="daily">일별성과</button>
           </div>
           <button class="save-view-btn" id="metaStoreSaveBtn">현재 필터 저장</button>
         </div>
@@ -703,11 +738,21 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
           <input type="date" class="date-input" id="metaInstallStartDate">
           <span class="note">~</span>
           <input type="date" class="date-input" id="metaInstallEndDate">
-          <input type="text" class="campaign-search" id="metaInstallCampaignSearch" placeholder="캠페인명 검색...">
+          <div class="campaign-multiselect" id="metaInstallCampaignSelect">
+            <button type="button" class="campaign-select-btn" id="metaInstallCampaignSelectBtn">캠페인 전체</button>
+            <div class="campaign-select-panel" id="metaInstallCampaignSelectPanel">
+              <input type="text" class="campaign-select-search" id="metaInstallCampaignSelectSearch" placeholder="캠페인 검색...">
+              <div class="campaign-select-actions">
+                <button type="button" data-act="all">전체선택</button>
+                <button type="button" data-act="none">전체해제</button>
+              </div>
+              <div class="campaign-select-list" id="metaInstallCampaignSelectList"></div>
+            </div>
+          </div>
           <div class="view-toggle" id="metaInstallViewToggle">
-            <button data-view="daily" class="active">일별</button>
-            <button data-view="campaign">캠페인별</button>
-            <button data-view="creative">소재별</button>
+            <button data-view="campaign" class="active">캠페인별성과</button>
+            <button data-view="creative">소재별성과</button>
+            <button data-view="daily">일별성과</button>
           </div>
           <button class="save-view-btn" id="metaInstallSaveBtn">현재 필터 저장</button>
         </div>
@@ -738,11 +783,21 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
           <input type="date" class="date-input" id="taboolaStartDate">
           <span class="note">~</span>
           <input type="date" class="date-input" id="taboolaEndDate">
-          <input type="text" class="campaign-search" id="taboolaCampaignSearch" placeholder="캠페인명 검색...">
+          <div class="campaign-multiselect" id="taboolaCampaignSelect">
+            <button type="button" class="campaign-select-btn" id="taboolaCampaignSelectBtn">캠페인 전체</button>
+            <div class="campaign-select-panel" id="taboolaCampaignSelectPanel">
+              <input type="text" class="campaign-select-search" id="taboolaCampaignSelectSearch" placeholder="캠페인 검색...">
+              <div class="campaign-select-actions">
+                <button type="button" data-act="all">전체선택</button>
+                <button type="button" data-act="none">전체해제</button>
+              </div>
+              <div class="campaign-select-list" id="taboolaCampaignSelectList"></div>
+            </div>
+          </div>
           <div class="view-toggle" id="taboolaViewToggle">
-            <button data-view="daily" class="active">일별</button>
-            <button data-view="campaign">캠페인별</button>
-            <button data-view="creative">소재별</button>
+            <button data-view="campaign" class="active">캠페인별성과</button>
+            <button data-view="creative">소재별성과</button>
+            <button data-view="daily">일별성과</button>
           </div>
           <button class="save-view-btn" id="taboolaSaveBtn">현재 필터 저장</button>
         </div>
@@ -999,14 +1054,17 @@ function persistSavedViews(prefix, list){
 /* ============ 매체 리포트 공통 모듈 (Meta/Taboola/이후 매체 전부 재사용) ============ */
 function setupMediaReport(config){
   const { prefix, canvasId, jsonUrl, getRows, getImages, metricDefs } = config;
-  const state = { rows: [], images: {}, start:null, end:null, campaignFilter:'', view:'daily' };
+  const state = { rows: [], images: {}, start:null, end:null, campaignFilters:[], view:'campaign', creativeGroupBy:'none' };
   let chart = null;
 
   const els = {
     statusPill: document.getElementById(prefix+'StatusPill'),
     startDate: document.getElementById(prefix+'StartDate'),
     endDate: document.getElementById(prefix+'EndDate'),
-    campaignSearch: document.getElementById(prefix+'CampaignSearch'),
+    campaignBtn: document.getElementById(prefix+'CampaignSelectBtn'),
+    campaignPanel: document.getElementById(prefix+'CampaignSelectPanel'),
+    campaignSearch: document.getElementById(prefix+'CampaignSelectSearch'),
+    campaignList: document.getElementById(prefix+'CampaignSelectList'),
     viewToggle: document.getElementById(prefix+'ViewToggle'),
     saveBtn: document.getElementById(prefix+'SaveBtn'),
     savedViews: document.getElementById(prefix+'SavedViews'),
@@ -1016,12 +1074,38 @@ function setupMediaReport(config){
     table: document.getElementById(prefix+'Table'),
   };
 
+  let allCampaigns = [];
+
   function computeFilteredRows(){
     return state.rows.filter(r=>{
       if(state.start && r.date < state.start) return false;
       if(state.end && r.date > state.end) return false;
-      if(state.campaignFilter && !r.campaign.toLowerCase().includes(state.campaignFilter.toLowerCase())) return false;
+      if(state.campaignFilters.length && !state.campaignFilters.includes(r.campaign)) return false;
       return true;
+    });
+  }
+
+  function updateCampaignBtnLabel(){
+    if(!state.campaignFilters.length) els.campaignBtn.textContent = '캠페인 전체';
+    else if(state.campaignFilters.length===1) els.campaignBtn.textContent = state.campaignFilters[0];
+    else els.campaignBtn.textContent = `캠페인 ${state.campaignFilters.length}개 선택됨`;
+  }
+
+  function renderCampaignList(filterText){
+    const f = (filterText||'').toLowerCase();
+    els.campaignList.innerHTML = allCampaigns
+      .filter(c=>c.toLowerCase().includes(f))
+      .map(c=>`<label class="campaign-select-item">
+        <input type="checkbox" value="${c}" ${state.campaignFilters.includes(c)?'checked':''}>
+        <span>${c}</span>
+      </label>`).join('') || '<div class="note" style="padding:8px;">검색 결과가 없습니다</div>';
+    els.campaignList.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+      cb.addEventListener('change', ()=>{
+        if(cb.checked) state.campaignFilters.push(cb.value);
+        else state.campaignFilters = state.campaignFilters.filter(c=>c!==cb.value);
+        updateCampaignBtnLabel();
+        persistAndRender();
+      });
     });
   }
 
@@ -1049,14 +1133,18 @@ function setupMediaReport(config){
 
   function applyView(v){
     if(!v) return;
-    state.start = v.start; state.end = v.end; state.campaignFilter = v.campaignFilter; state.view = v.view;
-    els.startDate.value = v.start||''; els.endDate.value = v.end||''; els.campaignSearch.value = v.campaignFilter||'';
+    state.start = v.start; state.end = v.end;
+    state.campaignFilters = Array.isArray(v.campaignFilters) ? v.campaignFilters.slice() : (v.campaignFilter ? [v.campaignFilter] : []);
+    state.view = v.view; state.creativeGroupBy = v.creativeGroupBy || 'none';
+    els.startDate.value = v.start||''; els.endDate.value = v.end||'';
+    updateCampaignBtnLabel();
+    renderCampaignList(els.campaignSearch.value);
     els.viewToggle.querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.view===v.view));
     persistAndRender();
   }
 
   function persistAndRender(){
-    persistState(prefix, {start:state.start, end:state.end, campaignFilter:state.campaignFilter, view:state.view});
+    persistState(prefix, {start:state.start, end:state.end, campaignFilters:state.campaignFilters, view:state.view, creativeGroupBy:state.creativeGroupBy});
     render();
   }
 
@@ -1110,24 +1198,44 @@ function setupMediaReport(config){
         list.map(o=>`<tr><td>${o.campaign}</td>${metricDefs.map(m=>`<td>${fmt(o[m.key])}</td>`).join('')}</tr>`).join('') +
         '</tbody>';
 
-    } else { // creative
+    } else { // creative — 캠페인별/일별로도 나눠볼 수 있음 (소재 그룹 기준 토글)
       els.chartCard.style.display='none';
-      els.tableTitle.textContent = '소재별 성과';
+      els.tableTitle.innerHTML = '소재별 성과 &nbsp; ' +
+        `<span class="view-toggle" id="${prefix}CreativeGroupToggle" style="display:inline-flex;vertical-align:middle;">` +
+        `<button data-g="none" class="${state.creativeGroupBy==='none'?'active':''}">합계</button>` +
+        `<button data-g="campaign" class="${state.creativeGroupBy==='campaign'?'active':''}">캠페인별로 나누기</button>` +
+        `<button data-g="date" class="${state.creativeGroupBy==='date'?'active':''}">일별로 나누기</button>` +
+        `</span>`;
+
       const map = new Map();
       filtered.forEach(r=>{
-        const key = r.ad || '(이름 없음)';
-        if(!map.has(key)) map.set(key, {ad:key, adId:r.adId||''});
-        const o = map.get(key);
+        const adKey = r.ad || '(이름 없음)';
+        const groupKey = state.creativeGroupBy==='campaign' ? r.campaign : (state.creativeGroupBy==='date' ? r.date : '');
+        const mapKey = groupKey + '||' + adKey;
+        if(!map.has(mapKey)) map.set(mapKey, {ad:adKey, adId:r.adId||'', group:groupKey});
+        const o = map.get(mapKey);
         metricDefs.forEach(m=>{ o[m.key] = (o[m.key]||0) + (r[m.key]||0); });
       });
-      const list = Array.from(map.values()).sort((a,b)=>b[metricDefs[0].key]-a[metricDefs[0].key]);
-      els.table.innerHTML = '<thead><tr><th>소재</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
+      const list = Array.from(map.values()).sort((a,b)=> (a.group||'').localeCompare(b.group||'') || (b[metricDefs[0].key]-a[metricDefs[0].key]));
+
+      const groupCol = state.creativeGroupBy==='campaign' ? '<th>캠페인</th>' : (state.creativeGroupBy==='date' ? '<th>날짜</th>' : '');
+      els.table.innerHTML = '<thead><tr>' + groupCol + '<th>소재</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
         list.map(o=>{
           const hasImg = state.images[o.adId];
-          return `<tr><td><span class="creative-name" ${hasImg?`data-ad-id="${o.adId}"`:''}>${o.ad}</span></td>${metricDefs.map(m=>`<td>${fmt(o[m.key])}</td>`).join('')}</tr>`;
+          const groupCell = state.creativeGroupBy!=='none' ? `<td>${o.group}</td>` : '';
+          return `<tr>${groupCell}<td><span class="creative-name" ${hasImg?`data-ad-id="${o.adId}"`:''}>${o.ad}</span></td>${metricDefs.map(m=>`<td>${fmt(o[m.key])}</td>`).join('')}</tr>`;
         }).join('') +
         '</tbody>';
       attachCreativeHover(els.table, state.images);
+
+      const groupToggleEl = document.getElementById(prefix+'CreativeGroupToggle');
+      if(groupToggleEl){
+        groupToggleEl.addEventListener('click', (e)=>{
+          const btn = e.target.closest('button'); if(!btn) return;
+          state.creativeGroupBy = btn.dataset.g;
+          persistAndRender();
+        });
+      }
     }
 
     renderSavedViews();
@@ -1136,7 +1244,28 @@ function setupMediaReport(config){
 
   els.startDate.addEventListener('change', ()=>{ state.start = els.startDate.value||null; persistAndRender(); });
   els.endDate.addEventListener('change', ()=>{ state.end = els.endDate.value||null; persistAndRender(); });
-  els.campaignSearch.addEventListener('input', ()=>{ state.campaignFilter = els.campaignSearch.value; persistAndRender(); });
+
+  els.campaignBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const isOpen = els.campaignPanel.style.display==='block';
+    document.querySelectorAll('.campaign-select-panel').forEach(p=>p.style.display='none');
+    els.campaignPanel.style.display = isOpen ? 'none' : 'block';
+  });
+  document.addEventListener('click', (e)=>{
+    if(!els.campaignPanel.contains(e.target) && e.target!==els.campaignBtn){
+      els.campaignPanel.style.display = 'none';
+    }
+  });
+  els.campaignSearch.addEventListener('input', ()=> renderCampaignList(els.campaignSearch.value));
+  els.campaignPanel.querySelectorAll('.campaign-select-actions button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      state.campaignFilters = btn.dataset.act==='all' ? allCampaigns.slice() : [];
+      updateCampaignBtnLabel();
+      renderCampaignList(els.campaignSearch.value);
+      persistAndRender();
+    });
+  });
+
   els.viewToggle.addEventListener('click', (e)=>{
     const btn = e.target.closest('button'); if(!btn) return;
     els.viewToggle.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
@@ -1148,7 +1277,7 @@ function setupMediaReport(config){
     const name = prompt('저장할 필터 이름을 입력하세요 (예: "지난주 브랜드캠페인")');
     if(!name) return;
     const list = loadSavedViews(prefix);
-    list.push({name, start:state.start, end:state.end, campaignFilter:state.campaignFilter, view:state.view});
+    list.push({name, start:state.start, end:state.end, campaignFilters:state.campaignFilters, view:state.view, creativeGroupBy:state.creativeGroupBy});
     persistSavedViews(prefix, list);
     renderSavedViews();
   });
@@ -1170,19 +1299,24 @@ function setupMediaReport(config){
         return;
       }
 
+      allCampaigns = [...new Set(state.rows.map(r=>r.campaign))].sort();
+      renderCampaignList('');
+
       const dates = state.rows.map(r=>r.date).sort();
       const minDate = dates[0], maxDate = dates[dates.length-1];
 
       const saved = loadSavedState(prefix);
       state.start = (saved && saved.start) || minDate;
       state.end = (saved && saved.end) || maxDate;
-      state.campaignFilter = (saved && saved.campaignFilter) || '';
-      state.view = (saved && saved.view) || 'daily';
+      state.campaignFilters = (saved && Array.isArray(saved.campaignFilters)) ? saved.campaignFilters : [];
+      state.view = (saved && saved.view) || 'campaign';
+      state.creativeGroupBy = (saved && saved.creativeGroupBy) || 'none';
 
       els.startDate.min = minDate; els.startDate.max = maxDate;
       els.endDate.min = minDate; els.endDate.max = maxDate;
       els.startDate.value = state.start; els.endDate.value = state.end;
-      els.campaignSearch.value = state.campaignFilter;
+      updateCampaignBtnLabel();
+      renderCampaignList('');
       els.viewToggle.querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.view===state.view));
 
       els.statusPill.textContent = `최신 데이터 · 갱신 ${new Date(data.updatedAt).toLocaleString('ko-KR')}`;
