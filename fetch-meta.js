@@ -41,19 +41,38 @@ function classifyCampaign(campaignName) {
   return 'other';
 }
 
+// Meta API 호출 한도(rate limit)에 걸렸을 때(코드 4, 17, 32, 613) 잠깐 기다렸다가
+// 자동으로 다시 시도합니다. 그래도 안 되면 최종적으로 에러를 던집니다.
+const RATE_LIMIT_CODES = [4, 17, 32, 613];
+async function fetchJsonWithRetry(url, maxRetries) {
+  const retries = maxRetries == null ? 4 : maxRetries;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const res = await fetch(url);
+    const json = await res.json();
+    if (json.error) {
+      const isRateLimit = RATE_LIMIT_CODES.includes(json.error.code);
+      if (isRateLimit && attempt < retries) {
+        const waitMs = 15000 * Math.pow(2, attempt); // 15초 → 30초 → 60초 → 120초...
+        console.error(`  ⏳ API 요청 한도 도달(코드 ${json.error.code}). ${Math.round(waitMs/1000)}초 대기 후 재시도 (${attempt+1}/${retries})`);
+        await new Promise((r) => setTimeout(r, waitMs));
+        continue;
+      }
+      throw new Error(`Meta API 오류 (${json.error.code}): ${json.error.message}`);
+    }
+    return json;
+  }
+}
+
 async function fetchAllPages(url) {
   let all = [];
   let page = 0;
   while (url) {
     page++;
-    const res = await fetch(url);
-    const json = await res.json();
-    if (json.error) {
-      throw new Error(`Meta API 오류 (${json.error.code}): ${json.error.message}`);
-    }
+    const json = await fetchJsonWithRetry(url);
     all = all.concat(json.data || []);
     url = (json.paging && json.paging.next) ? json.paging.next : null;
     console.log(`  페이지 ${page}: 누적 ${all.length}건`);
+    if (url) await new Promise((r) => setTimeout(r, 800)); // 페이지 사이 살짝 간격
   }
   return all;
 }
@@ -79,20 +98,15 @@ async function fetchCreativeImages(adIds) {
     const url = `https://graph.facebook.com/${API_VERSION}/?ids=${batch.join(',')}`
       + `&fields=${encodeURIComponent('creative{thumbnail_url}')}&access_token=${ACCESS_TOKEN}`;
     try {
-      const res = await fetch(url);
-      const json = await res.json();
-      if (json.error) {
-        console.error(`  이미지 배치 조회 실패: ${json.error.message}`);
-        continue;
-      }
+      const json = await fetchJsonWithRetry(url);
       Object.keys(json).forEach((adId) => {
         const thumb = json[adId] && json[adId].creative && json[adId].creative.thumbnail_url;
         if (thumb) map[adId] = thumb;
       });
     } catch (e) {
-      console.error(`  이미지 배치 조회 오류: ${e.message}`);
+      console.error(`  이미지 배치 조회 실패(건너뜀): ${e.message}`);
     }
-    await new Promise((r) => setTimeout(r, 200));
+    await new Promise((r) => setTimeout(r, 600));
   }
   console.log(`소재 이미지 확보: ${Object.keys(map).length}개`);
   return map;
@@ -116,6 +130,8 @@ async function main() {
   console.log(`Meta Insights 조회: ${ymd(start)} ~ ${ymd(end)}`);
   const raw = await fetchInsights(ymd(start), ymd(end));
   console.log(`총 ${raw.length}건 조회됨`);
+
+  await new Promise((r) => setTimeout(r, 2000));
 
   let liveCampaignNames = [];
   try {
@@ -145,6 +161,7 @@ async function main() {
 
   let creativeImages = {};
   try {
+    await new Promise((r) => setTimeout(r, 2000));
     const adIds = rows.map((r) => r.adId).filter(Boolean);
     creativeImages = await fetchCreativeImages(adIds);
   } catch (e) {
