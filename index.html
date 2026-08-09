@@ -628,7 +628,9 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
           <span class="note">~</span>
           <input type="date" class="date-input" id="rewardEndDate">
           <div class="pivot-chips" id="rewardNetworkChips"></div>
+          <button class="save-view-btn" id="rewardSaveBtn">현재 필터 저장</button>
         </div>
+        <div class="saved-views" id="rewardSavedViews"></div>
       </div>
 
       <div class="grid grid-3" id="rewardKpiCards" style="margin-bottom:24px;"></div>
@@ -1497,6 +1499,8 @@ setupMediaReport({
     startDate: document.getElementById('rewardStartDate'),
     endDate: document.getElementById('rewardEndDate'),
     networkChips: document.getElementById('rewardNetworkChips'),
+    saveBtn: document.getElementById('rewardSaveBtn'),
+    savedViews: document.getElementById('rewardSavedViews'),
     kpiCards: document.getElementById('rewardKpiCards'),
     networkTable: document.getElementById('rewardNetworkTable'),
     dailyTable: document.getElementById('rewardDailyTable'),
@@ -1540,6 +1544,38 @@ setupMediaReport({
     });
   }
 
+  function renderSavedViews(){
+    const views = loadSavedViews('reward');
+    els.savedViews.innerHTML = views.length ? views.map((v,i)=>
+      `<span class="saved-view-chip" data-idx="${i}">${v.name}<span class="del" data-del="${i}">✕</span></span>`
+    ).join('') : '<span class="note">저장된 필터가 아직 없습니다 — 원하는 조건으로 맞춘 뒤 "현재 필터 저장"을 눌러보세요.</span>';
+    els.savedViews.querySelectorAll('.saved-view-chip').forEach(chip=>{
+      chip.addEventListener('click', (e)=>{
+        if(e.target.classList.contains('del')) return;
+        const v = views[Number(chip.dataset.idx)];
+        if(!v) return;
+        state.start = v.start; state.end = v.end;
+        state.networkExcluded = new Set(v.networkExcluded||[]);
+        els.startDate.value = v.start||''; els.endDate.value = v.end||'';
+        persistRewardState();
+        render();
+      });
+    });
+    els.savedViews.querySelectorAll('.del').forEach(delBtn=>{
+      delBtn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const list = loadSavedViews('reward');
+        list.splice(Number(delBtn.dataset.del), 1);
+        persistSavedViews('reward', list);
+        renderSavedViews();
+      });
+    });
+  }
+
+  function persistRewardState(){
+    persistState('reward', {start:state.start, end:state.end, networkExcluded:[...state.networkExcluded]});
+  }
+
   function render(){
     const filtered = computeFiltered();
 
@@ -1551,6 +1587,7 @@ setupMediaReport({
       chip.addEventListener('click', ()=>{
         const n = chip.dataset.n;
         if(state.networkExcluded.has(n)) state.networkExcluded.delete(n); else state.networkExcluded.add(n);
+        persistRewardState();
         render();
       });
     });
@@ -1599,11 +1636,20 @@ setupMediaReport({
       '</tbody>';
     attachSort(els.dailyTable, dailySort, render);
 
+    renderSavedViews();
     setupReveal(document);
   }
 
-  els.startDate.addEventListener('change', ()=>{ state.start = els.startDate.value||null; render(); });
-  els.endDate.addEventListener('change', ()=>{ state.end = els.endDate.value||null; render(); });
+  els.startDate.addEventListener('change', ()=>{ state.start = els.startDate.value||null; persistRewardState(); render(); });
+  els.endDate.addEventListener('change', ()=>{ state.end = els.endDate.value||null; persistRewardState(); render(); });
+  els.saveBtn.addEventListener('click', ()=>{
+    const name = prompt('저장할 필터 이름을 입력하세요 (예: "8월 리워드 전체")');
+    if(!name) return;
+    const list = loadSavedViews('reward');
+    list.push({name, start:state.start, end:state.end, networkExcluded:[...state.networkExcluded]});
+    persistSavedViews('reward', list);
+    renderSavedViews();
+  });
 
   (async function init(){
     try{
@@ -1620,9 +1666,13 @@ setupMediaReport({
         return;
       }
       const dates = state.rows.map(r=>r.date).sort();
-      state.start = dates[0]; state.end = dates[dates.length-1];
-      els.startDate.min = dates[0]; els.startDate.max = dates[dates.length-1];
-      els.endDate.min = dates[0]; els.endDate.max = dates[dates.length-1];
+      const minDate = dates[0], maxDate = dates[dates.length-1];
+      const saved = loadSavedState('reward');
+      state.start = (saved && saved.start) || minDate;
+      state.end = (saved && saved.end) || maxDate;
+      state.networkExcluded = new Set((saved && saved.networkExcluded) || []);
+      els.startDate.min = minDate; els.startDate.max = maxDate;
+      els.endDate.min = minDate; els.endDate.max = maxDate;
       els.startDate.value = state.start; els.endDate.value = state.end;
 
       els.statusPill.textContent = `최신 데이터 · 갱신 ${new Date(data.updatedAt).toLocaleString('ko-KR')}`;
