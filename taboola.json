@@ -1,199 +1,901 @@
 {
-  "updatedAt": "2026-08-09T02:50:21.244Z",
-  "daily": [
+  "updatedAt": "2026-08-09T09:24:09.772Z",
+  "rows": [
     {
-      "date": "2026-07-10",
-      "spend": 0,
-      "impressions": 0,
-      "clicks": 0
-    },
-    {
-      "date": "2026-07-11",
-      "spend": 0,
-      "impressions": 0,
-      "clicks": 0
-    },
-    {
-      "date": "2026-07-12",
-      "spend": 0,
-      "impressions": 0,
-      "clicks": 0
-    },
-    {
-      "date": "2026-07-13",
-      "spend": 0,
-      "impressions": 0,
-      "clicks": 0
-    },
-    {
-      "date": "2026-07-14",
-      "spend": 0,
-      "impressions": 0,
-      "clicks": 0
-    },
-    {
-      "date": "2026-07-15",
-      "spend": 0,
-      "impressions": 0,
-      "clicks": 0
-    },
-    {
-      "date": "2026-07-16",
-      "spend": 0,
-      "impressions": 0,
-      "clicks": 0
-    },
-    {
-      "date": "2026-07-17",
-      "spend": 0,
-      "impressions": 0,
-      "clicks": 0
-    },
-    {
-      "date": "2026-07-18",
-      "spend": 0,
-      "impressions": 0,
-      "clicks": 0
-    },
-    {
-      "date": "2026-07-19",
-      "spend": 0,
-      "impressions": 0,
-      "clicks": 0
-    },
-    {
-      "date": "2026-07-20",
-      "spend": 0,
-      "impressions": 0,
-      "clicks": 0
+      "date": "2026-07-21",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 200475.24,
+      "impressions": 664999,
+      "clicks": 5489
     },
     {
       "date": "2026-07-21",
-      "spend": 268168.86,
-      "impressions": 1111315,
-      "clicks": 8999
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 67693.62,
+      "impressions": 446316,
+      "clicks": 3510
     },
     {
       "date": "2026-07-22",
-      "spend": 251052.81,
-      "impressions": 1231093,
-      "clicks": 8845
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 160306.45,
+      "impressions": 823594,
+      "clicks": 5772
+    },
+    {
+      "date": "2026-07-22",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 90746.36,
+      "impressions": 407499,
+      "clicks": 3073
     },
     {
       "date": "2026-07-23",
-      "spend": 251857.53,
-      "impressions": 2151812,
-      "clicks": 16098
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 97664.28,
+      "impressions": 776546,
+      "clicks": 5910
+    },
+    {
+      "date": "2026-07-23",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 62699.74,
+      "impressions": 594405,
+      "clicks": 4345
+    },
+    {
+      "date": "2026-07-23",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 33698.28,
+      "impressions": 270182,
+      "clicks": 1952
+    },
+    {
+      "date": "2026-07-23",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 28199.03,
+      "impressions": 255797,
+      "clicks": 1937
+    },
+    {
+      "date": "2026-07-23",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 23355.29,
+      "impressions": 219637,
+      "clicks": 1666
+    },
+    {
+      "date": "2026-07-23",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 6240.91,
+      "impressions": 35245,
+      "clicks": 288
     },
     {
       "date": "2026-07-24",
-      "spend": 249694.13000000003,
-      "impressions": 2641357,
-      "clicks": 21098
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 81693.88,
+      "impressions": 881212,
+      "clicks": 7012
+    },
+    {
+      "date": "2026-07-24",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 76458.95,
+      "impressions": 748304,
+      "clicks": 5985
+    },
+    {
+      "date": "2026-07-24",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 40236.64,
+      "impressions": 420100,
+      "clicks": 3446
+    },
+    {
+      "date": "2026-07-24",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 26604.5,
+      "impressions": 227396,
+      "clicks": 1773
+    },
+    {
+      "date": "2026-07-24",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 16406.03,
+      "impressions": 264909,
+      "clicks": 1962
+    },
+    {
+      "date": "2026-07-24",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 8294.13,
+      "impressions": 99436,
+      "clicks": 920
     },
     {
       "date": "2026-07-25",
-      "spend": 251641.49000000002,
-      "impressions": 2047839,
-      "clicks": 16834
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 95031.76,
+      "impressions": 702975,
+      "clicks": 5898
+    },
+    {
+      "date": "2026-07-25",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 61647.94,
+      "impressions": 428262,
+      "clicks": 4120
+    },
+    {
+      "date": "2026-07-25",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 44020.16,
+      "impressions": 360624,
+      "clicks": 2731
+    },
+    {
+      "date": "2026-07-25",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 23080.02,
+      "impressions": 228362,
+      "clicks": 1594
+    },
+    {
+      "date": "2026-07-25",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 21642.97,
+      "impressions": 265724,
+      "clicks": 1973
+    },
+    {
+      "date": "2026-07-25",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 6218.64,
+      "impressions": 61892,
+      "clicks": 518
     },
     {
       "date": "2026-07-26",
-      "spend": 251096.42999999996,
-      "impressions": 2489013,
-      "clicks": 21193
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 65667.18,
+      "impressions": 703412,
+      "clicks": 5997
+    },
+    {
+      "date": "2026-07-26",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 61711.7,
+      "impressions": 420312,
+      "clicks": 3723
+    },
+    {
+      "date": "2026-07-26",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 44663.91,
+      "impressions": 339857,
+      "clicks": 2906
+    },
+    {
+      "date": "2026-07-26",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 36021.49,
+      "impressions": 507123,
+      "clicks": 3913
+    },
+    {
+      "date": "2026-07-26",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 22714.53,
+      "impressions": 271742,
+      "clicks": 2568
+    },
+    {
+      "date": "2026-07-26",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 20317.62,
+      "impressions": 246567,
+      "clicks": 2086
     },
     {
       "date": "2026-07-27",
-      "spend": 250950.51,
-      "impressions": 2321607,
-      "clicks": 19154
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 71275.66,
+      "impressions": 499785,
+      "clicks": 4486
+    },
+    {
+      "date": "2026-07-27",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 52546.61,
+      "impressions": 585405,
+      "clicks": 4963
+    },
+    {
+      "date": "2026-07-27",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 43239.96,
+      "impressions": 430413,
+      "clicks": 3504
+    },
+    {
+      "date": "2026-07-27",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 37563.6,
+      "impressions": 325349,
+      "clicks": 2585
+    },
+    {
+      "date": "2026-07-27",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 27879.02,
+      "impressions": 268007,
+      "clicks": 2070
+    },
+    {
+      "date": "2026-07-27",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 18445.66,
+      "impressions": 212648,
+      "clicks": 1546
     },
     {
       "date": "2026-07-28",
-      "spend": 250053.51,
-      "impressions": 1569245,
-      "clicks": 13188
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 111654.72,
+      "impressions": 321668,
+      "clicks": 2716
+    },
+    {
+      "date": "2026-07-28",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 61526.26,
+      "impressions": 652033,
+      "clicks": 5733
+    },
+    {
+      "date": "2026-07-28",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 37430.41,
+      "impressions": 280374,
+      "clicks": 2048
+    },
+    {
+      "date": "2026-07-28",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 16023.32,
+      "impressions": 137550,
+      "clicks": 1036
+    },
+    {
+      "date": "2026-07-28",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 15061.74,
+      "impressions": 141882,
+      "clicks": 1387
+    },
+    {
+      "date": "2026-07-28",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 8357.06,
+      "impressions": 35738,
+      "clicks": 268
     },
     {
       "date": "2026-07-29",
-      "spend": 250064.74000000002,
-      "impressions": 2637860,
-      "clicks": 22661
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 84185.48,
+      "impressions": 909246,
+      "clicks": 8110
+    },
+    {
+      "date": "2026-07-29",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 64849.93,
+      "impressions": 482348,
+      "clicks": 4151
+    },
+    {
+      "date": "2026-07-29",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 36628.8,
+      "impressions": 483815,
+      "clicks": 3789
+    },
+    {
+      "date": "2026-07-29",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 32283.94,
+      "impressions": 400844,
+      "clicks": 3526
+    },
+    {
+      "date": "2026-07-29",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 24888.75,
+      "impressions": 289664,
+      "clicks": 2536
+    },
+    {
+      "date": "2026-07-29",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 7227.84,
+      "impressions": 71943,
+      "clicks": 549
     },
     {
       "date": "2026-07-30",
-      "spend": 250579.54,
-      "impressions": 2531974,
-      "clicks": 21237
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 69376.61,
+      "impressions": 523814,
+      "clicks": 4466
+    },
+    {
+      "date": "2026-07-30",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 66355.84,
+      "impressions": 781083,
+      "clicks": 6367
+    },
+    {
+      "date": "2026-07-30",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 42695.72,
+      "impressions": 436441,
+      "clicks": 3829
+    },
+    {
+      "date": "2026-07-30",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 39177.95,
+      "impressions": 438319,
+      "clicks": 3674
+    },
+    {
+      "date": "2026-07-30",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 25815.23,
+      "impressions": 273751,
+      "clicks": 2271
+    },
+    {
+      "date": "2026-07-30",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 7158.19,
+      "impressions": 78566,
+      "clicks": 630
     },
     {
       "date": "2026-07-31",
-      "spend": 251009.66999999998,
-      "impressions": 2572374,
-      "clicks": 20999
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 88104.98,
+      "impressions": 777342,
+      "clicks": 6272
+    },
+    {
+      "date": "2026-07-31",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 65631.68,
+      "impressions": 705784,
+      "clicks": 5716
+    },
+    {
+      "date": "2026-07-31",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 33726.07,
+      "impressions": 433105,
+      "clicks": 3479
+    },
+    {
+      "date": "2026-07-31",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 28816.42,
+      "impressions": 326754,
+      "clicks": 2746
+    },
+    {
+      "date": "2026-07-31",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 21464.14,
+      "impressions": 225896,
+      "clicks": 1928
+    },
+    {
+      "date": "2026-07-31",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 13266.38,
+      "impressions": 103493,
+      "clicks": 858
     },
     {
       "date": "2026-08-01",
-      "spend": 104128.23999999998,
-      "impressions": 481576,
-      "clicks": 3848
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 55203.18,
+      "impressions": 207049,
+      "clicks": 1734
+    },
+    {
+      "date": "2026-08-01",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 17694.03,
+      "impressions": 84521,
+      "clicks": 667
+    },
+    {
+      "date": "2026-08-01",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 16302.4,
+      "impressions": 105025,
+      "clicks": 826
+    },
+    {
+      "date": "2026-08-01",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 7595.31,
+      "impressions": 54663,
+      "clicks": 381
+    },
+    {
+      "date": "2026-08-01",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 5323.29,
+      "impressions": 22051,
+      "clicks": 183
+    },
+    {
+      "date": "2026-08-01",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 2010.03,
+      "impressions": 8267,
+      "clicks": 57
     },
     {
       "date": "2026-08-02",
-      "spend": 103883.29,
-      "impressions": 1863311,
-      "clicks": 14349
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 28582.04,
+      "impressions": 486916,
+      "clicks": 3454
+    },
+    {
+      "date": "2026-08-02",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 23843.16,
+      "impressions": 423717,
+      "clicks": 3266
+    },
+    {
+      "date": "2026-08-02",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 19698.26,
+      "impressions": 378674,
+      "clicks": 3026
+    },
+    {
+      "date": "2026-08-02",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 16894.69,
+      "impressions": 328311,
+      "clicks": 2659
+    },
+    {
+      "date": "2026-08-02",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 12348.67,
+      "impressions": 210238,
+      "clicks": 1700
+    },
+    {
+      "date": "2026-08-02",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 2516.47,
+      "impressions": 35455,
+      "clicks": 244
     },
     {
       "date": "2026-08-03",
-      "spend": 104422.32999999999,
-      "impressions": 550594,
-      "clicks": 4271
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 35912.27,
+      "impressions": 136168,
+      "clicks": 1105
+    },
+    {
+      "date": "2026-08-03",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 17658.86,
+      "impressions": 101942,
+      "clicks": 763
+    },
+    {
+      "date": "2026-08-03",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 16783.24,
+      "impressions": 84833,
+      "clicks": 650
+    },
+    {
+      "date": "2026-08-03",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 16691.71,
+      "impressions": 124897,
+      "clicks": 978
+    },
+    {
+      "date": "2026-08-03",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 13898.06,
+      "impressions": 89304,
+      "clicks": 659
+    },
+    {
+      "date": "2026-08-03",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 3478.19,
+      "impressions": 13450,
+      "clicks": 116
     },
     {
       "date": "2026-08-04",
-      "spend": 104970.79999999999,
-      "impressions": 476676,
-      "clicks": 3832
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 44015.68,
+      "impressions": 153233,
+      "clicks": 1334
+    },
+    {
+      "date": "2026-08-04",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 23839,
+      "impressions": 131075,
+      "clicks": 965
+    },
+    {
+      "date": "2026-08-04",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 17265.69,
+      "impressions": 85202,
+      "clicks": 681
+    },
+    {
+      "date": "2026-08-04",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 11910.43,
+      "impressions": 59069,
+      "clicks": 443
+    },
+    {
+      "date": "2026-08-04",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 4040.25,
+      "impressions": 22161,
+      "clicks": 206
+    },
+    {
+      "date": "2026-08-04",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 3899.75,
+      "impressions": 25936,
+      "clicks": 203
     },
     {
       "date": "2026-08-05",
-      "spend": 103848.58,
-      "impressions": 418486,
-      "clicks": 3540
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 53153.32,
+      "impressions": 142777,
+      "clicks": 1367
+    },
+    {
+      "date": "2026-08-05",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 23627.01,
+      "impressions": 123279,
+      "clicks": 1034
+    },
+    {
+      "date": "2026-08-05",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 11577.79,
+      "impressions": 62366,
+      "clicks": 445
+    },
+    {
+      "date": "2026-08-05",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 7647.41,
+      "impressions": 43941,
+      "clicks": 313
+    },
+    {
+      "date": "2026-08-05",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 5589.86,
+      "impressions": 32536,
+      "clicks": 247
+    },
+    {
+      "date": "2026-08-05",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 2253.19,
+      "impressions": 13587,
+      "clicks": 134
     },
     {
       "date": "2026-08-06",
-      "spend": 103652.88000000002,
-      "impressions": 490255,
-      "clicks": 4049
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 39042.19,
+      "impressions": 138924,
+      "clicks": 1156
+    },
+    {
+      "date": "2026-08-06",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 24261.49,
+      "impressions": 137635,
+      "clicks": 1111
+    },
+    {
+      "date": "2026-08-06",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 19581.15,
+      "impressions": 103094,
+      "clicks": 882
+    },
+    {
+      "date": "2026-08-06",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 8825.6,
+      "impressions": 48106,
+      "clicks": 407
+    },
+    {
+      "date": "2026-08-06",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 7156.12,
+      "impressions": 48839,
+      "clicks": 379
+    },
+    {
+      "date": "2026-08-06",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 4786.33,
+      "impressions": 13657,
+      "clicks": 114
     },
     {
       "date": "2026-08-07",
-      "spend": 103886.18,
-      "impressions": 471528,
-      "clicks": 3693
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 43499.7,
+      "impressions": 119694,
+      "clicks": 1209
+    },
+    {
+      "date": "2026-08-07",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 19989.78,
+      "impressions": 119854,
+      "clicks": 828
+    },
+    {
+      "date": "2026-08-07",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 14932.72,
+      "impressions": 83509,
+      "clicks": 666
+    },
+    {
+      "date": "2026-08-07",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 10781.7,
+      "impressions": 72636,
+      "clicks": 461
+    },
+    {
+      "date": "2026-08-07",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 7946.14,
+      "impressions": 52468,
+      "clicks": 339
+    },
+    {
+      "date": "2026-08-07",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 6906.87,
+      "impressions": 23372,
+      "clicks": 193
     },
     {
       "date": "2026-08-08",
-      "spend": 103843.24,
-      "impressions": 1335248,
-      "clicks": 11457
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary2",
+      "spend": 33367.67,
+      "impressions": 412594,
+      "clicks": 3281
+    },
+    {
+      "date": "2026-08-08",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 23029.86,
+      "impressions": 297408,
+      "clicks": 2568
+    },
+    {
+      "date": "2026-08-08",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 21808.36,
+      "impressions": 306955,
+      "clicks": 2675
+    },
+    {
+      "date": "2026-08-08",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 15989.37,
+      "impressions": 191453,
+      "clicks": 1845
+    },
+    {
+      "date": "2026-08-08",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 7032.6,
+      "impressions": 93863,
+      "clicks": 833
+    },
+    {
+      "date": "2026-08-08",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 2615.38,
+      "impressions": 32975,
+      "clicks": 255
     },
     {
       "date": "2026-08-09",
-      "spend": 64442.25,
-      "impressions": 376538,
-      "clicks": 2968
-    }
-  ],
-  "campaigns": [
-    {
       "campaign": "260721_WB_traffic_WEB",
-      "spend": 3673247.0100000002,
-      "impressions": 29769701,
-      "clicks": 242313
+      "ad": "total_salary2",
+      "spend": 41764.07,
+      "impressions": 139816,
+      "clicks": 1259
+    },
+    {
+      "date": "2026-08-09",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total-salary",
+      "spend": 15896.74,
+      "impressions": 110812,
+      "clicks": 801
+    },
+    {
+      "date": "2026-08-09",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "total_salary3",
+      "spend": 15197.06,
+      "impressions": 98807,
+      "clicks": 759
+    },
+    {
+      "date": "2026-08-09",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview",
+      "spend": 12799.47,
+      "impressions": 65731,
+      "clicks": 533
+    },
+    {
+      "date": "2026-08-09",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview2",
+      "spend": 12370.82,
+      "impressions": 78856,
+      "clicks": 636
+    },
+    {
+      "date": "2026-08-09",
+      "campaign": "260721_WB_traffic_WEB",
+      "ad": "interview3",
+      "spend": 5454.05,
+      "impressions": 25417,
+      "clicks": 203
     }
   ]
 }
