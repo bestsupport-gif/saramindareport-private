@@ -1,0 +1,7610 @@
+{
+  "updatedAt": "2026-08-09T10:24:41.111Z",
+  "rows": [
+    {
+      "date": "20260808",
+      "network": "AdisonOfferwall",
+      "os": "AOS",
+      "impression": 177441,
+      "click": 3764,
+      "action": 702,
+      "cost": 210600
+    },
+    {
+      "date": "20260807",
+      "network": "AdisonOfferwall",
+      "os": "AOS",
+      "impression": 169799,
+      "click": 3733,
+      "action": 698,
+      "cost": 209400
+    },
+    {
+      "date": "20260806",
+      "network": "AdisonOfferwall",
+      "os": "AOS",
+      "impression": 174949,
+      "click": 3785,
+      "action": 703,
+      "cost": 210900
+    },
+    {
+      "date": "20260805",
+      "network": "AdisonOfferwall",
+      "os": "AOS",
+      "impression": 183597,
+      "click": 3751,
+      "action": 699,
+      "cost": 209700
+    },
+    {
+      "date": "20260804",
+      "network": "AdisonOfferwall",
+      "os": "AOS",
+      "impression": 197970,
+      "click": 4299,
+      "action": 707,
+      "cost": 212100
+    },
+    {
+      "date": "20260803",
+      "network": "AdisonOfferwall",
+      "os": "AOS",
+      "impression": 150603,
+      "click": 4088,
+      "action": 731,
+      "cost": 219300
+    },
+    {
+      "date": "20260802",
+      "network": "AdisonOfferwall",
+      "os": "AOS",
+      "impression": 81993,
+      "click": 2948,
+      "action": 698,
+      "cost": 209400
+    },
+    {
+      "date": "20260801",
+      "network": "AdisonOfferwall",
+      "os": "AOS",
+      "impression": 140543,
+      "click": 3945,
+      "action": 701,
+      "cost": 210300
+    },
+    {
+      "date": "20260808",
+      "network": "AdisonOfferwall",
+      "os": "iOS",
+      "impression": 58718,
+      "click": 1310,
+      "action": 516,
+      "cost": 154800
+    },
+    {
+      "date": "20260807",
+      "network": "AdisonOfferwall",
+      "os": "iOS",
+      "impression": 57294,
+      "click": 1217,
+      "action": 517,
+      "cost": 155100
+    },
+    {
+      "date": "20260806",
+      "network": "AdisonOfferwall",
+      "os": "iOS",
+      "impression": 64360,
+      "click": 1401,
+      "action": 539,
+      "cost": 161700
+    },
+    {
+      "date": "20260805",
+      "network": "AdisonOfferwall",
+      "os": "iOS",
+      "impression": 75165,
+      "click": 1620,
+      "action": 519,
+      "cost": 155700
+    },
+    {
+      "date": "20260804",
+      "network": "AdisonOfferwall",
+      "os": "iOS",
+      "impression": 72648,
+      "click": 1681,
+      "action": 531,
+      "cost": 159300
+    },
+    {
+      "date": "20260803",
+      "network": "AdisonOfferwall",
+      "os": "iOS",
+      "impression": 59333,
+      "click": 1536,
+      "action": 556,
+      "cost": 166800
+    },
+    {
+      "date": "20260802",
+      "network": "AdisonOfferwall",
+      "os": "iOS",
+      "impression": 54928,
+      "click": 1682,
+      "action": 571,
+      "cost": 171300
+    },
+    {
+      "date": "20260801",
+      "network": "AdisonOfferwall",
+      "os": "iOS",
+      "impression": 61178,
+      "click": 2291,
+      "action": 659,
+      "cost": 197700
+    },
+    {
+      "date": "20260808",
+      "network": "CookieOven",
+      "os": "AOS",
+      "impression": 33398,
+      "click": 6188,
+      "action": 1049,
+      "cost": 314700
+    },
+    {
+      "date": "20260807",
+      "network": "CookieOven",
+      "os": "AOS",
+      "impression": 31776,
+      "click": 5420,
+      "action": 989,
+      "cost": 296700
+    },
+    {
+      "date": "20260806",
+      "network": "CookieOven",
+      "os": "AOS",
+      "impression": 32431,
+      "click": 5843,
+      "action": 1009,
+      "cost": 302700
+    },
+    {
+      "date": "20260805",
+      "network": "CookieOven",
+      "os": "AOS",
+      "impression": 30580,
+      "click": 5844,
+      "action": 978,
+      "cost": 293400
+    },
+    {
+      "date": "20260804",
+      "network": "CookieOven",
+      "os": "AOS",
+      "impression": 33370,
+      "click": 6058,
+      "action": 970,
+      "cost": 291000
+    },
+    {
+      "date": "20260803",
+      "network": "CookieOven",
+      "os": "AOS",
+      "impression": 34672,
+      "click": 6980,
+      "action": 954,
+      "cost": 286200
+    },
+    {
+      "date": "20260802",
+      "network": "CookieOven",
+      "os": "AOS",
+      "impression": 35612,
+      "click": 7012,
+      "action": 957,
+      "cost": 287100
+    },
+    {
+      "date": "20260801",
+      "network": "CookieOven",
+      "os": "AOS",
+      "impression": 28375,
+      "click": 6964,
+      "action": 974,
+      "cost": 292200
+    },
+    {
+      "date": "20260808",
+      "network": "CookieOven",
+      "os": "iOS",
+      "impression": 5705,
+      "click": 992,
+      "action": 145,
+      "cost": 43500
+    },
+    {
+      "date": "20260807",
+      "network": "CookieOven",
+      "os": "iOS",
+      "impression": 6638,
+      "click": 1164,
+      "action": 205,
+      "cost": 61500
+    },
+    {
+      "date": "20260806",
+      "network": "CookieOven",
+      "os": "iOS",
+      "impression": 6905,
+      "click": 1257,
+      "action": 215,
+      "cost": 64500
+    },
+    {
+      "date": "20260805",
+      "network": "CookieOven",
+      "os": "iOS",
+      "impression": 6906,
+      "click": 1339,
+      "action": 220,
+      "cost": 66000
+    },
+    {
+      "date": "20260804",
+      "network": "CookieOven",
+      "os": "iOS",
+      "impression": 6109,
+      "click": 1256,
+      "action": 223,
+      "cost": 66900
+    },
+    {
+      "date": "20260803",
+      "network": "CookieOven",
+      "os": "iOS",
+      "impression": 7042,
+      "click": 1467,
+      "action": 239,
+      "cost": 71700
+    },
+    {
+      "date": "20260802",
+      "network": "CookieOven",
+      "os": "iOS",
+      "impression": 7315,
+      "click": 1465,
+      "action": 234,
+      "cost": 70200
+    },
+    {
+      "date": "20260801",
+      "network": "CookieOven",
+      "os": "iOS",
+      "impression": 5671,
+      "click": 1303,
+      "action": 227,
+      "cost": 68100
+    },
+    {
+      "date": "2026-08-08",
+      "network": "Greenp",
+      "os": "AOS",
+      "click": 9728,
+      "action": 5602,
+      "cost": 280100,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-07",
+      "network": "Greenp",
+      "os": "AOS",
+      "click": 10658,
+      "action": 5598,
+      "cost": 279900,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-06",
+      "network": "Greenp",
+      "os": "AOS",
+      "click": 11205,
+      "action": 6100,
+      "cost": 305000,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-05",
+      "network": "Greenp",
+      "os": "AOS",
+      "click": 9602,
+      "action": 5579,
+      "cost": 278950,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-04",
+      "network": "Greenp",
+      "os": "AOS",
+      "click": 6979,
+      "action": 5294,
+      "cost": 264700,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-03",
+      "network": "Greenp",
+      "os": "AOS",
+      "click": 6836,
+      "action": 5196,
+      "cost": 259800,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-02",
+      "network": "Greenp",
+      "os": "AOS",
+      "click": 6764,
+      "action": 5180,
+      "cost": 259000,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-01",
+      "network": "Greenp",
+      "os": "AOS",
+      "click": 6253,
+      "action": 4711,
+      "cost": 235550,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-08",
+      "network": "Greenp",
+      "os": "iOS",
+      "click": 2161,
+      "action": 1010,
+      "cost": 50500,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-07",
+      "network": "Greenp",
+      "os": "iOS",
+      "click": 2240,
+      "action": 1017,
+      "cost": 50850,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-06",
+      "network": "Greenp",
+      "os": "iOS",
+      "click": 1944,
+      "action": 934,
+      "cost": 46700,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-05",
+      "network": "Greenp",
+      "os": "iOS",
+      "click": 2010,
+      "action": 930,
+      "cost": 46500,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-04",
+      "network": "Greenp",
+      "os": "iOS",
+      "click": 2103,
+      "action": 913,
+      "cost": 45650,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-03",
+      "network": "Greenp",
+      "os": "iOS",
+      "click": 1971,
+      "action": 883,
+      "cost": 44150,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-02",
+      "network": "Greenp",
+      "os": "iOS",
+      "click": 2056,
+      "action": 888,
+      "cost": 44400,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-01",
+      "network": "Greenp",
+      "os": "iOS",
+      "click": 2139,
+      "action": 898,
+      "cost": 44900,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608",
+      "cost": 81600,
+      "click": 542,
+      "action": 272,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608",
+      "cost": 81300,
+      "click": 558,
+      "action": 271,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608",
+      "cost": 81000,
+      "click": 539,
+      "action": 270,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608",
+      "cost": 81300,
+      "click": 547,
+      "action": 271,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608",
+      "cost": 81300,
+      "click": 576,
+      "action": 271,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608",
+      "cost": 80700,
+      "click": 516,
+      "action": 269,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608",
+      "cost": 81000,
+      "click": 561,
+      "action": 270,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608",
+      "cost": 81300,
+      "click": 570,
+      "action": 271,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608",
+      "cost": 70500,
+      "click": 434,
+      "action": 235,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608_카카오M",
+      "cost": 81900,
+      "click": 544,
+      "action": 273,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608_카카오M",
+      "cost": 80700,
+      "click": 559,
+      "action": 269,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608_카카오M",
+      "cost": 80700,
+      "click": 506,
+      "action": 269,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608_카카오M",
+      "cost": 81000,
+      "click": 514,
+      "action": 270,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608_카카오M",
+      "cost": 81600,
+      "click": 569,
+      "action": 272,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608_카카오M",
+      "cost": 80700,
+      "click": 579,
+      "action": 269,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608_카카오M",
+      "cost": 81000,
+      "click": 589,
+      "action": 270,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608_카카오M",
+      "cost": 81600,
+      "click": 600,
+      "action": 272,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2608_카카오M",
+      "cost": 70200,
+      "click": 499,
+      "action": 234,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_AOS",
+      "cost": 34500,
+      "click": 130,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_AOS",
+      "cost": 33000,
+      "click": 128,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_AOS",
+      "cost": 34500,
+      "click": 337,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_AOS",
+      "cost": 33000,
+      "click": 193,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_AOS",
+      "cost": 34500,
+      "click": 345,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_AOS",
+      "cost": 33000,
+      "click": 254,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_AOS",
+      "cost": 33000,
+      "click": 181,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_AOS",
+      "cost": 34500,
+      "click": 306,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_AOS",
+      "cost": 33000,
+      "click": 167,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_iOS",
+      "cost": 18000,
+      "click": 95,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_iOS",
+      "cost": 16500,
+      "click": 117,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_iOS",
+      "cost": 16500,
+      "click": 60,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_iOS",
+      "cost": 16500,
+      "click": 131,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_iOS",
+      "cost": 18000,
+      "click": 191,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_iOS",
+      "cost": 16500,
+      "click": 142,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_iOS",
+      "cost": 18000,
+      "click": 105,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_iOS",
+      "cost": 16500,
+      "click": 145,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_카카오M_iOS",
+      "cost": 13500,
+      "click": 134,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_AOS",
+      "cost": 34500,
+      "click": 284,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_AOS",
+      "cost": 33000,
+      "click": 378,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_AOS",
+      "cost": 33000,
+      "click": 450,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_AOS",
+      "cost": 33000,
+      "click": 338,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_AOS",
+      "cost": 36000,
+      "click": 385,
+      "action": 24,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_AOS",
+      "cost": 33000,
+      "click": 413,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_AOS",
+      "cost": 33000,
+      "click": 302,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_AOS",
+      "cost": 33000,
+      "click": 328,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_AOS",
+      "cost": 33000,
+      "click": 423,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_IOS",
+      "cost": 16500,
+      "click": 121,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_IOS",
+      "cost": 16500,
+      "click": 99,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_IOS",
+      "cost": 16500,
+      "click": 173,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_IOS",
+      "cost": 18000,
+      "click": 80,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_IOS",
+      "cost": 16500,
+      "click": 118,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_IOS",
+      "cost": 16500,
+      "click": 94,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_IOS",
+      "cost": 16500,
+      "click": 117,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_IOS",
+      "cost": 16500,
+      "click": 168,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-08-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2608_IOS",
+      "cost": 16500,
+      "click": 59,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 41100,
+      "click": 281,
+      "action": 137,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 43800,
+      "click": 299,
+      "action": 146,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 43200,
+      "click": 280,
+      "action": 144,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 40200,
+      "click": 339,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 40200,
+      "click": 282,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 41700,
+      "click": 316,
+      "action": 139,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 41100,
+      "click": 289,
+      "action": 137,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 40200,
+      "click": 270,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 40200,
+      "click": 233,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 44100,
+      "click": 251,
+      "action": 147,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 40800,
+      "click": 275,
+      "action": 136,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 39900,
+      "click": 299,
+      "action": 133,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 41100,
+      "click": 332,
+      "action": 137,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 40200,
+      "click": 279,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 40500,
+      "click": 273,
+      "action": 135,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 39600,
+      "click": 290,
+      "action": 132,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 43500,
+      "click": 323,
+      "action": 145,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 39300,
+      "click": 274,
+      "action": 131,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 40200,
+      "click": 250,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 39300,
+      "click": 237,
+      "action": 131,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 40200,
+      "click": 276,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 39000,
+      "click": 240,
+      "action": 130,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 40500,
+      "click": 257,
+      "action": 135,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 36000,
+      "click": 1716,
+      "action": 120,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 300,
+      "click": 0,
+      "action": 1,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 300,
+      "click": 0,
+      "action": 1,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 137100,
+      "click": 886,
+      "action": 457,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607_카카오M",
+      "cost": 137400,
+      "click": 892,
+      "action": 458,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40800,
+      "click": 223,
+      "action": 136,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 41100,
+      "click": 233,
+      "action": 137,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40800,
+      "click": 231,
+      "action": 136,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40800,
+      "click": 224,
+      "action": 136,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40800,
+      "click": 234,
+      "action": 136,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40500,
+      "click": 244,
+      "action": 135,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40800,
+      "click": 226,
+      "action": 136,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 41700,
+      "click": 266,
+      "action": 139,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40800,
+      "click": 242,
+      "action": 136,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40800,
+      "click": 257,
+      "action": 136,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40200,
+      "click": 254,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40500,
+      "click": 244,
+      "action": 135,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40200,
+      "click": 271,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40800,
+      "click": 280,
+      "action": 136,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40500,
+      "click": 274,
+      "action": 135,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 41400,
+      "click": 244,
+      "action": 138,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 39900,
+      "click": 264,
+      "action": 133,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40200,
+      "click": 241,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40200,
+      "click": 244,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40200,
+      "click": 248,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40500,
+      "click": 269,
+      "action": 135,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 40200,
+      "click": 266,
+      "action": 134,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 39900,
+      "click": 274,
+      "action": 133,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 34500,
+      "click": 1582,
+      "action": 115,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 141300,
+      "click": 897,
+      "action": 471,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2607",
+      "cost": 141300,
+      "click": 934,
+      "action": 471,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 584,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 51000,
+      "click": 618,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 51000,
+      "click": 596,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 565,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 470,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 51000,
+      "click": 607,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 370,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 52500,
+      "click": 638,
+      "action": 35,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 560,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 535,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 51000,
+      "click": 601,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 380,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 584,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 633,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 445,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 463,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 433,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 590,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 354,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 633,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 51000,
+      "click": 563,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 613,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 434,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 502,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 51000,
+      "click": 418,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 531,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 633,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 453,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 49500,
+      "click": 365,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 51000,
+      "click": 305,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-31",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_AOS",
+      "cost": 1500,
+      "click": 1,
+      "action": 1,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 18000,
+      "click": 132,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 36,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 106,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 129,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 148,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 84,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 18000,
+      "click": 82,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 77,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 88,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 15000,
+      "click": 142,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 18000,
+      "click": 135,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 137,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 18000,
+      "click": 130,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 116,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 174,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 166,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 120,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 84,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 89,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 193,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 15000,
+      "click": 182,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 204,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 125,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 141,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 146,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 156,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 97,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 106,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 120,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 16500,
+      "click": 105,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-31",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_카카오M_iOS",
+      "cost": 3000,
+      "click": 51,
+      "action": 2,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 21000,
+      "click": 343,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 51000,
+      "click": 582,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 913,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 790,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 850,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 51000,
+      "click": 805,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 51000,
+      "click": 713,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 611,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 51000,
+      "click": 949,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 857,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 42000,
+      "click": 874,
+      "action": 28,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 686,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 572,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 864,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 45000,
+      "click": 933,
+      "action": 30,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 48000,
+      "click": 954,
+      "action": 32,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 48000,
+      "click": 942,
+      "action": 32,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 647,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 51000,
+      "click": 629,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 995,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 868,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 1120,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 699,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 670,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 51000,
+      "click": 870,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 766,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 46500,
+      "click": 980,
+      "action": 31,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 34500,
+      "click": 858,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 49500,
+      "click": 821,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 46500,
+      "click": 806,
+      "action": 31,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-31",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_AOS",
+      "cost": 40500,
+      "click": 825,
+      "action": 27,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 144,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 18000,
+      "click": 129,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 18000,
+      "click": 112,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 140,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 219,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 18000,
+      "click": 200,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 164,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 131,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 284,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 150,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 159,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 111,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 109,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 191,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 162,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 371,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 168,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 18000,
+      "click": 166,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 178,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 248,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 150,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 168,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 220,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 71,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 73,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 165,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 172,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 156,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 16500,
+      "click": 96,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2607_IOS",
+      "cost": 18000,
+      "click": 191,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606_카카오M",
+      "cost": 108900,
+      "click": 1063,
+      "action": 363,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606_카카오M",
+      "cost": 106200,
+      "click": 930,
+      "action": 354,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606_카카오M",
+      "cost": 106200,
+      "click": 758,
+      "action": 354,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606_카카오M",
+      "cost": 105900,
+      "click": 773,
+      "action": 353,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606_카카오M",
+      "cost": 104700,
+      "click": 729,
+      "action": 349,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606_카카오M",
+      "cost": 107400,
+      "click": 785,
+      "action": 358,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606_카카오M",
+      "cost": 105000,
+      "click": 702,
+      "action": 350,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606_카카오M",
+      "cost": 106500,
+      "click": 696,
+      "action": 355,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606_카카오M",
+      "cost": 105600,
+      "click": 712,
+      "action": 352,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606_카카오M",
+      "cost": 105600,
+      "click": 696,
+      "action": 352,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606_카카오M",
+      "cost": 106500,
+      "click": 678,
+      "action": 355,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606_카카오M",
+      "cost": 82500,
+      "click": 513,
+      "action": 275,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606",
+      "cost": 105000,
+      "click": 474,
+      "action": 350,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606",
+      "cost": 104700,
+      "click": 478,
+      "action": 349,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606",
+      "cost": 104400,
+      "click": 484,
+      "action": 348,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606",
+      "cost": 104700,
+      "click": 511,
+      "action": 349,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606",
+      "cost": 104700,
+      "click": 519,
+      "action": 349,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606",
+      "cost": 104400,
+      "click": 537,
+      "action": 348,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606",
+      "cost": 104400,
+      "click": 510,
+      "action": 348,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606",
+      "cost": 104400,
+      "click": 538,
+      "action": 348,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606",
+      "cost": 105000,
+      "click": 517,
+      "action": 350,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606",
+      "cost": 104400,
+      "click": 530,
+      "action": 348,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606",
+      "cost": 104400,
+      "click": 548,
+      "action": 348,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPY_ALL_2606",
+      "cost": 100500,
+      "click": 570,
+      "action": 335,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 21000,
+      "click": 70,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 22500,
+      "click": 62,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 21000,
+      "click": 78,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 21000,
+      "click": 78,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 6000,
+      "click": 270,
+      "action": 4,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 0,
+      "click": 257,
+      "action": 0,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 0,
+      "click": 243,
+      "action": 0,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 0,
+      "click": 108,
+      "action": 0,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 3000,
+      "click": 0,
+      "action": 2,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 21000,
+      "click": 112,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 19500,
+      "click": 89,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 21000,
+      "click": 116,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 19500,
+      "click": 289,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 19500,
+      "click": 225,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 19500,
+      "click": 66,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 19500,
+      "click": 108,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 19500,
+      "click": 102,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 19500,
+      "click": 212,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 21000,
+      "click": 77,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 18000,
+      "click": 104,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 19500,
+      "click": 137,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 18000,
+      "click": 107,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 18000,
+      "click": 65,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 16500,
+      "click": 74,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_iOS",
+      "cost": 18000,
+      "click": 144,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 54000,
+      "click": 127,
+      "action": 36,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 49500,
+      "click": 159,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 52500,
+      "click": 132,
+      "action": 35,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 55500,
+      "click": 153,
+      "action": 37,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 49500,
+      "click": 140,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 52500,
+      "click": 165,
+      "action": 35,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 51000,
+      "click": 150,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 51000,
+      "click": 195,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 46500,
+      "click": 117,
+      "action": 31,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 52500,
+      "click": 116,
+      "action": 35,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 70500,
+      "click": 274,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 73500,
+      "click": 218,
+      "action": 49,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 70500,
+      "click": 157,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 76500,
+      "click": 175,
+      "action": 51,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 75000,
+      "click": 196,
+      "action": 50,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 54000,
+      "click": 140,
+      "action": 36,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 52500,
+      "click": 150,
+      "action": 35,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 48000,
+      "click": 155,
+      "action": 32,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 48000,
+      "click": 131,
+      "action": 32,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 51000,
+      "click": 127,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 57000,
+      "click": 114,
+      "action": 38,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 48000,
+      "click": 126,
+      "action": 32,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 64500,
+      "click": 138,
+      "action": 43,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 43500,
+      "click": 114,
+      "action": 29,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 45000,
+      "click": 93,
+      "action": 30,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 42000,
+      "click": 130,
+      "action": 28,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 43500,
+      "click": 97,
+      "action": 29,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 45000,
+      "click": 92,
+      "action": 30,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 43500,
+      "click": 127,
+      "action": 29,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_AOS",
+      "cost": 39000,
+      "click": 85,
+      "action": 26,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 10500,
+      "click": 306,
+      "action": 7,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 24000,
+      "click": 313,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 16500,
+      "click": 266,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 7500,
+      "click": 236,
+      "action": 5,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 3000,
+      "click": 268,
+      "action": 2,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 1500,
+      "click": 222,
+      "action": 1,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 3000,
+      "click": 287,
+      "action": 2,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 6000,
+      "click": 203,
+      "action": 4,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 15000,
+      "click": 169,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 15000,
+      "click": 250,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 15000,
+      "click": 145,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 22500,
+      "click": 442,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 24000,
+      "click": 434,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 24000,
+      "click": 292,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 22500,
+      "click": 290,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 24000,
+      "click": 368,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 22500,
+      "click": 250,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 22500,
+      "click": 300,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 21000,
+      "click": 283,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 21000,
+      "click": 351,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 21000,
+      "click": 278,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 21000,
+      "click": 192,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 25500,
+      "click": 286,
+      "action": 17,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_iOS",
+      "cost": 25500,
+      "click": 390,
+      "action": 17,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 63000,
+      "click": 1222,
+      "action": 42,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 70500,
+      "click": 915,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 70500,
+      "click": 940,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 70500,
+      "click": 763,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 70500,
+      "click": 741,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 70500,
+      "click": 735,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 70500,
+      "click": 840,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 70500,
+      "click": 949,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 70500,
+      "click": 604,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 70500,
+      "click": 867,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 58500,
+      "click": 908,
+      "action": 39,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 57000,
+      "click": 681,
+      "action": 38,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 61500,
+      "click": 700,
+      "action": 41,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 79500,
+      "click": 754,
+      "action": 53,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 39000,
+      "click": 661,
+      "action": 26,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 75000,
+      "click": 707,
+      "action": 50,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 73500,
+      "click": 1167,
+      "action": 49,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 114000,
+      "click": 1669,
+      "action": 76,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 112500,
+      "click": 1814,
+      "action": 75,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 115500,
+      "click": 1377,
+      "action": 77,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 114000,
+      "click": 1375,
+      "action": 76,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 112500,
+      "click": 1691,
+      "action": 75,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 112500,
+      "click": 1808,
+      "action": 75,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 115500,
+      "click": 2312,
+      "action": 77,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 112500,
+      "click": 2018,
+      "action": 75,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 108000,
+      "click": 1483,
+      "action": 72,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 94500,
+      "click": 1209,
+      "action": 63,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 99000,
+      "click": 1288,
+      "action": 66,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 108000,
+      "click": 2071,
+      "action": 72,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 124500,
+      "click": 2528,
+      "action": 83,
+      "impression": 0
+    },
+    {
+      "date": "2026-07-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2606_카카오M_AOS",
+      "cost": 0,
+      "click": 0,
+      "action": 0,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 13500,
+      "click": 132,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 15000,
+      "click": 154,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 16500,
+      "click": 171,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 21000,
+      "click": 138,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 15000,
+      "click": 183,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 21000,
+      "click": 158,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 9000,
+      "click": 147,
+      "action": 6,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 4500,
+      "click": 127,
+      "action": 3,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 12000,
+      "click": 124,
+      "action": 8,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 24000,
+      "click": 128,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 13500,
+      "click": 127,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 18000,
+      "click": 117,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 9000,
+      "click": 127,
+      "action": 6,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 9000,
+      "click": 122,
+      "action": 6,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 15000,
+      "click": 107,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 7500,
+      "click": 108,
+      "action": 5,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 10500,
+      "click": 128,
+      "action": 7,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 18000,
+      "click": 123,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 15000,
+      "click": 133,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 16500,
+      "click": 113,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 10500,
+      "click": 103,
+      "action": 7,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 7500,
+      "click": 113,
+      "action": 5,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 10500,
+      "click": 114,
+      "action": 7,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 12000,
+      "click": 118,
+      "action": 8,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 19500,
+      "click": 122,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 10500,
+      "click": 130,
+      "action": 7,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 13500,
+      "click": 140,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 13500,
+      "click": 118,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 13500,
+      "click": 165,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 24000,
+      "click": 230,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-31",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 1500,
+      "click": 34,
+      "action": 1,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 0,
+      "click": 0,
+      "action": 0,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 1500,
+      "click": 0,
+      "action": 1,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_iOS",
+      "cost": 1500,
+      "click": 0,
+      "action": 1,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 69000,
+      "click": 759,
+      "action": 46,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 70500,
+      "click": 824,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 69000,
+      "click": 660,
+      "action": 46,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 69000,
+      "click": 915,
+      "action": 46,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 69000,
+      "click": 921,
+      "action": 46,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 67500,
+      "click": 766,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 67500,
+      "click": 770,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 67500,
+      "click": 810,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 67500,
+      "click": 708,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 67500,
+      "click": 577,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 67500,
+      "click": 583,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 67500,
+      "click": 600,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 67500,
+      "click": 772,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 67500,
+      "click": 870,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 67500,
+      "click": 683,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 51000,
+      "click": 642,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 70500,
+      "click": 562,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 66000,
+      "click": 723,
+      "action": 44,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 69000,
+      "click": 606,
+      "action": 46,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 69000,
+      "click": 711,
+      "action": 46,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 66000,
+      "click": 628,
+      "action": 44,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 49500,
+      "click": 552,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 67500,
+      "click": 603,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 63000,
+      "click": 574,
+      "action": 42,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 64500,
+      "click": 711,
+      "action": 43,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 63000,
+      "click": 537,
+      "action": 42,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 57000,
+      "click": 608,
+      "action": 38,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 58500,
+      "click": 561,
+      "action": 39,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 57000,
+      "click": 671,
+      "action": 38,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 78000,
+      "click": 806,
+      "action": 52,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-31",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 66000,
+      "click": 1946,
+      "action": 44,
+      "impression": 0
+    },
+    {
+      "date": "2026-06-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2605_카카오M_AOS",
+      "cost": 4500,
+      "click": 0,
+      "action": 3,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 16500,
+      "click": 437,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 13500,
+      "click": 383,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 19500,
+      "click": 329,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 33000,
+      "click": 254,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 16500,
+      "click": 245,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 18000,
+      "click": 284,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 12000,
+      "click": 272,
+      "action": 8,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 13500,
+      "click": 229,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 18000,
+      "click": 258,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 19500,
+      "click": 249,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 19500,
+      "click": 232,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 33000,
+      "click": 300,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 21000,
+      "click": 218,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 9000,
+      "click": 161,
+      "action": 6,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 9000,
+      "click": 178,
+      "action": 6,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 27000,
+      "click": 272,
+      "action": 18,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 31500,
+      "click": 255,
+      "action": 21,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 16500,
+      "click": 187,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 16500,
+      "click": 206,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 19500,
+      "click": 223,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 22500,
+      "click": 257,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 22500,
+      "click": 172,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 19500,
+      "click": 131,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 12000,
+      "click": 154,
+      "action": 8,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 18000,
+      "click": 130,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 21000,
+      "click": 146,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 16500,
+      "click": 130,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 27000,
+      "click": 219,
+      "action": 18,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 24000,
+      "click": 222,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_iOS",
+      "cost": 18000,
+      "click": 176,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 94500,
+      "click": 2042,
+      "action": 63,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 114000,
+      "click": 1975,
+      "action": 76,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 102000,
+      "click": 1625,
+      "action": 68,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 118500,
+      "click": 1462,
+      "action": 79,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 118500,
+      "click": 1406,
+      "action": 79,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 103500,
+      "click": 1522,
+      "action": 69,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 111000,
+      "click": 1447,
+      "action": 74,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 91500,
+      "click": 1408,
+      "action": 61,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 111000,
+      "click": 1521,
+      "action": 74,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 103500,
+      "click": 1644,
+      "action": 69,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 109500,
+      "click": 1458,
+      "action": 73,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 117000,
+      "click": 1474,
+      "action": 78,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 82500,
+      "click": 1265,
+      "action": 55,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 76500,
+      "click": 1105,
+      "action": 51,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 84000,
+      "click": 1146,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 126000,
+      "click": 1396,
+      "action": 84,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 133500,
+      "click": 1079,
+      "action": 89,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 133500,
+      "click": 1067,
+      "action": 89,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 115500,
+      "click": 1205,
+      "action": 77,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 96000,
+      "click": 1023,
+      "action": 64,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 121500,
+      "click": 1162,
+      "action": 81,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 97500,
+      "click": 1083,
+      "action": 65,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 118500,
+      "click": 873,
+      "action": 79,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 88500,
+      "click": 840,
+      "action": 59,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 114000,
+      "click": 865,
+      "action": 76,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 99000,
+      "click": 864,
+      "action": 66,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 82500,
+      "click": 1003,
+      "action": 55,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 76500,
+      "click": 1124,
+      "action": 51,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 91500,
+      "click": 1258,
+      "action": 61,
+      "impression": 0
+    },
+    {
+      "date": "2026-04-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 117000,
+      "click": 1298,
+      "action": 78,
+      "impression": 0
+    },
+    {
+      "date": "2026-05-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2604_카카오M_AOS",
+      "cost": 0,
+      "click": 0,
+      "action": 0,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 33000,
+      "click": 352,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 25500,
+      "click": 305,
+      "action": 17,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 21000,
+      "click": 303,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 28500,
+      "click": 341,
+      "action": 19,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 15000,
+      "click": 362,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 25500,
+      "click": 261,
+      "action": 17,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 36000,
+      "click": 300,
+      "action": 24,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 28500,
+      "click": 365,
+      "action": 19,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 21000,
+      "click": 344,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 28500,
+      "click": 362,
+      "action": 19,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 34500,
+      "click": 348,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 28500,
+      "click": 352,
+      "action": 19,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 18000,
+      "click": 335,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 28500,
+      "click": 318,
+      "action": 19,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 24000,
+      "click": 346,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 21000,
+      "click": 489,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 27000,
+      "click": 367,
+      "action": 18,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 19500,
+      "click": 296,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 18000,
+      "click": 402,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 18000,
+      "click": 308,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 33000,
+      "click": 296,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 19500,
+      "click": 280,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 30000,
+      "click": 321,
+      "action": 20,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 31500,
+      "click": 311,
+      "action": 21,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 24000,
+      "click": 318,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 16500,
+      "click": 292,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 22500,
+      "click": 244,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 21000,
+      "click": 283,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 24000,
+      "click": 265,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 27000,
+      "click": 313,
+      "action": 18,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-31",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_iOS",
+      "cost": 18000,
+      "click": 354,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 136500,
+      "click": 1692,
+      "action": 91,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 136500,
+      "click": 1895,
+      "action": 91,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 130500,
+      "click": 1857,
+      "action": 87,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 124500,
+      "click": 1770,
+      "action": 83,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 132000,
+      "click": 2213,
+      "action": 88,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 138000,
+      "click": 1540,
+      "action": 92,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 126000,
+      "click": 1799,
+      "action": 84,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 133500,
+      "click": 2005,
+      "action": 89,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 117000,
+      "click": 1771,
+      "action": 78,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 118500,
+      "click": 1638,
+      "action": 79,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 108000,
+      "click": 1768,
+      "action": 72,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 121500,
+      "click": 2095,
+      "action": 81,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 124500,
+      "click": 1773,
+      "action": 83,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 142500,
+      "click": 1370,
+      "action": 95,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 144000,
+      "click": 1832,
+      "action": 96,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 142500,
+      "click": 2137,
+      "action": 95,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 121500,
+      "click": 1973,
+      "action": 81,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 115500,
+      "click": 1914,
+      "action": 77,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 120000,
+      "click": 2020,
+      "action": 80,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 103500,
+      "click": 1629,
+      "action": 69,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 84000,
+      "click": 1747,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 115500,
+      "click": 1650,
+      "action": 77,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 114000,
+      "click": 1780,
+      "action": 76,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 99000,
+      "click": 1563,
+      "action": 66,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 93000,
+      "click": 1466,
+      "action": 62,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 102000,
+      "click": 1562,
+      "action": 68,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 84000,
+      "click": 1276,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 112500,
+      "click": 1390,
+      "action": 75,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 118500,
+      "click": 1371,
+      "action": 79,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 106500,
+      "click": 1379,
+      "action": 71,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-31",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2603_카카오M_AOS",
+      "cost": 97500,
+      "click": 1380,
+      "action": 65,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 54000,
+      "click": 360,
+      "action": 36,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 21000,
+      "click": 338,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 31500,
+      "click": 298,
+      "action": 21,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 28500,
+      "click": 315,
+      "action": 19,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 36000,
+      "click": 306,
+      "action": 24,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 37500,
+      "click": 266,
+      "action": 25,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 34500,
+      "click": 275,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 24000,
+      "click": 317,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 40500,
+      "click": 300,
+      "action": 27,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 34500,
+      "click": 353,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 31500,
+      "click": 335,
+      "action": 21,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 27000,
+      "click": 299,
+      "action": 18,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 34500,
+      "click": 248,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 34500,
+      "click": 276,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 19500,
+      "click": 251,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 22500,
+      "click": 261,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 16500,
+      "click": 264,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 24000,
+      "click": 332,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 37500,
+      "click": 340,
+      "action": 25,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 40500,
+      "click": 318,
+      "action": 27,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 31500,
+      "click": 282,
+      "action": 21,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 28500,
+      "click": 283,
+      "action": 19,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 36000,
+      "click": 285,
+      "action": 24,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 37500,
+      "click": 262,
+      "action": 25,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 36000,
+      "click": 318,
+      "action": 24,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 25500,
+      "click": 274,
+      "action": 17,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 24000,
+      "click": 228,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_iOS",
+      "cost": 37500,
+      "click": 275,
+      "action": 25,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 162000,
+      "click": 1781,
+      "action": 108,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 153000,
+      "click": 2800,
+      "action": 102,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 162000,
+      "click": 2166,
+      "action": 108,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 162000,
+      "click": 2339,
+      "action": 108,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 162000,
+      "click": 2050,
+      "action": 108,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 156000,
+      "click": 2171,
+      "action": 104,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 162000,
+      "click": 2080,
+      "action": 108,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 160500,
+      "click": 2455,
+      "action": 107,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 162000,
+      "click": 1951,
+      "action": 108,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 162000,
+      "click": 2058,
+      "action": 108,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 124500,
+      "click": 2334,
+      "action": 83,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 132000,
+      "click": 2200,
+      "action": 88,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 130500,
+      "click": 1721,
+      "action": 87,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 123000,
+      "click": 1689,
+      "action": 82,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 123000,
+      "click": 1663,
+      "action": 82,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 117000,
+      "click": 1592,
+      "action": 78,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 138000,
+      "click": 1890,
+      "action": 92,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 178500,
+      "click": 2381,
+      "action": 119,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 162000,
+      "click": 2139,
+      "action": 108,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 172500,
+      "click": 2009,
+      "action": 115,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 181500,
+      "click": 1883,
+      "action": 121,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 181500,
+      "click": 2047,
+      "action": 121,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 150000,
+      "click": 1785,
+      "action": 100,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 129000,
+      "click": 1720,
+      "action": 86,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 121500,
+      "click": 1854,
+      "action": 81,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 114000,
+      "click": 1762,
+      "action": 76,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 118500,
+      "click": 1587,
+      "action": 79,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 145500,
+      "click": 1545,
+      "action": 97,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 0,
+      "click": 0,
+      "action": 0,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 1500,
+      "click": 0,
+      "action": 1,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_카카오M_AOS",
+      "cost": 1500,
+      "click": 0,
+      "action": 1,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 24000,
+      "click": 127,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 24000,
+      "click": 119,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 24000,
+      "click": 109,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 24000,
+      "click": 115,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 16500,
+      "click": 128,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 15000,
+      "click": 110,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 18000,
+      "click": 112,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 18000,
+      "click": 94,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 12000,
+      "click": 108,
+      "action": 8,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 18000,
+      "click": 96,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 15000,
+      "click": 109,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 9000,
+      "click": 95,
+      "action": 6,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 15000,
+      "click": 97,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 16500,
+      "click": 91,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 28500,
+      "click": 104,
+      "action": 19,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 27000,
+      "click": 91,
+      "action": 18,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 30000,
+      "click": 93,
+      "action": 20,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 13500,
+      "click": 101,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 22500,
+      "click": 63,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 16500,
+      "click": 88,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 9000,
+      "click": 77,
+      "action": 6,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 22500,
+      "click": 66,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 22500,
+      "click": 92,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 21000,
+      "click": 69,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 9000,
+      "click": 98,
+      "action": 6,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 21000,
+      "click": 96,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 16500,
+      "click": 61,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_iOS",
+      "cost": 13500,
+      "click": 63,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 84000,
+      "click": 419,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 84000,
+      "click": 552,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 84000,
+      "click": 505,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 84000,
+      "click": 415,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 87000,
+      "click": 481,
+      "action": 58,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 85500,
+      "click": 459,
+      "action": 57,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 84000,
+      "click": 395,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 85500,
+      "click": 398,
+      "action": 57,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 84000,
+      "click": 328,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 84000,
+      "click": 378,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 85500,
+      "click": 508,
+      "action": 57,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 87000,
+      "click": 486,
+      "action": 58,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 84000,
+      "click": 347,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 84000,
+      "click": 340,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 87000,
+      "click": 366,
+      "action": 58,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 84000,
+      "click": 426,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 88500,
+      "click": 366,
+      "action": 59,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 82500,
+      "click": 363,
+      "action": 55,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 94500,
+      "click": 433,
+      "action": 63,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 94500,
+      "click": 444,
+      "action": 63,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 93000,
+      "click": 547,
+      "action": 62,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 93000,
+      "click": 407,
+      "action": 62,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 93000,
+      "click": 350,
+      "action": 62,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 96000,
+      "click": 502,
+      "action": 64,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 82500,
+      "click": 612,
+      "action": 55,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 84000,
+      "click": 547,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 96000,
+      "click": 446,
+      "action": 64,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 93000,
+      "click": 517,
+      "action": 62,
+      "impression": 0
+    },
+    {
+      "date": "2026-03-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2602_AOS",
+      "cost": 0,
+      "click": 0,
+      "action": 0,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 42000,
+      "click": 529,
+      "action": 28,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 49500,
+      "click": 416,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 48000,
+      "click": 433,
+      "action": 32,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 49500,
+      "click": 399,
+      "action": 33,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 43500,
+      "click": 450,
+      "action": 29,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 33000,
+      "click": 377,
+      "action": 22,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 28500,
+      "click": 406,
+      "action": 19,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 48000,
+      "click": 391,
+      "action": 32,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 30000,
+      "click": 325,
+      "action": 20,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 40500,
+      "click": 314,
+      "action": 27,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 51000,
+      "click": 373,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 51000,
+      "click": 420,
+      "action": 34,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 52500,
+      "click": 353,
+      "action": 35,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 28500,
+      "click": 356,
+      "action": 19,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 42000,
+      "click": 364,
+      "action": 28,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 46500,
+      "click": 318,
+      "action": 31,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 36000,
+      "click": 320,
+      "action": 24,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 40500,
+      "click": 348,
+      "action": 27,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 46500,
+      "click": 329,
+      "action": 31,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 40500,
+      "click": 353,
+      "action": 27,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 42000,
+      "click": 282,
+      "action": 28,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 40500,
+      "click": 333,
+      "action": 27,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 40500,
+      "click": 329,
+      "action": 27,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 39000,
+      "click": 295,
+      "action": 26,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 34500,
+      "click": 335,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 37500,
+      "click": 287,
+      "action": 25,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 34500,
+      "click": 280,
+      "action": 23,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 30000,
+      "click": 297,
+      "action": 20,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 30000,
+      "click": 319,
+      "action": 20,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 28500,
+      "click": 172,
+      "action": 19,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-31",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 25500,
+      "click": 143,
+      "action": 17,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_iOS",
+      "cost": 1500,
+      "click": 0,
+      "action": 1,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 118500,
+      "click": 1448,
+      "action": 79,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 123000,
+      "click": 1811,
+      "action": 82,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 117000,
+      "click": 1439,
+      "action": 78,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 114000,
+      "click": 1280,
+      "action": 76,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 114000,
+      "click": 1440,
+      "action": 76,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 115500,
+      "click": 1627,
+      "action": 77,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 114000,
+      "click": 1847,
+      "action": 76,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 112500,
+      "click": 1418,
+      "action": 75,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 115500,
+      "click": 1210,
+      "action": 77,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 114000,
+      "click": 1380,
+      "action": 76,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 112500,
+      "click": 1073,
+      "action": 75,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 112500,
+      "click": 1348,
+      "action": 75,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 112500,
+      "click": 1245,
+      "action": 75,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 114000,
+      "click": 1556,
+      "action": 76,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 112500,
+      "click": 1305,
+      "action": 75,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 112500,
+      "click": 1326,
+      "action": 75,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 112500,
+      "click": 1303,
+      "action": 75,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 115500,
+      "click": 1190,
+      "action": 77,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 111000,
+      "click": 1238,
+      "action": 74,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 129000,
+      "click": 1606,
+      "action": 86,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 130500,
+      "click": 1527,
+      "action": 87,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 130500,
+      "click": 1361,
+      "action": 87,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 127500,
+      "click": 1307,
+      "action": 85,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 127500,
+      "click": 1378,
+      "action": 85,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 133500,
+      "click": 1405,
+      "action": 89,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 133500,
+      "click": 1552,
+      "action": 89,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 136500,
+      "click": 1500,
+      "action": 91,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 132000,
+      "click": 1515,
+      "action": 88,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 139500,
+      "click": 1538,
+      "action": 93,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 136500,
+      "click": 1968,
+      "action": 91,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-31",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_카카오M_AOS",
+      "cost": 142500,
+      "click": 1801,
+      "action": 95,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 30000,
+      "click": 117,
+      "action": 20,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 30000,
+      "click": 141,
+      "action": 20,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 25500,
+      "click": 206,
+      "action": 17,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 30000,
+      "click": 129,
+      "action": 20,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 30000,
+      "click": 208,
+      "action": 20,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 21000,
+      "click": 134,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 22500,
+      "click": 139,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 21000,
+      "click": 151,
+      "action": 14,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 19500,
+      "click": 140,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 24000,
+      "click": 123,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 24000,
+      "click": 144,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 24000,
+      "click": 154,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 31500,
+      "click": 139,
+      "action": 21,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 24000,
+      "click": 131,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 12000,
+      "click": 124,
+      "action": 8,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 18000,
+      "click": 109,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 28500,
+      "click": 123,
+      "action": 19,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 18000,
+      "click": 151,
+      "action": 12,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 22500,
+      "click": 133,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 22500,
+      "click": 122,
+      "action": 15,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 16500,
+      "click": 101,
+      "action": 11,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 7500,
+      "click": 113,
+      "action": 5,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 13500,
+      "click": 125,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 19500,
+      "click": 148,
+      "action": 13,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 24000,
+      "click": 150,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 24000,
+      "click": 115,
+      "action": 16,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 12000,
+      "click": 122,
+      "action": 8,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 15000,
+      "click": 115,
+      "action": 10,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 13500,
+      "click": 64,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 13500,
+      "click": 64,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-31",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 13500,
+      "click": 62,
+      "action": 9,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_iOS",
+      "cost": 1500,
+      "click": 0,
+      "action": 1,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 78000,
+      "click": 355,
+      "action": 52,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-02",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 70500,
+      "click": 368,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-03",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 67500,
+      "click": 433,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-04",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 69000,
+      "click": 333,
+      "action": 46,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-05",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 69000,
+      "click": 343,
+      "action": 46,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-06",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 70500,
+      "click": 373,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-07",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 69000,
+      "click": 308,
+      "action": 46,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-08",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 69000,
+      "click": 290,
+      "action": 46,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-09",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 67500,
+      "click": 348,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-10",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 67500,
+      "click": 287,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-11",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 70500,
+      "click": 434,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-12",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 67500,
+      "click": 308,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-13",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 67500,
+      "click": 291,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-14",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 70500,
+      "click": 440,
+      "action": 47,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-15",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 67500,
+      "click": 388,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-16",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 69000,
+      "click": 408,
+      "action": 46,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-17",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 66000,
+      "click": 345,
+      "action": 44,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-18",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 67500,
+      "click": 326,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-19",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 67500,
+      "click": 333,
+      "action": 45,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-20",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 79500,
+      "click": 385,
+      "action": 53,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-21",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 84000,
+      "click": 359,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-22",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 84000,
+      "click": 341,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-23",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 85500,
+      "click": 446,
+      "action": 57,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-24",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 82500,
+      "click": 418,
+      "action": 55,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-25",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 82500,
+      "click": 387,
+      "action": 55,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-26",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 84000,
+      "click": 294,
+      "action": 56,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-27",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 85500,
+      "click": 429,
+      "action": 57,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-28",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 93000,
+      "click": 464,
+      "action": 62,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-29",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 94500,
+      "click": 492,
+      "action": 63,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-30",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 93000,
+      "click": 465,
+      "action": 62,
+      "impression": 0
+    },
+    {
+      "date": "2026-01-31",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 91500,
+      "click": 394,
+      "action": 61,
+      "impression": 0
+    },
+    {
+      "date": "2026-02-01",
+      "network": "Buzzvil",
+      "os": "사람인_CPA_ALL_2601_AOS",
+      "cost": 1500,
+      "click": 0,
+      "action": 1,
+      "impression": 0
+    }
+  ]
+}
