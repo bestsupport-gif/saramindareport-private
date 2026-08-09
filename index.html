@@ -1420,7 +1420,7 @@ setupMediaReport({
 setupMediaReport({
   prefix:'taboola', canvasId:'chartTaboola', jsonUrl:'./taboola.json',
   getRows:(d)=>d.rows||[],
-  getImages:()=>({}), // Taboola API는 소재 썸네일을 제공하지 않아 이미지 미리보기는 지원 안 함
+  getImages:(d)=>d.creativeImages||{}, // 캠페인의 소재 목록 API에서 가져온 썸네일 (소재명 기준 매칭)
   liveCampaignsKey:null,
   metricDefs:[
     {key:'impressions', label:'노출', unit:'건', color:'#322470', raw:true},

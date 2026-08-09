@@ -1,11 +1,9 @@
 // fetch-taboola.js
-// Taboola Backstage API로 소재(아이템) 단위 원본 데이터를 하루씩 조회해서
+// Taboola Backstage API로 소재(아이템) 단위 원본 데이터를 하루씩 조회하고,
+// 캠페인별 소재 목록 API에서 썸네일 이미지(thumbnail_url)까지 가져와서
 // taboola.json으로 저장합니다. (일별/캠페인별/소재별 필터링은 대시보드에서 처리)
 //
 // 필요 환경변수: TABOOLA_CLIENT_ID, TABOOLA_CLIENT_SECRET
-//
-// 참고: Taboola API 응답에는 소재 썸네일 이미지 URL이 포함돼 있지 않아서,
-// 소재별(creative) 탭에서 이미지 미리보기는 지원하지 않습니다.
 
 const fs = require('fs');
 const path = require('path');
@@ -57,6 +55,30 @@ async function fetchDayReport(token, dateStr) {
   return json.results || [];
 }
 
+// 계정의 전체 캠페인 목록(id, name) 조회
+async function fetchCampaignList(token) {
+  const url = `https://backstage.taboola.com/backstage/api/1.0/${ACCOUNT_ID}/campaigns/`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    console.error(`  ⚠ 캠페인 목록 조회 실패: HTTP ${res.status}`);
+    return [];
+  }
+  const json = await res.json();
+  return json.results || [];
+}
+
+// 특정 캠페인의 소재(아이템) 목록 — id/title/thumbnail_url 포함
+async function fetchCampaignItems(token, campaignId) {
+  const url = `https://backstage.taboola.com/backstage/api/1.0/${ACCOUNT_ID}/campaigns/${campaignId}/items/`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    console.error(`  ⚠ 캠페인(${campaignId}) 소재 목록 조회 실패: HTTP ${res.status}`);
+    return [];
+  }
+  const json = await res.json();
+  return json.results || [];
+}
+
 async function main() {
   const token = await getAccessToken();
   console.log('Taboola 토큰 발급 완료');
@@ -78,6 +100,7 @@ async function main() {
         date: dateStr,
         campaign: r.campaign_name || '',
         ad: r.ad_name || '',
+        adId: r.ad_name || '', // 소재 이미지 매칭용 — 소재명 자체를 키로 사용
         spend: Number(r.spent || 0),
         impressions: Number(r.visible_impressions || 0),
         clicks: Number(r.clicks || 0),
@@ -87,13 +110,34 @@ async function main() {
     await new Promise((r) => setTimeout(r, 300)); // 레이트리밋 방지
   }
 
+  // 소재 썸네일 이미지 수집: 캠페인 목록 → 각 캠페인의 소재(아이템) 목록에서 thumbnail_url 확보
+  // 소재명(title) 기준으로 매칭합니다 (리포트 쪽에 소재 id가 없어서 이름으로 연결).
+  let creativeImages = {};
+  try {
+    const campaigns = await fetchCampaignList(token);
+    console.log(`캠페인 ${campaigns.length}개 조회됨, 소재 이미지 확인 중...`);
+    for (const c of campaigns) {
+      const items = await fetchCampaignItems(token, c.id);
+      items.forEach((item) => {
+        if (item.title && item.thumbnail_url) {
+          creativeImages[item.title] = item.thumbnail_url;
+        }
+      });
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    console.log(`소재 이미지 확보: ${Object.keys(creativeImages).length}개`);
+  } catch (e) {
+    console.error('소재 이미지 조회 중 오류(전체는 계속 진행):', e.message);
+  }
+
   const output = {
     updatedAt: new Date().toISOString(),
     rows,
+    creativeImages,
   };
 
   fs.writeFileSync(OUTPUT_PATH, JSON.stringify(output, null, 2), 'utf-8');
-  console.log(`완료: 원본 행 ${rows.length}건 저장 (${OUTPUT_PATH})`);
+  console.log(`완료: 원본 행 ${rows.length}건, 소재 이미지 ${Object.keys(creativeImages).length}건 저장 (${OUTPUT_PATH})`);
 }
 
 main().catch((e) => {
