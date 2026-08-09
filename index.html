@@ -246,6 +246,8 @@ table.data-table th{
   text-align:right;font-weight:600;color:var(--text-faint);font-size:11px;padding:8px 10px;
   border-bottom:1px solid var(--border);white-space:nowrap;text-transform:uppercase;letter-spacing:.03em;
 }
+table.data-table th.sortable-th{cursor:pointer;user-select:none;}
+table.data-table th.sortable-th:hover{color:var(--primary-dark);}
 table.data-table th:first-child, table.data-table td:first-child{
   text-align:left;position:sticky;left:0;background:var(--surface);z-index:2;
   box-shadow:1px 0 0 var(--border);
@@ -1112,8 +1114,23 @@ function aggregateMetrics(rows, metricDefs){
   return o;
 }
 
+function sortableHeaderHtml(m, sortState){
+  const arrow = sortState.key===m.key ? (sortState.dir==='desc' ? ' ▼' : ' ▲') : '';
+  return `<th class="sortable-th" data-key="${m.key}" title="클릭해서 정렬">${m.label}${arrow}</th>`;
+}
+function attachSortHandlers(tableEl, sortState, rerenderFn){
+  tableEl.querySelectorAll('th.sortable-th').forEach(th=>{
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(sortState.key===key) sortState.dir = sortState.dir==='desc' ? 'asc' : 'desc';
+      else { sortState.key = key; sortState.dir = 'desc'; }
+      rerenderFn();
+    });
+  });
+}
+
 function setupMediaReport(config){
-  const { prefix, canvasId, jsonUrl, getRows, getImages, metricDefs, liveCampaignsKey } = config;
+  const { prefix, canvasId, jsonUrl, getRows, getImages, metricDefs, liveCampaignsKey, defaultBucket } = config;
   const state = {
     rows: [], images: {}, liveCampaigns: [],
     start:null, end:null, campaignFilters:[],
@@ -1219,6 +1236,8 @@ function setupMediaReport(config){
     animateKpiNumbers(els.kpiCards);
   }
 
+  const campaignSort = { key:'spend', dir:'desc' };
+  const creativeSort = { key:'spend', dir:'desc' };
   function renderCampaignTable(filtered){
     const map = new Map();
     filtered.forEach(r=>{
@@ -1226,11 +1245,11 @@ function setupMediaReport(config){
       map.get(r.campaign).push(r);
     });
     const list = Array.from(map.entries()).map(([campaign, rows])=>({campaign, ...aggregateMetrics(rows, metricDefs)}));
-    const sortKey = metricDefs.find(m=>m.raw).key;
-    list.sort((a,b)=>b[sortKey]-a[sortKey]);
-    els.campaignTable.innerHTML = '<thead><tr><th>캠페인</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
+    list.sort((a,b)=> campaignSort.dir==='desc' ? b[campaignSort.key]-a[campaignSort.key] : a[campaignSort.key]-b[campaignSort.key]);
+    els.campaignTable.innerHTML = '<thead><tr><th>캠페인</th>' + metricDefs.map(m=>sortableHeaderHtml(m, campaignSort)).join('') + '</tr></thead><tbody>' +
       list.map(o=>`<tr><td>${o.campaign}</td>${metricDefs.map(m=>`<td>${fmtMetric(o[m.key],m)}</td>`).join('')}</tr>`).join('') +
       '</tbody>';
+    attachSortHandlers(els.campaignTable, campaignSort, ()=>renderCampaignTable(computeGlobalFiltered()));
   }
 
   function renderCreativeSection(filtered){
@@ -1274,15 +1293,15 @@ function setupMediaReport(config){
       map.get(key).rows.push(r);
     });
     const list = Array.from(map.values()).map(({ad, adId, rows})=>({ad, adId, ...aggregateMetrics(rows, metricDefs)}));
-    const sortKey = metricDefs.find(m=>m.raw).key;
-    list.sort((a,b)=>b[sortKey]-a[sortKey]);
+    list.sort((a,b)=> creativeSort.dir==='desc' ? b[creativeSort.key]-a[creativeSort.key] : a[creativeSort.key]-b[creativeSort.key]);
 
-    els.creativeTable.innerHTML = '<thead><tr><th>소재</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
+    els.creativeTable.innerHTML = '<thead><tr><th>소재</th>' + metricDefs.map(m=>sortableHeaderHtml(m, creativeSort)).join('') + '</tr></thead><tbody>' +
       list.map(o=>{
         const hasImg = state.images[o.adId];
         return `<tr><td><span class="creative-name" ${hasImg?`data-ad-id="${o.adId}"`:''}>${o.ad}</span></td>${metricDefs.map(m=>`<td>${fmtMetric(o[m.key],m)}</td>`).join('')}</tr>`;
       }).join('') + '</tbody>';
     attachCreativeHover(els.creativeTable, state.images);
+    attachSortHandlers(els.creativeTable, creativeSort, ()=>renderCreativeSection(computeGlobalFiltered()));
   }
 
   function renderDailySection(filtered){
@@ -1306,7 +1325,7 @@ function setupMediaReport(config){
     });
 
     els.dailyTable.innerHTML = '<thead><tr><th>날짜</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
-      grouped.slice().reverse().map(g=>`<tr><td>${g.date}</td>${metricDefs.map(m=>`<td>${fmtMetric(g[m.key],m)}</td>`).join('')}</tr>`).join('') +
+      grouped.map(g=>`<tr><td>${g.date}</td>${metricDefs.map(m=>`<td>${fmtMetric(g[m.key],m)}</td>`).join('')}</tr>`).join('') +
       '</tbody>';
   }
 
@@ -1389,7 +1408,8 @@ function setupMediaReport(config){
       const saved = loadSavedState(prefix);
       state.start = (saved && saved.start) || minDate;
       state.end = (saved && saved.end) || maxDate;
-      state.campaignFilters = (saved && Array.isArray(saved.campaignFilters)) ? saved.campaignFilters : [];
+      const bucketDefaultCampaigns = defaultBucket ? [...new Set(state.rows.filter(r=>r.bucket===defaultBucket).map(r=>r.campaign))] : [];
+      state.campaignFilters = (saved && Array.isArray(saved.campaignFilters)) ? saved.campaignFilters : bucketDefaultCampaigns;
 
       els.startDate.min = minDate; els.startDate.max = maxDate;
       els.endDate.min = minDate; els.endDate.max = maxDate;
@@ -1409,9 +1429,10 @@ function setupMediaReport(config){
 
 setupMediaReport({
   prefix:'metaStore', canvasId:'chartMetaStore', jsonUrl:'./meta.json',
-  getRows:(d)=>(d.rows||[]).filter(r=>r.bucket==='store'),
+  getRows:(d)=>d.rows||[],
   getImages:(d)=>d.creativeImages||{},
   liveCampaignsKey:'store',
+  defaultBucket:'store',
   metricDefs:[
     {key:'impressions', label:'노출', unit:'건', color:'#322470', raw:true},
     {key:'clicks', label:'클릭', unit:'건', color:'#BB240A', raw:true},
@@ -1423,9 +1444,10 @@ setupMediaReport({
 
 setupMediaReport({
   prefix:'metaInstall', canvasId:'chartMetaInstall', jsonUrl:'./meta.json',
-  getRows:(d)=>(d.rows||[]).filter(r=>r.bucket==='install'),
+  getRows:(d)=>d.rows||[],
   getImages:(d)=>d.creativeImages||{},
   liveCampaignsKey:'install',
+  defaultBucket:'install',
   metricDefs:[
     {key:'impressions', label:'노출', unit:'건', color:'#322470', raw:true},
     {key:'clicks', label:'클릭', unit:'건', color:'#BB240A', raw:true},
@@ -1440,6 +1462,7 @@ setupMediaReport({
   getRows:(d)=>d.rows||[],
   getImages:(d)=>d.creativeImages||{}, // 캠페인의 소재 목록 API에서 가져온 썸네일 (소재명 기준 매칭)
   liveCampaignsKey:null,
+  defaultBucket:null,
   metricDefs:[
     {key:'impressions', label:'노출', unit:'건', color:'#322470', raw:true},
     {key:'clicks', label:'클릭', unit:'건', color:'#BB240A', raw:true},
