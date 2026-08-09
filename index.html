@@ -481,7 +481,7 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
   border:1px solid var(--border);border-radius:10px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.18);
   display:none;
 }
-.creative-tooltip img{display:block;max-width:220px;max-height:220px;border-radius:6px;}
+.creative-tooltip img{display:block;max-width:340px;max-height:340px;border-radius:8px;}
 
 .campaign-multiselect{position:relative;}
 .campaign-select-btn{
@@ -509,6 +509,15 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
 }
 .campaign-select-item:hover{background:var(--bg);}
 .campaign-select-item input{margin:0;}
+
+.pivot-chip-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.pivot-chip-label{font-size:11.5px;font-weight:800;color:var(--text-faint);text-transform:uppercase;letter-spacing:.03em;min-width:66px;}
+.pivot-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.pivot-chip{
+  border:1px solid var(--border);background:var(--bg);color:var(--text-sub);
+  border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;
+}
+.pivot-chip.active{background:var(--primary-dark);border-color:var(--primary-dark);color:#fff;}
 </style>
 </head>
 <body>
@@ -684,7 +693,7 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
       <div class="topbar">
         <div>
           <div class="page-title">Meta (사람인스토어) <span class="src-badge mi">DA</span></div>
-          <div class="page-desc">사람인스토어 전환 캠페인 (캠페인명에 conversion/store/brand 포함) — 지출·노출·클릭·구매전환</div>
+          <div class="page-desc">사람인스토어 전환 캠페인 — 노출·클릭·CTR·CPC·지출</div>
         </div>
         <span class="status-pill" id="metaStoreStatusPill">데이터 불러오는 중...</span>
       </div>
@@ -705,30 +714,41 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
               <div class="campaign-select-list" id="metaStoreCampaignSelectList"></div>
             </div>
           </div>
-          <div class="view-toggle" id="metaStoreViewToggle">
-            <button data-view="campaign" class="active">캠페인별성과</button>
-            <button data-view="creative">소재별성과</button>
-            <button data-view="daily">일별성과</button>
-          </div>
           <button class="save-view-btn" id="metaStoreSaveBtn">현재 필터 저장</button>
         </div>
         <div class="saved-views" id="metaStoreSavedViews"></div>
       </div>
 
-      <div class="grid grid-3" id="metaStoreKpiCards" style="margin-bottom:16px;"></div>
-      <div class="card" style="margin-bottom:16px;" id="metaStoreChartCard">
-        <div class="card-title" id="metaStoreChartTitle">일별 지출 · 구매전환 추이</div>
+      <div class="grid grid-3" id="metaStoreKpiCards" style="margin-bottom:24px;"></div>
+
+      <div class="section-row"><h3>▶ 캠페인별 성과</h3><span class="hint">선택한 기간·캠페인 기준</span></div>
+      <div class="card table-scroll" style="margin-bottom:24px;"><table class="data-table" id="metaStoreCampaignTable"></table></div>
+
+      <div class="section-row"><h3>▶ 소재별 성과</h3><span class="hint">아래에서 특정 캠페인·날짜만 골라 볼 수 있어요</span></div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="pivot-chip-row">
+          <span class="pivot-chip-label">Campaign</span>
+          <div class="pivot-chips" id="metaStoreCreativeCampaignChips"></div>
+        </div>
+        <div class="pivot-chip-row" style="margin-top:10px;">
+          <span class="pivot-chip-label">Date</span>
+          <div class="pivot-chips" id="metaStoreCreativeDateChips"></div>
+        </div>
+      </div>
+      <div class="card table-scroll" style="margin-bottom:24px;"><table class="data-table" id="metaStoreCreativeTable"></table></div>
+
+      <div class="section-row"><h3>▶ 일별 성과</h3><span class="hint">선택한 기간·캠페인 기준</span></div>
+      <div class="card" style="margin-bottom:16px;">
         <div class="chart-wrap" style="height:300px;"><canvas id="chartMetaStore"></canvas></div>
       </div>
-      <div class="section-row"><h3 id="metaStoreTableTitle">일별 성과</h3><span class="hint" id="metaStoreTableHint"></span></div>
-      <div class="card table-scroll"><table class="data-table" id="metaStoreTable"></table></div>
+      <div class="card table-scroll"><table class="data-table" id="metaStoreDailyTable"></table></div>
     </section>
 
     <section class="section" id="sec-da-meta-install">
       <div class="topbar">
         <div>
           <div class="page-title">Meta (Install) <span class="src-badge mi">DA</span></div>
-          <div class="page-desc">앱 설치(install) 캠페인 (캠페인명에 install 포함) — 지출·노출·클릭</div>
+          <div class="page-desc">앱 설치(install) 캠페인 — 노출·클릭·CTR·CPC·지출</div>
         </div>
         <span class="status-pill" id="metaInstallStatusPill">데이터 불러오는 중...</span>
       </div>
@@ -749,31 +769,41 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
               <div class="campaign-select-list" id="metaInstallCampaignSelectList"></div>
             </div>
           </div>
-          <div class="view-toggle" id="metaInstallViewToggle">
-            <button data-view="campaign" class="active">캠페인별성과</button>
-            <button data-view="creative">소재별성과</button>
-            <button data-view="daily">일별성과</button>
-          </div>
           <button class="save-view-btn" id="metaInstallSaveBtn">현재 필터 저장</button>
         </div>
         <div class="saved-views" id="metaInstallSavedViews"></div>
       </div>
 
-      <div class="grid grid-3" id="metaInstallKpiCards" style="margin-bottom:16px;"></div>
-      <div class="card" style="margin-bottom:16px;" id="metaInstallChartCard">
-        <div class="card-title" id="metaInstallChartTitle">일별 지출 · 클릭 추이</div>
+      <div class="grid grid-3" id="metaInstallKpiCards" style="margin-bottom:24px;"></div>
+
+      <div class="section-row"><h3>▶ 캠페인별 성과</h3><span class="hint">선택한 기간·캠페인 기준</span></div>
+      <div class="card table-scroll" style="margin-bottom:24px;"><table class="data-table" id="metaInstallCampaignTable"></table></div>
+
+      <div class="section-row"><h3>▶ 소재별 성과</h3><span class="hint">아래에서 특정 캠페인·날짜만 골라 볼 수 있어요</span></div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="pivot-chip-row">
+          <span class="pivot-chip-label">Campaign</span>
+          <div class="pivot-chips" id="metaInstallCreativeCampaignChips"></div>
+        </div>
+        <div class="pivot-chip-row" style="margin-top:10px;">
+          <span class="pivot-chip-label">Date</span>
+          <div class="pivot-chips" id="metaInstallCreativeDateChips"></div>
+        </div>
+      </div>
+      <div class="card table-scroll" style="margin-bottom:24px;"><table class="data-table" id="metaInstallCreativeTable"></table></div>
+
+      <div class="section-row"><h3>▶ 일별 성과</h3><span class="hint">선택한 기간·캠페인 기준</span></div>
+      <div class="card" style="margin-bottom:16px;">
         <div class="chart-wrap" style="height:300px;"><canvas id="chartMetaInstall"></canvas></div>
       </div>
-      <div class="section-row"><h3 id="metaInstallTableTitle">일별 성과</h3><span class="hint" id="metaInstallTableHint"></span></div>
-      <div class="card table-scroll"><table class="data-table" id="metaInstallTable"></table></div>
+      <div class="card table-scroll"><table class="data-table" id="metaInstallDailyTable"></table></div>
     </section>
 
-    <!-- DA: Taboola -->
     <section class="section" id="sec-da-taboola">
       <div class="topbar">
         <div>
           <div class="page-title">Taboola <span class="src-badge mi">DA</span></div>
-          <div class="page-desc">Taboola Backstage API 실시간 연동</div>
+          <div class="page-desc">Taboola Backstage API 실시간 연동 — 노출·클릭·CTR·CPC·지출</div>
         </div>
         <span class="status-pill" id="taboolaStatusPill">데이터 불러오는 중...</span>
       </div>
@@ -794,23 +824,34 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
               <div class="campaign-select-list" id="taboolaCampaignSelectList"></div>
             </div>
           </div>
-          <div class="view-toggle" id="taboolaViewToggle">
-            <button data-view="campaign" class="active">캠페인별성과</button>
-            <button data-view="creative">소재별성과</button>
-            <button data-view="daily">일별성과</button>
-          </div>
           <button class="save-view-btn" id="taboolaSaveBtn">현재 필터 저장</button>
         </div>
         <div class="saved-views" id="taboolaSavedViews"></div>
       </div>
 
-      <div class="grid grid-3" id="taboolaKpiCards" style="margin-bottom:16px;"></div>
-      <div class="card" style="margin-bottom:16px;" id="taboolaChartCard">
-        <div class="card-title" id="taboolaChartTitle">일별 지출 · 클릭 추이</div>
+      <div class="grid grid-3" id="taboolaKpiCards" style="margin-bottom:24px;"></div>
+
+      <div class="section-row"><h3>▶ 캠페인별 성과</h3><span class="hint">선택한 기간·캠페인 기준</span></div>
+      <div class="card table-scroll" style="margin-bottom:24px;"><table class="data-table" id="taboolaCampaignTable"></table></div>
+
+      <div class="section-row"><h3>▶ 소재별 성과</h3><span class="hint">아래에서 특정 캠페인·날짜만 골라 볼 수 있어요</span></div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="pivot-chip-row">
+          <span class="pivot-chip-label">Campaign</span>
+          <div class="pivot-chips" id="taboolaCreativeCampaignChips"></div>
+        </div>
+        <div class="pivot-chip-row" style="margin-top:10px;">
+          <span class="pivot-chip-label">Date</span>
+          <div class="pivot-chips" id="taboolaCreativeDateChips"></div>
+        </div>
+      </div>
+      <div class="card table-scroll" style="margin-bottom:24px;"><table class="data-table" id="taboolaCreativeTable"></table></div>
+
+      <div class="section-row"><h3>▶ 일별 성과</h3><span class="hint">선택한 기간·캠페인 기준</span></div>
+      <div class="card" style="margin-bottom:16px;">
         <div class="chart-wrap" style="height:300px;"><canvas id="chartTaboola"></canvas></div>
       </div>
-      <div class="section-row"><h3 id="taboolaTableTitle">일별 성과</h3><span class="hint" id="taboolaTableHint"></span></div>
-      <div class="card table-scroll"><table class="data-table" id="taboolaTable"></table></div>
+      <div class="card table-scroll"><table class="data-table" id="taboolaDailyTable"></table></div>
     </section>
 
     <!-- DA: Criteo -->
@@ -1016,10 +1057,11 @@ const creativeTooltipEl = document.createElement('div');
 creativeTooltipEl.className = 'creative-tooltip';
 document.body.appendChild(creativeTooltipEl);
 function positionCreativeTooltip(e){
-  const pad = 16;
+  const pad = 10;
+  const size = 356; // 이미지 최대 340px + 안쪽 여백
   let x = e.clientX + pad, y = e.clientY + pad;
-  if(x + 236 > window.innerWidth) x = e.clientX - 236 - pad;
-  if(y + 236 > window.innerHeight) y = e.clientY - 236 - pad;
+  if(x + size > window.innerWidth) x = e.clientX - size - pad;
+  if(y + size > window.innerHeight) y = e.clientY - size - pad;
   creativeTooltipEl.style.left = x+'px';
   creativeTooltipEl.style.top = y+'px';
 }
@@ -1052,9 +1094,25 @@ function persistSavedViews(prefix, list){
 }
 
 /* ============ 매체 리포트 공통 모듈 (Meta/Taboola/이후 매체 전부 재사용) ============ */
+function fmtMetric(v, m){
+  if(v==null||isNaN(v)) return '—';
+  const decimals = m.decimals!=null ? m.decimals : 0;
+  return v.toLocaleString('ko-KR', {minimumFractionDigits:decimals, maximumFractionDigits:decimals});
+}
+function aggregateMetrics(rows, metricDefs){
+  const o = {};
+  metricDefs.filter(m=>m.raw).forEach(m=>{ o[m.key] = rows.reduce((s,r)=>s+(r[m.key]||0),0); });
+  metricDefs.filter(m=>m.compute).forEach(m=>{ o[m.key] = m.compute(o); });
+  return o;
+}
+
 function setupMediaReport(config){
-  const { prefix, canvasId, jsonUrl, getRows, getImages, metricDefs } = config;
-  const state = { rows: [], images: {}, start:null, end:null, campaignFilters:[], view:'campaign', creativeGroupBy:'none' };
+  const { prefix, canvasId, jsonUrl, getRows, getImages, metricDefs, liveCampaignsKey } = config;
+  const state = {
+    rows: [], images: {}, liveCampaigns: [],
+    start:null, end:null, campaignFilters:[],
+    creativeCampaignExcluded: new Set(), creativeDateExcluded: new Set(),
+  };
   let chart = null;
 
   const els = {
@@ -1065,18 +1123,19 @@ function setupMediaReport(config){
     campaignPanel: document.getElementById(prefix+'CampaignSelectPanel'),
     campaignSearch: document.getElementById(prefix+'CampaignSelectSearch'),
     campaignList: document.getElementById(prefix+'CampaignSelectList'),
-    viewToggle: document.getElementById(prefix+'ViewToggle'),
     saveBtn: document.getElementById(prefix+'SaveBtn'),
     savedViews: document.getElementById(prefix+'SavedViews'),
     kpiCards: document.getElementById(prefix+'KpiCards'),
-    chartCard: document.getElementById(prefix+'ChartCard'),
-    tableTitle: document.getElementById(prefix+'TableTitle'),
-    table: document.getElementById(prefix+'Table'),
+    campaignTable: document.getElementById(prefix+'CampaignTable'),
+    creativeCampaignChips: document.getElementById(prefix+'CreativeCampaignChips'),
+    creativeDateChips: document.getElementById(prefix+'CreativeDateChips'),
+    creativeTable: document.getElementById(prefix+'CreativeTable'),
+    dailyTable: document.getElementById(prefix+'DailyTable'),
   };
 
   let allCampaigns = [];
 
-  function computeFilteredRows(){
+  function computeGlobalFiltered(){
     return state.rows.filter(r=>{
       if(state.start && r.date < state.start) return false;
       if(state.end && r.date > state.end) return false;
@@ -1134,110 +1193,119 @@ function setupMediaReport(config){
   function applyView(v){
     if(!v) return;
     state.start = v.start; state.end = v.end;
-    state.campaignFilters = Array.isArray(v.campaignFilters) ? v.campaignFilters.slice() : (v.campaignFilter ? [v.campaignFilter] : []);
-    state.view = v.view; state.creativeGroupBy = v.creativeGroupBy || 'none';
+    state.campaignFilters = Array.isArray(v.campaignFilters) ? v.campaignFilters.slice() : [];
     els.startDate.value = v.start||''; els.endDate.value = v.end||'';
     updateCampaignBtnLabel();
     renderCampaignList(els.campaignSearch.value);
-    els.viewToggle.querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.view===v.view));
     persistAndRender();
   }
 
   function persistAndRender(){
-    persistState(prefix, {start:state.start, end:state.end, campaignFilters:state.campaignFilters, view:state.view, creativeGroupBy:state.creativeGroupBy});
+    persistState(prefix, {start:state.start, end:state.end, campaignFilters:state.campaignFilters});
     render();
   }
 
-  function render(){
-    const filtered = computeFilteredRows();
-    const totals = {};
-    metricDefs.forEach(m=>{ totals[m.key] = filtered.reduce((s,r)=>s+(r[m.key]||0),0); });
-    els.kpiCards.innerHTML = metricDefs.slice(0,3).map(m=>kpiCardHtml(m.label+' 합계', totals[m.key], m.unit)).join('');
+  function renderKpis(filtered){
+    const totals = aggregateMetrics(filtered, metricDefs);
+    const primary = metricDefs.filter(m=>m.raw).slice(0,3);
+    els.kpiCards.innerHTML = primary.map(m=>kpiCardHtml(m.label+' 합계', totals[m.key], m.unit)).join('');
     animateKpiNumbers(els.kpiCards);
+  }
 
-    if(state.view==='daily'){
-      els.chartCard.style.display='';
-      els.tableTitle.textContent = '일별 성과';
-      const dates = [...new Set(filtered.map(r=>r.date))].sort();
-      const grouped = dates.map(d=>{
-        const rows = filtered.filter(r=>r.date===d);
-        const o = {date:d};
-        metricDefs.forEach(m=>{ o[m.key] = rows.reduce((s,r)=>s+(r[m.key]||0),0); });
-        return o;
+  function renderCampaignTable(filtered){
+    const map = new Map();
+    filtered.forEach(r=>{
+      if(!map.has(r.campaign)) map.set(r.campaign, []);
+      map.get(r.campaign).push(r);
+    });
+    const list = Array.from(map.entries()).map(([campaign, rows])=>({campaign, ...aggregateMetrics(rows, metricDefs)}));
+    const sortKey = metricDefs.find(m=>m.raw).key;
+    list.sort((a,b)=>b[sortKey]-a[sortKey]);
+    els.campaignTable.innerHTML = '<thead><tr><th>캠페인</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
+      list.map(o=>`<tr><td>${o.campaign}</td>${metricDefs.map(m=>`<td>${fmtMetric(o[m.key],m)}</td>`).join('')}</tr>`).join('') +
+      '</tbody>';
+  }
+
+  function renderCreativeSection(filtered){
+    const campaigns = [...new Set(filtered.map(r=>r.campaign))].sort();
+    const dates = [...new Set(filtered.map(r=>r.date))].sort();
+
+    els.creativeCampaignChips.innerHTML = campaigns.map(c=>
+      `<button type="button" class="pivot-chip ${state.creativeCampaignExcluded.has(c)?'':'active'}" data-c="${c}">${c}</button>`
+    ).join('') || '<span class="note">캠페인이 없습니다</span>';
+    els.creativeCampaignChips.querySelectorAll('.pivot-chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        const c = chip.dataset.c;
+        if(state.creativeCampaignExcluded.has(c)) state.creativeCampaignExcluded.delete(c);
+        else state.creativeCampaignExcluded.add(c);
+        renderCreativeSection(computeGlobalFiltered());
       });
-      const chartData = {
-        labels: grouped.map(g=>g.date.slice(5)),
-        datasets: metricDefs.slice(0,2).map((m,i)=>({
-          label:m.label, data:grouped.map(g=>g[m.key]),
-          borderColor:m.color, backgroundColor:m.color+'22', tension:.3, borderWidth:2, pointRadius:1, fill:false,
-          yAxisID: i===0?'y':'y1',
-        })),
-      };
-      if(chart) chart.destroy();
-      chart = new Chart(document.getElementById(canvasId), {
-        type:'line', data:chartData, plugins:[linesOnTop],
-        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}},
-          scales:{ y:{position:'left'}, y1:{position:'right', grid:{drawOnChartArea:false}} } }
+    });
+
+    els.creativeDateChips.innerHTML = dates.map(d=>
+      `<button type="button" class="pivot-chip ${state.creativeDateExcluded.has(d)?'':'active'}" data-d="${d}">${d}</button>`
+    ).join('') || '<span class="note">날짜가 없습니다</span>';
+    els.creativeDateChips.querySelectorAll('.pivot-chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        const d = chip.dataset.d;
+        if(state.creativeDateExcluded.has(d)) state.creativeDateExcluded.delete(d);
+        else state.creativeDateExcluded.add(d);
+        renderCreativeSection(computeGlobalFiltered());
       });
+    });
 
-      els.table.innerHTML = '<thead><tr><th>날짜</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
-        grouped.slice().reverse().map(g=>`<tr><td>${g.date}</td>${metricDefs.map(m=>`<td>${fmt(g[m.key])}</td>`).join('')}</tr>`).join('') +
-        '</tbody>';
+    const creativeRows = filtered.filter(r=>
+      !state.creativeCampaignExcluded.has(r.campaign) && !state.creativeDateExcluded.has(r.date)
+    );
+    const map = new Map();
+    creativeRows.forEach(r=>{
+      const key = r.ad || '(이름 없음)';
+      if(!map.has(key)) map.set(key, {ad:key, adId:r.adId||'', rows:[]});
+      map.get(key).rows.push(r);
+    });
+    const list = Array.from(map.values()).map(({ad, adId, rows})=>({ad, adId, ...aggregateMetrics(rows, metricDefs)}));
+    const sortKey = metricDefs.find(m=>m.raw).key;
+    list.sort((a,b)=>b[sortKey]-a[sortKey]);
 
-    } else if(state.view==='campaign'){
-      els.chartCard.style.display='none';
-      els.tableTitle.textContent = '캠페인별 성과';
-      const map = new Map();
-      filtered.forEach(r=>{
-        if(!map.has(r.campaign)) map.set(r.campaign, {campaign:r.campaign});
-        const o = map.get(r.campaign);
-        metricDefs.forEach(m=>{ o[m.key] = (o[m.key]||0) + (r[m.key]||0); });
-      });
-      const list = Array.from(map.values()).sort((a,b)=>b[metricDefs[0].key]-a[metricDefs[0].key]);
-      els.table.innerHTML = '<thead><tr><th>캠페인</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
-        list.map(o=>`<tr><td>${o.campaign}</td>${metricDefs.map(m=>`<td>${fmt(o[m.key])}</td>`).join('')}</tr>`).join('') +
-        '</tbody>';
+    els.creativeTable.innerHTML = '<thead><tr><th>소재</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
+      list.map(o=>{
+        const hasImg = state.images[o.adId];
+        return `<tr><td><span class="creative-name" ${hasImg?`data-ad-id="${o.adId}"`:''}>${o.ad}</span></td>${metricDefs.map(m=>`<td>${fmtMetric(o[m.key],m)}</td>`).join('')}</tr>`;
+      }).join('') + '</tbody>';
+    attachCreativeHover(els.creativeTable, state.images);
+  }
 
-    } else { // creative — 캠페인별/일별로도 나눠볼 수 있음 (소재 그룹 기준 토글)
-      els.chartCard.style.display='none';
-      els.tableTitle.innerHTML = '소재별 성과 &nbsp; ' +
-        `<span class="view-toggle" id="${prefix}CreativeGroupToggle" style="display:inline-flex;vertical-align:middle;">` +
-        `<button data-g="none" class="${state.creativeGroupBy==='none'?'active':''}">합계</button>` +
-        `<button data-g="campaign" class="${state.creativeGroupBy==='campaign'?'active':''}">캠페인별로 나누기</button>` +
-        `<button data-g="date" class="${state.creativeGroupBy==='date'?'active':''}">일별로 나누기</button>` +
-        `</span>`;
+  function renderDailySection(filtered){
+    const dates = [...new Set(filtered.map(r=>r.date))].sort();
+    const grouped = dates.map(d=>({ date:d, ...aggregateMetrics(filtered.filter(r=>r.date===d), metricDefs) }));
 
-      const map = new Map();
-      filtered.forEach(r=>{
-        const adKey = r.ad || '(이름 없음)';
-        const groupKey = state.creativeGroupBy==='campaign' ? r.campaign : (state.creativeGroupBy==='date' ? r.date : '');
-        const mapKey = groupKey + '||' + adKey;
-        if(!map.has(mapKey)) map.set(mapKey, {ad:adKey, adId:r.adId||'', group:groupKey});
-        const o = map.get(mapKey);
-        metricDefs.forEach(m=>{ o[m.key] = (o[m.key]||0) + (r[m.key]||0); });
-      });
-      const list = Array.from(map.values()).sort((a,b)=> (a.group||'').localeCompare(b.group||'') || (b[metricDefs[0].key]-a[metricDefs[0].key]));
+    const rawMetrics = metricDefs.filter(m=>m.raw).slice(0,2);
+    const chartData = {
+      labels: grouped.map(g=>g.date.slice(5)),
+      datasets: rawMetrics.map((m,i)=>({
+        label:m.label, data:grouped.map(g=>g[m.key]),
+        borderColor:m.color, backgroundColor:m.color+'22', tension:.3, borderWidth:2, pointRadius:1, fill:false,
+        yAxisID: i===0?'y':'y1',
+      })),
+    };
+    if(chart) chart.destroy();
+    chart = new Chart(document.getElementById(canvasId), {
+      type:'line', data:chartData, plugins:[linesOnTop],
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}},
+        scales:{ y:{position:'left'}, y1:{position:'right', grid:{drawOnChartArea:false}} } }
+    });
 
-      const groupCol = state.creativeGroupBy==='campaign' ? '<th>캠페인</th>' : (state.creativeGroupBy==='date' ? '<th>날짜</th>' : '');
-      els.table.innerHTML = '<thead><tr>' + groupCol + '<th>소재</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
-        list.map(o=>{
-          const hasImg = state.images[o.adId];
-          const groupCell = state.creativeGroupBy!=='none' ? `<td>${o.group}</td>` : '';
-          return `<tr>${groupCell}<td><span class="creative-name" ${hasImg?`data-ad-id="${o.adId}"`:''}>${o.ad}</span></td>${metricDefs.map(m=>`<td>${fmt(o[m.key])}</td>`).join('')}</tr>`;
-        }).join('') +
-        '</tbody>';
-      attachCreativeHover(els.table, state.images);
+    els.dailyTable.innerHTML = '<thead><tr><th>날짜</th>' + metricDefs.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>' +
+      grouped.slice().reverse().map(g=>`<tr><td>${g.date}</td>${metricDefs.map(m=>`<td>${fmtMetric(g[m.key],m)}</td>`).join('')}</tr>`).join('') +
+      '</tbody>';
+  }
 
-      const groupToggleEl = document.getElementById(prefix+'CreativeGroupToggle');
-      if(groupToggleEl){
-        groupToggleEl.addEventListener('click', (e)=>{
-          const btn = e.target.closest('button'); if(!btn) return;
-          state.creativeGroupBy = btn.dataset.g;
-          persistAndRender();
-        });
-      }
-    }
-
+  function render(){
+    const filtered = computeGlobalFiltered();
+    renderKpis(filtered);
+    renderCampaignTable(filtered);
+    renderCreativeSection(filtered);
+    renderDailySection(filtered);
     renderSavedViews();
     setupReveal(document);
   }
@@ -1266,18 +1334,11 @@ function setupMediaReport(config){
     });
   });
 
-  els.viewToggle.addEventListener('click', (e)=>{
-    const btn = e.target.closest('button'); if(!btn) return;
-    els.viewToggle.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    state.view = btn.dataset.view;
-    persistAndRender();
-  });
   els.saveBtn.addEventListener('click', ()=>{
     const name = prompt('저장할 필터 이름을 입력하세요 (예: "지난주 브랜드캠페인")');
     if(!name) return;
     const list = loadSavedViews(prefix);
-    list.push({name, start:state.start, end:state.end, campaignFilters:state.campaignFilters, view:state.view, creativeGroupBy:state.creativeGroupBy});
+    list.push({name, start:state.start, end:state.end, campaignFilters:state.campaignFilters});
     persistSavedViews(prefix, list);
     renderSavedViews();
   });
@@ -1289,37 +1350,36 @@ function setupMediaReport(config){
       const data = await res.json();
       state.rows = getRows(data).map(r=>{
         const o = {...r};
-        metricDefs.forEach(m=>{ if(o[m.key]==null) o[m.key]=0; });
+        metricDefs.filter(m=>m.raw).forEach(m=>{ if(o[m.key]==null) o[m.key]=0; });
         return o;
       });
       state.images = getImages(data) || {};
+      state.liveCampaigns = (liveCampaignsKey && data.liveCampaignsByBucket) ? (data.liveCampaignsByBucket[liveCampaignsKey]||[]) : [];
 
-      if(!state.rows.length){
+      if(!state.rows.length && !state.liveCampaigns.length){
         els.statusPill.textContent = '⚠ 해당 분류의 데이터가 없습니다 (분류 규칙 확인 필요)';
         return;
       }
 
-      allCampaigns = [...new Set(state.rows.map(r=>r.campaign))].sort();
+      allCampaigns = [...new Set([...state.rows.map(r=>r.campaign), ...state.liveCampaigns])].sort();
       renderCampaignList('');
 
       const dates = state.rows.map(r=>r.date).sort();
-      const minDate = dates[0], maxDate = dates[dates.length-1];
+      const minDate = dates[0] || new Date().toISOString().slice(0,10);
+      const maxDate = dates[dates.length-1] || new Date().toISOString().slice(0,10);
 
       const saved = loadSavedState(prefix);
       state.start = (saved && saved.start) || minDate;
       state.end = (saved && saved.end) || maxDate;
       state.campaignFilters = (saved && Array.isArray(saved.campaignFilters)) ? saved.campaignFilters : [];
-      state.view = (saved && saved.view) || 'campaign';
-      state.creativeGroupBy = (saved && saved.creativeGroupBy) || 'none';
 
       els.startDate.min = minDate; els.startDate.max = maxDate;
       els.endDate.min = minDate; els.endDate.max = maxDate;
       els.startDate.value = state.start; els.endDate.value = state.end;
       updateCampaignBtnLabel();
       renderCampaignList('');
-      els.viewToggle.querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.view===state.view));
 
-      els.statusPill.textContent = `최신 데이터 · 갱신 ${new Date(data.updatedAt).toLocaleString('ko-KR')}`;
+      els.statusPill.textContent = `최신 데이터 · 갱신 ${new Date(data.updatedAt).toLocaleString('ko-KR')} · 라이브 캠페인 ${state.liveCampaigns.length}개 확인됨`;
       els.statusPill.classList.add('ok');
 
       render();
@@ -1333,10 +1393,13 @@ setupMediaReport({
   prefix:'metaStore', canvasId:'chartMetaStore', jsonUrl:'./meta.json',
   getRows:(d)=>(d.rows||[]).filter(r=>r.bucket==='store'),
   getImages:(d)=>d.creativeImages||{},
+  liveCampaignsKey:'store',
   metricDefs:[
-    {key:'spend', label:'지출', unit:'원', color:'#322470'},
-    {key:'conversions', label:'전환', unit:'건', color:'#BB240A'},
-    {key:'clicks', label:'클릭', unit:'건', color:'#0EA5B7'},
+    {key:'impressions', label:'노출', unit:'건', color:'#322470', raw:true},
+    {key:'clicks', label:'클릭', unit:'건', color:'#BB240A', raw:true},
+    {key:'ctr', label:'CTR', unit:'%', color:'#0EA5B7', decimals:2, compute:(o)=> o.impressions ? (o.clicks/o.impressions*100) : 0},
+    {key:'cpc', label:'CPC', unit:'원', color:'#E4609B', compute:(o)=> o.clicks ? (o.spend/o.clicks) : 0},
+    {key:'spend', label:'Spent', unit:'원', color:'#3E9A63', raw:true},
   ],
 });
 
@@ -1344,10 +1407,13 @@ setupMediaReport({
   prefix:'metaInstall', canvasId:'chartMetaInstall', jsonUrl:'./meta.json',
   getRows:(d)=>(d.rows||[]).filter(r=>r.bucket==='install'),
   getImages:(d)=>d.creativeImages||{},
+  liveCampaignsKey:'install',
   metricDefs:[
-    {key:'spend', label:'지출', unit:'원', color:'#322470'},
-    {key:'clicks', label:'클릭', unit:'건', color:'#BB240A'},
-    {key:'impressions', label:'노출', unit:'건', color:'#0EA5B7'},
+    {key:'impressions', label:'노출', unit:'건', color:'#322470', raw:true},
+    {key:'clicks', label:'클릭', unit:'건', color:'#BB240A', raw:true},
+    {key:'ctr', label:'CTR', unit:'%', color:'#0EA5B7', decimals:2, compute:(o)=> o.impressions ? (o.clicks/o.impressions*100) : 0},
+    {key:'cpc', label:'CPC', unit:'원', color:'#E4609B', compute:(o)=> o.clicks ? (o.spend/o.clicks) : 0},
+    {key:'spend', label:'Spent', unit:'원', color:'#3E9A63', raw:true},
   ],
 });
 
@@ -1355,16 +1421,18 @@ setupMediaReport({
   prefix:'taboola', canvasId:'chartTaboola', jsonUrl:'./taboola.json',
   getRows:(d)=>d.rows||[],
   getImages:()=>({}), // Taboola API는 소재 썸네일을 제공하지 않아 이미지 미리보기는 지원 안 함
+  liveCampaignsKey:null,
   metricDefs:[
-    {key:'spend', label:'지출', unit:'원', color:'#322470'},
-    {key:'clicks', label:'클릭', unit:'건', color:'#BB240A'},
-    {key:'impressions', label:'노출', unit:'건', color:'#0EA5B7'},
+    {key:'impressions', label:'노출', unit:'건', color:'#322470', raw:true},
+    {key:'clicks', label:'클릭', unit:'건', color:'#BB240A', raw:true},
+    {key:'ctr', label:'CTR', unit:'%', color:'#0EA5B7', decimals:2, compute:(o)=> o.impressions ? (o.clicks/o.impressions*100) : 0},
+    {key:'cpc', label:'CPC', unit:'원', color:'#E4609B', compute:(o)=> o.clicks ? (o.spend/o.clicks) : 0},
+    {key:'spend', label:'Spent', unit:'원', color:'#3E9A63', raw:true},
   ],
 });
 
 // 참고: CPI/DA의 MMP(에어브릿지) 데이터는 fetch-mmp-cpi.js / fetch-mmp-da.js가 계속
 
-// 참고: CPI/DA의 MMP(에어브릿지) 데이터는 fetch-mmp-cpi.js / fetch-mmp-da.js가 계속
 // mmp-cpi.json / mmp-da.json으로 수집해두고, 나중에 각 매체(ASA/Google Ads/Meta/Criteo 등)
 // 탭 안에서 피벗으로 매칭해서 보여줄 예정이라 여기서는 별도 탭으로 렌더링하지 않습니다.
 
