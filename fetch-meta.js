@@ -37,7 +37,7 @@ function sumActionField(list) {
 function classifyCampaign(campaignName) {
   const name = String(campaignName || '').toLowerCase();
   if (name.includes('install')) return 'install';
-  if (name.includes('conversion') || name.includes('store') || name.includes('brand')) return 'store';
+  if (name.includes('conversion') || name.includes('store') || name.includes('brand') || name.includes('traffic')) return 'store';
   return 'other';
 }
 

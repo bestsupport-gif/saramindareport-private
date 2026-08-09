@@ -619,21 +619,28 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
           <div class="page-title">Reward <span class="src-badge mi">DA</span></div>
           <div class="page-desc">AdisonOfferwall · CookieOven · Greenp · Pincrux · Buzzvil (5개 매체 통합)</div>
         </div>
+        <span class="status-pill" id="rewardStatusPill">데이터 불러오는 중...</span>
       </div>
-      <div class="card">
-        <div class="empty-state">
-          <div class="empty-state-icon">🎁</div>
-          <div class="empty-state-title">API 연동 대기 중</div>
-          <div class="empty-state-desc">5개 리워드 매체 각각의 로그인/API 로직(이미 주신 Apps Script 기준)을 그대로 재사용해서 매체별 탭으로 세분화해 보여드릴 예정입니다. (Appier · Inmobi · RTB House는 별도 탭으로 분리했습니다)</div>
-          <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
-            <span class="media-badge">AdisonOfferwall</span>
-            <span class="media-badge">CookieOven</span>
-            <span class="media-badge">Greenp</span>
-            <span class="media-badge">Pincrux</span>
-            <span class="media-badge">Buzzvil</span>
-          </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="report-filterbar">
+          <input type="date" class="date-input" id="rewardStartDate">
+          <span class="note">~</span>
+          <input type="date" class="date-input" id="rewardEndDate">
+          <div class="pivot-chips" id="rewardNetworkChips"></div>
         </div>
       </div>
+
+      <div class="grid grid-3" id="rewardKpiCards" style="margin-bottom:24px;"></div>
+
+      <div class="section-row"><h3>▶ 매체별 성과</h3><span class="hint">선택한 기간·매체 기준, 헤더 클릭으로 정렬</span></div>
+      <div class="card table-scroll" style="margin-bottom:24px;"><table class="data-table" id="rewardNetworkTable"></table></div>
+
+      <div class="section-row"><h3>▶ 일별 성과</h3><span class="hint">선택한 기간·매체 기준</span></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="chart-wrap" style="height:300px;"><canvas id="chartReward"></canvas></div>
+      </div>
+      <div class="card table-scroll"><table class="data-table" id="rewardDailyTable"></table></div>
     </section>
 
     <!-- DA: Appier -->
@@ -1471,6 +1478,161 @@ setupMediaReport({
     {key:'spend', label:'Spent', unit:'원', color:'#3E9A63', raw:true},
   ],
 });
+
+/* ============ Reward 매체 (5개 통합) ============ */
+(function setupReward(){
+  const REWARD_METRIC_DEFS = [
+    {key:'impression', label:'노출', unit:'건', color:'#322470', raw:true},
+    {key:'click', label:'클릭', unit:'건', color:'#BB240A', raw:true},
+    {key:'action', label:'액션(전환)', unit:'건', color:'#0EA5B7', raw:true},
+    {key:'cost', label:'비용', unit:'원', color:'#3E9A63', raw:true},
+  ];
+  const state = { rows:[], start:null, end:null, networkExcluded:new Set() };
+  let chart = null;
+  let networkSort = {key:'cost', dir:'desc'};
+  let dailySort = {key:'date', dir:'asc'};
+
+  const els = {
+    statusPill: document.getElementById('rewardStatusPill'),
+    startDate: document.getElementById('rewardStartDate'),
+    endDate: document.getElementById('rewardEndDate'),
+    networkChips: document.getElementById('rewardNetworkChips'),
+    kpiCards: document.getElementById('rewardKpiCards'),
+    networkTable: document.getElementById('rewardNetworkTable'),
+    dailyTable: document.getElementById('rewardDailyTable'),
+  };
+  if(!els.statusPill) return; // Reward 탭이 없는 페이지 방어
+
+  function computeFiltered(){
+    return state.rows.filter(r=>{
+      if(state.start && r.date < state.start) return false;
+      if(state.end && r.date > state.end) return false;
+      if(state.networkExcluded.has(r.network)) return false;
+      return true;
+    });
+  }
+
+  function sortList(list, sort){
+    const mul = sort.dir==='asc' ? 1 : -1;
+    return list.slice().sort((a,b)=>{
+      const av=a[sort.key], bv=b[sort.key];
+      if(typeof av==='string') return String(av).localeCompare(String(bv))*mul;
+      return ((av||0)-(bv||0))*mul;
+    });
+  }
+
+  function headerHtml(cols, sort){
+    return cols.map(c=>{
+      const active = sort.key===c.key;
+      const arrow = active ? (sort.dir==='asc'?' ▲':' ▼') : '';
+      return `<th data-key="${c.key}" class="sortable-th${active?' active':''}">${c.label}${arrow}</th>`;
+    }).join('');
+  }
+
+  function attachSort(tableEl, sort, onChange){
+    tableEl.querySelectorAll('th.sortable-th').forEach(th=>{
+      th.addEventListener('click', ()=>{
+        const key = th.dataset.key;
+        if(sort.key===key) sort.dir = sort.dir==='asc' ? 'desc' : 'asc';
+        else { sort.key = key; sort.dir = key==='date' ? 'asc' : 'desc'; }
+        onChange();
+      });
+    });
+  }
+
+  function render(){
+    const filtered = computeFiltered();
+
+    const networks = [...new Set(state.rows.map(r=>r.network))].sort();
+    els.networkChips.innerHTML = networks.map(n=>
+      `<button type="button" class="pivot-chip ${state.networkExcluded.has(n)?'':'active'}" data-n="${n}">${n}</button>`
+    ).join('') || '<span class="note">매체 데이터가 없습니다</span>';
+    els.networkChips.querySelectorAll('.pivot-chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        const n = chip.dataset.n;
+        if(state.networkExcluded.has(n)) state.networkExcluded.delete(n); else state.networkExcluded.add(n);
+        render();
+      });
+    });
+
+    const totals = aggregateMetrics(filtered, REWARD_METRIC_DEFS);
+    els.kpiCards.innerHTML = REWARD_METRIC_DEFS.slice(0,3).map(m=>kpiCardHtml(m.label+' 합계', totals[m.key], m.unit)).join('');
+    animateKpiNumbers(els.kpiCards);
+
+    // 매체별 성과
+    const byNetworkMap = new Map();
+    filtered.forEach(r=>{
+      if(!byNetworkMap.has(r.network)) byNetworkMap.set(r.network, []);
+      byNetworkMap.get(r.network).push(r);
+    });
+    let networkList = Array.from(byNetworkMap.entries()).map(([network, rows])=>({network, ...aggregateMetrics(rows, REWARD_METRIC_DEFS)}));
+    networkList = sortList(networkList, networkSort);
+    const networkCols = [{key:'network', label:'매체'}, ...REWARD_METRIC_DEFS.map(m=>({key:m.key,label:m.label}))];
+    els.networkTable.innerHTML = `<thead><tr>${headerHtml(networkCols, networkSort)}</tr></thead><tbody>` +
+      networkList.map(o=>`<tr><td>${o.network}</td>${REWARD_METRIC_DEFS.map(m=>`<td>${fmtMetric(o[m.key],m)}</td>`).join('')}</tr>`).join('') +
+      '</tbody>';
+    attachSort(els.networkTable, networkSort, render);
+
+    // 일별 성과
+    const dates = [...new Set(filtered.map(r=>r.date))].sort();
+    let dailyList = dates.map(d=>({ date:d, ...aggregateMetrics(filtered.filter(r=>r.date===d), REWARD_METRIC_DEFS) }));
+    const chartSource = dailyList.slice().sort((a,b)=>a.date.localeCompare(b.date));
+    const chartData = {
+      labels: chartSource.map(g=>g.date.slice(5)),
+      datasets: REWARD_METRIC_DEFS.slice(0,2).map((m,i)=>({
+        label:m.label, data:chartSource.map(g=>g[m.key]),
+        borderColor:m.color, backgroundColor:m.color+'22', tension:.3, borderWidth:2, pointRadius:1, fill:false,
+        yAxisID: i===0?'y':'y1',
+      })),
+    };
+    if(chart) chart.destroy();
+    chart = new Chart(document.getElementById('chartReward'), {
+      type:'line', data:chartData, plugins:[linesOnTop],
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}},
+        scales:{ y:{position:'left'}, y1:{position:'right', grid:{drawOnChartArea:false}} } }
+    });
+
+    dailyList = sortList(dailyList, dailySort);
+    const dailyCols = [{key:'date', label:'날짜'}, ...REWARD_METRIC_DEFS.map(m=>({key:m.key,label:m.label}))];
+    els.dailyTable.innerHTML = `<thead><tr>${headerHtml(dailyCols, dailySort)}</tr></thead><tbody>` +
+      dailyList.map(g=>`<tr><td>${g.date}</td>${REWARD_METRIC_DEFS.map(m=>`<td>${fmtMetric(g[m.key],m)}</td>`).join('')}</tr>`).join('') +
+      '</tbody>';
+    attachSort(els.dailyTable, dailySort, render);
+
+    setupReveal(document);
+  }
+
+  els.startDate.addEventListener('change', ()=>{ state.start = els.startDate.value||null; render(); });
+  els.endDate.addEventListener('change', ()=>{ state.end = els.endDate.value||null; render(); });
+
+  (async function init(){
+    try{
+      const res = await fetch('./reward.json', {cache:'no-store'});
+      if(!res.ok) throw new Error('not found');
+      const data = await res.json();
+      state.rows = (data.rows||[]).map(r=>{
+        const o = {...r};
+        REWARD_METRIC_DEFS.forEach(m=>{ if(o[m.key]==null) o[m.key]=0; });
+        return o;
+      });
+      if(!state.rows.length){
+        els.statusPill.textContent = '⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 워크플로우 실행 필요)';
+        return;
+      }
+      const dates = state.rows.map(r=>r.date).sort();
+      state.start = dates[0]; state.end = dates[dates.length-1];
+      els.startDate.min = dates[0]; els.startDate.max = dates[dates.length-1];
+      els.endDate.min = dates[0]; els.endDate.max = dates[dates.length-1];
+      els.startDate.value = state.start; els.endDate.value = state.end;
+
+      els.statusPill.textContent = `최신 데이터 · 갱신 ${new Date(data.updatedAt).toLocaleString('ko-KR')}`;
+      els.statusPill.classList.add('ok');
+      render();
+    }catch(e){
+      els.statusPill.textContent = '⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 워크플로우 실행 필요)';
+    }
+  })();
+})();
 
 // 참고: CPI/DA의 MMP(에어브릿지) 데이터는 fetch-mmp-cpi.js / fetch-mmp-da.js가 계속
 
