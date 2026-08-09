@@ -732,7 +732,9 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
         </div>
         <div class="pivot-chip-row" style="margin-top:10px;">
           <span class="pivot-chip-label">Date</span>
-          <div class="pivot-chips" id="metaStoreCreativeDateChips"></div>
+          <input type="date" class="date-input" id="metaStoreCreativeStartDate">
+          <span class="note">~</span>
+          <input type="date" class="date-input" id="metaStoreCreativeEndDate">
         </div>
       </div>
       <div class="card table-scroll" style="margin-bottom:24px;"><table class="data-table" id="metaStoreCreativeTable"></table></div>
@@ -787,7 +789,9 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
         </div>
         <div class="pivot-chip-row" style="margin-top:10px;">
           <span class="pivot-chip-label">Date</span>
-          <div class="pivot-chips" id="metaInstallCreativeDateChips"></div>
+          <input type="date" class="date-input" id="metaInstallCreativeStartDate">
+          <span class="note">~</span>
+          <input type="date" class="date-input" id="metaInstallCreativeEndDate">
         </div>
       </div>
       <div class="card table-scroll" style="margin-bottom:24px;"><table class="data-table" id="metaInstallCreativeTable"></table></div>
@@ -842,7 +846,9 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
         </div>
         <div class="pivot-chip-row" style="margin-top:10px;">
           <span class="pivot-chip-label">Date</span>
-          <div class="pivot-chips" id="taboolaCreativeDateChips"></div>
+          <input type="date" class="date-input" id="taboolaCreativeStartDate">
+          <span class="note">~</span>
+          <input type="date" class="date-input" id="taboolaCreativeEndDate">
         </div>
       </div>
       <div class="card table-scroll" style="margin-bottom:24px;"><table class="data-table" id="taboolaCreativeTable"></table></div>
@@ -1111,7 +1117,7 @@ function setupMediaReport(config){
   const state = {
     rows: [], images: {}, liveCampaigns: [],
     start:null, end:null, campaignFilters:[],
-    creativeCampaignExcluded: new Set(), creativeDateExcluded: new Set(),
+    creativeCampaignExcluded: new Set(), creativeStart:null, creativeEnd:null,
   };
   let chart = null;
 
@@ -1128,7 +1134,8 @@ function setupMediaReport(config){
     kpiCards: document.getElementById(prefix+'KpiCards'),
     campaignTable: document.getElementById(prefix+'CampaignTable'),
     creativeCampaignChips: document.getElementById(prefix+'CreativeCampaignChips'),
-    creativeDateChips: document.getElementById(prefix+'CreativeDateChips'),
+    creativeStartDate: document.getElementById(prefix+'CreativeStartDate'),
+    creativeEndDate: document.getElementById(prefix+'CreativeEndDate'),
     creativeTable: document.getElementById(prefix+'CreativeTable'),
     dailyTable: document.getElementById(prefix+'DailyTable'),
   };
@@ -1242,21 +1249,24 @@ function setupMediaReport(config){
       });
     });
 
-    els.creativeDateChips.innerHTML = dates.map(d=>
-      `<button type="button" class="pivot-chip ${state.creativeDateExcluded.has(d)?'':'active'}" data-d="${d}">${d}</button>`
-    ).join('') || '<span class="note">날짜가 없습니다</span>';
-    els.creativeDateChips.querySelectorAll('.pivot-chip').forEach(chip=>{
-      chip.addEventListener('click', ()=>{
-        const d = chip.dataset.d;
-        if(state.creativeDateExcluded.has(d)) state.creativeDateExcluded.delete(d);
-        else state.creativeDateExcluded.add(d);
-        renderCreativeSection(computeGlobalFiltered());
-      });
-    });
+    // 날짜는 개별 토글 대신 시작~종료일 범위로 간단하게 선택
+    if(dates.length){
+      if(els.creativeStartDate.min !== dates[0]){
+        els.creativeStartDate.min = dates[0]; els.creativeStartDate.max = dates[dates.length-1];
+        els.creativeEndDate.min = dates[0]; els.creativeEndDate.max = dates[dates.length-1];
+      }
+      if(!state.creativeStart) state.creativeStart = dates[0];
+      if(!state.creativeEnd) state.creativeEnd = dates[dates.length-1];
+      els.creativeStartDate.value = state.creativeStart;
+      els.creativeEndDate.value = state.creativeEnd;
+    }
 
-    const creativeRows = filtered.filter(r=>
-      !state.creativeCampaignExcluded.has(r.campaign) && !state.creativeDateExcluded.has(r.date)
-    );
+    const creativeRows = filtered.filter(r=>{
+      if(state.creativeCampaignExcluded.has(r.campaign)) return false;
+      if(state.creativeStart && r.date < state.creativeStart) return false;
+      if(state.creativeEnd && r.date > state.creativeEnd) return false;
+      return true;
+    });
     const map = new Map();
     creativeRows.forEach(r=>{
       const key = r.ad || '(이름 없음)';
@@ -1325,6 +1335,14 @@ function setupMediaReport(config){
     }
   });
   els.campaignSearch.addEventListener('input', ()=> renderCampaignList(els.campaignSearch.value));
+  els.creativeStartDate.addEventListener('change', ()=>{
+    state.creativeStart = els.creativeStartDate.value || null;
+    renderCreativeSection(computeGlobalFiltered());
+  });
+  els.creativeEndDate.addEventListener('change', ()=>{
+    state.creativeEnd = els.creativeEndDate.value || null;
+    renderCreativeSection(computeGlobalFiltered());
+  });
   els.campaignPanel.querySelectorAll('.campaign-select-actions button').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       state.campaignFilters = btn.dataset.act==='all' ? allCampaigns.slice() : [];
