@@ -11,7 +11,7 @@ const path = require('path');
 const ACCESS_TOKEN = process.env.META_ACCESS_TOKEN;
 const AD_ACCOUNT_ID = process.env.META_AD_ACCOUNT_ID;
 const API_VERSION = 'v21.0';
-const OUTPUT_PATH = path.join(__dirname, 'meta.json');
+const OUTPUT_PATH = path.join(__dirname, '..', 'backend', 'data', 'meta.json');
 const DAYS_BACK = 60;
 
 if (!ACCESS_TOKEN || !AD_ACCOUNT_ID) {

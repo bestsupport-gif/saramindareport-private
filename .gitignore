@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.omc
+.DS_Store
+.tanstack
+.vite
+*.local
+.venv
+__pycache__

@@ -11,7 +11,7 @@ const path = require('path');
 const CLIENT_ID = process.env.TABOOLA_CLIENT_ID;
 const CLIENT_SECRET = process.env.TABOOLA_CLIENT_SECRET;
 const ACCOUNT_ID = 'wisebirds-saramin-sc';
-const OUTPUT_PATH = path.join(__dirname, 'taboola.json');
+const OUTPUT_PATH = path.join(__dirname, '..', 'backend', 'data', 'taboola.json');
 const DAYS_BACK = 30; // 하루당 API 호출 1번이라 너무 길게 잡지 않음
 
 if (!CLIENT_ID || !CLIENT_SECRET) {

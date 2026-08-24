@@ -14,7 +14,7 @@ const RTBHOUSE_HASH = process.env.RTBHOUSE_HASH;
 const RTBHOUSE_SC_AOS = process.env.RTBHOUSE_SC_AOS;
 const RTBHOUSE_SC_IOS = process.env.RTBHOUSE_SC_IOS;
 const API = 'https://panel.rtbhouse.com/api';
-const OUTPUT_PATH = path.join(__dirname, 'rtbhouse.json');
+const OUTPUT_PATH = path.join(__dirname, '..', 'backend', 'data', 'rtbhouse.json');
 const DAYS_BACK = 30;
 
 if (!RTBHOUSE_ID || !RTBHOUSE_PW || !RTBHOUSE_HASH) {
