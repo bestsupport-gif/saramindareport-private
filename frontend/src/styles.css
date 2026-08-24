@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Helvetica Neue", sans-serif;
+
+  --color-bg: #f4f7fe;
+  --color-surface: #ffffff;
+  --color-line: #e6ecf7;
+  --color-ink: #0f1a33;
+  --color-ink-sub: #5a6785;
+  --color-ink-faint: #93a0b8;
+  --color-primary: #2f6bff;
+  --color-primary-dark: #1b4fd8;
+  --color-primary-tint: #e8f0ff;
+  --color-good: #0f9d58;
+  --color-bad: #bb240a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark body,
+.dark #app {
+  background-color: #0c1424;
+  color: #e9effc;
+}

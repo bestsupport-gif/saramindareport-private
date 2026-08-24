@@ -43,12 +43,12 @@ jobs:
           PINCRUX_CID_IOS: ${{ secrets.PINCRUX_CID_IOS }}
           BUZZVIL_ID: ${{ secrets.BUZZVIL_ID }}
           BUZZVIL_PW: ${{ secrets.BUZZVIL_PW }}
-        run: node fetch-reward.js
+        run: node scripts/fetch-reward.js
 
       - name: 변경사항 커밋
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add reward.json
+          git add backend/data/reward.json
           git diff --staged --quiet || git commit -m "chore: 리워드 매체 데이터 업데이트 ($(date -u +'%Y-%m-%d'))"
           git push

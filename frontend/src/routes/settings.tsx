@@ -1,0 +1,31 @@
+import { createFileRoute } from "@tanstack/react-router"
+import { Card, TopBar } from "#/components/ui"
+
+export const Route = createFileRoute("/settings")({
+  component: SettingsPage,
+})
+
+function SettingsPage() {
+  return (
+    <section>
+      <TopBar title="연동 설정" desc="각 매체 API 인증 정보 등록 안내" />
+      <Card>
+        <div className="text-[13px] font-semibold">필요한 인증 정보 목록</div>
+        <div className="mt-3 text-[11.5px] leading-loose text-ink-faint">
+          <b className="text-ink dark:text-[#E9EFFC]">메타(Facebook)</b> — META_ACCESS_TOKEN, META_AD_ACCOUNT_ID
+          <br />
+          <b className="text-ink dark:text-[#E9EFFC]">Taboola</b> — TABOOLA_CLIENT_ID, TABOOLA_CLIENT_SECRET
+          <br />
+          <b className="text-ink dark:text-[#E9EFFC]">ASA</b> — Apple Search Ads API 인증서/키
+          <br />
+          <b className="text-ink dark:text-[#E9EFFC]">Google Ads</b> — Developer Token, OAuth Client ID/Secret, Refresh Token, Customer ID
+          <br />
+          <b className="text-ink dark:text-[#E9EFFC]">리워드 7개 매체</b> — 각 매체별 로그인 정보 (Apps Script 스크립트 속성값과 동일)
+        </div>
+        <div className="mt-3.5 text-[11.5px] leading-relaxed text-bad">
+          ⚠️ 이 값들은 GitHub 저장소의 "Secrets"(암호화 저장)에만 등록해서 사용합니다 — 대시보드 코드나 화면에는 절대 노출되지 않습니다.
+        </div>
+      </Card>
+    </section>
+  )
+}

@@ -29,18 +29,18 @@ jobs:
         env:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           META_AD_ACCOUNT_ID: ${{ secrets.META_AD_ACCOUNT_ID }}
-        run: node fetch-meta.js
+        run: node scripts/fetch-meta.js
 
       - name: 타불라 데이터 수집
         env:
           TABOOLA_CLIENT_ID: ${{ secrets.TABOOLA_CLIENT_ID }}
           TABOOLA_CLIENT_SECRET: ${{ secrets.TABOOLA_CLIENT_SECRET }}
-        run: node fetch-taboola.js
+        run: node scripts/fetch-taboola.js
 
       - name: 변경사항 커밋
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add meta.json taboola.json
+          git add backend/data/meta.json backend/data/taboola.json
           git diff --staged --quiet || git commit -m "chore: 메타/타불라 데이터 업데이트 ($(date -u +'%Y-%m-%d'))"
           git push

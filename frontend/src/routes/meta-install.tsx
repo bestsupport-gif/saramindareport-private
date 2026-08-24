@@ -1,0 +1,19 @@
+import { createFileRoute } from "@tanstack/react-router"
+import { MediaReport } from "#/components/MediaReport"
+import { STANDARD_METRIC_DEFS } from "#/lib/report"
+
+export const Route = createFileRoute("/meta-install")({
+  component: () => (
+    <MediaReport
+      config={{
+        prefix: "metaInstall",
+        source: "meta",
+        title: "Meta (Install)",
+        desc: "앱 설치(install) 캠페인 — 노출·클릭·CTR·CPC·지출",
+        liveCampaignsKey: "install",
+        defaultBucket: "install",
+        metricDefs: STANDARD_METRIC_DEFS,
+      }}
+    />
+  ),
+})

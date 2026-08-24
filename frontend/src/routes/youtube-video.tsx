@@ -1,0 +1,23 @@
+import { createFileRoute } from "@tanstack/react-router"
+import { SimpleReport } from "#/components/SimpleReport"
+import { COST_METRIC_DEFS } from "#/lib/report"
+
+const YT_METRIC_DEFS = COST_METRIC_DEFS.map((m) => (m.key === "action" ? { ...m, label: "전환" } : m))
+
+export const Route = createFileRoute("/youtube-video")({
+  component: () => (
+    <SimpleReport
+      config={{
+        prefix: "ytVideo",
+        source: "reward",
+        title: "유튜브 동영상 캠페인",
+        desc: "버즈빌 CPY 캠페인 (사람인_CPY_ALL 계열)",
+        metricDefs: YT_METRIC_DEFS,
+        // 버즈빌 CPY(유튜브 동영상 구독형) 캠페인만 이 탭에서 다룸
+        rowFilter: (r) => r.network === "Buzzvil_CPY",
+        statusPrefix: "버즈빌 CPY · ",
+        emptyText: "⚠ 버즈빌 CPY 데이터가 아직 없습니다 (리워드매체 워크플로우 재실행 필요)",
+      }}
+    />
+  ),
+})

@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const OUTPUT_PATH = path.join(__dirname, 'reward.json');
+const OUTPUT_PATH = path.join(__dirname, '..', 'backend', 'data', 'reward.json');
 const DAYS_BACK = 30;
 
 function ymd(d) {

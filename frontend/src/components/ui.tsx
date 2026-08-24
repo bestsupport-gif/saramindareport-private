@@ -1,0 +1,95 @@
+// 카드/KPI/빈상태 등 화면 공통 조각
+import type { ReactNode } from "react"
+import { cn } from "#/lib/utils"
+import { fmt, type MetricDef } from "#/lib/report"
+
+export function Card({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "rounded-[20px] border border-line bg-surface px-5 py-[18px] shadow-[0_1px_2px_rgba(15,26,51,.04),0_8px_24px_rgba(15,26,51,.06)]",
+        "dark:border-[#243352] dark:bg-[#141E33]",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+export function KpiCards({ metricDefs, totals }: { metricDefs: MetricDef[]; totals: Record<string, number> }) {
+  const primary = metricDefs.filter((m) => m.raw).slice(0, 3)
+  return (
+    <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {primary.map((m) => (
+        <Card key={m.key} className="px-[22px] py-5">
+          <div className="text-[12.5px] font-medium text-ink-sub dark:text-[#9EACC9]">{m.label} 합계</div>
+          <div className="mt-2.5 text-[26px] font-bold tracking-tight">
+            {fmt(totals[m.key])}
+            <span className="ml-0.5 text-[13px] font-medium text-ink-faint">{m.unit || ""}</span>
+          </div>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+export function SectionRow({ title, hint }: { title: string; hint?: string }) {
+  return (
+    <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-2.5">
+      <h3 className="m-0 text-[15px] font-bold">▶ {title}</h3>
+      {hint && <span className="text-[11.5px] text-ink-faint">{hint}</span>}
+    </div>
+  )
+}
+
+export function StatusPill({ ok, children }: { ok?: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-semibold",
+        ok ? "bg-[#E7F7EE] text-good dark:bg-[#12321F] dark:text-[#4ADE80]" : "bg-bg text-ink-faint dark:bg-[#1C2B4A]",
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+export function EmptyState({ icon, title, desc, badge }: { icon: string; title: string; desc: string; badge?: string }) {
+  return (
+    <Card>
+      <div className="flex flex-col items-center justify-center px-6 py-14 text-center text-ink-faint">
+        <div className="mb-3.5 text-[32px] opacity-50">{icon}</div>
+        <div className="mb-1.5 text-[14px] font-extrabold text-ink-sub dark:text-[#9EACC9]">{title}</div>
+        <div className="max-w-[420px] text-[12.5px] leading-relaxed">{desc}</div>
+        {badge && (
+          <div className="mt-3.5">
+            <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg px-2.5 py-1 text-[11px] font-bold text-ink-sub dark:border-[#243352] dark:bg-[#1C2B4A] dark:text-[#9EACC9]">
+              {badge}
+            </span>
+          </div>
+        )}
+      </div>
+    </Card>
+  )
+}
+
+export function TopBar({ title, badge, desc, right }: { title: string; badge?: "CPI" | "DA"; desc: string; right?: ReactNode }) {
+  return (
+    <div className="mb-[22px] flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div className="text-[22px] font-bold tracking-tight">
+          {title}
+          {badge && (
+            <span className="ml-2 inline-flex items-center rounded-full bg-primary px-2.5 py-1 align-middle text-[11px] font-bold text-white">
+              {badge}
+            </span>
+          )}
+        </div>
+        <div className="mt-1 text-[13px] text-ink-sub dark:text-[#9EACC9]">{desc}</div>
+      </div>
+      {right}
+    </div>
+  )
+}
