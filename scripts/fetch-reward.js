@@ -252,9 +252,11 @@ async function fetchBuzzvilDaily(cookie) {
       const reportRows = repJson.report || repJson.reports || [];
       reportRows.forEach((row) => {
         if (!row.date) return;
+        const nameForMatch = `${ad.item_name || ''} ${ad.name || ''}`;
+        const isCpy = /cpy/i.test(nameForMatch);
         rows.push({
           date: String(row.date).slice(0, 10),
-          network: 'Buzzvil',
+          network: isCpy ? 'Buzzvil_CPY' : 'Buzzvil',
           os: ad.item_name || '',
           cost: Number(row.cost || 0),
           click: Number(row.click || 0),
