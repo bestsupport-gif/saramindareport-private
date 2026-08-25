@@ -1,0 +1,142 @@
+// fetch-taboola.js
+// Taboola Backstage API로 소재(아이템) 단위 원본 데이터를 하루씩 조회하고,
+// 캠페인별 소재 목록 API에서 썸네일 이미지(thumbnail_url)까지 가져와서
+// taboola.json으로 저장합니다. (일별/캠페인별/소재별 필터링은 대시보드에서 처리)
+//
+// 필요 환경변수: TABOOLA_CLIENT_ID, TABOOLA_CLIENT_SECRET
+
+const fs = require('fs');
+const path = require('path');
+
+const CLIENT_ID = process.env.TABOOLA_CLIENT_ID;
+const CLIENT_SECRET = process.env.TABOOLA_CLIENT_SECRET;
+const ACCOUNT_ID = 'wisebirds-saramin-sc';
+const OUTPUT_PATH = path.join(__dirname, 'taboola.json');
+const DAYS_BACK = 30;
+
+if (!CLIENT_ID || !CLIENT_SECRET) {
+  console.error('TABOOLA_CLIENT_ID / TABOOLA_CLIENT_SECRET 환경변수가 필요합니다.');
+  process.exit(1);
+}
+console.log(`CLIENT_ID 길이: ${CLIENT_ID.length}자 / CLIENT_SECRET 길이: ${CLIENT_SECRET.length}자 (값 자체는 보안상 출력하지 않습니다)`);
+
+function ymd(d) {
+  return d.toISOString().slice(0, 10);
+}
+
+async function getAccessToken() {
+  const res = await fetch('https://backstage.taboola.com/backstage/oauth/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: CLIENT_ID,
+      client_secret: CLIENT_SECRET,
+      grant_type: 'client_credentials',
+    }),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Taboola 토큰 발급 실패: HTTP ${res.status} ${text.slice(0, 200)}`);
+  }
+  const json = await res.json();
+  return json.access_token;
+}
+
+async function fetchDayReport(token, dateStr) {
+  const url = `https://backstage.taboola.com/backstage/api/1.0/${ACCOUNT_ID}`
+    + `/reports/top-campaign-content/dimensions/item_breakdown`
+    + `?start_date=${dateStr}&end_date=${dateStr}`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    console.error(`  ⚠ ${dateStr} 조회 실패: HTTP ${res.status}`);
+    return [];
+  }
+  const json = await res.json();
+  return json.results || [];
+}
+
+async function fetchCampaignList(token) {
+  const url = `https://backstage.taboola.com/backstage/api/1.0/${ACCOUNT_ID}/campaigns/`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    console.error(`  ⚠ 캠페인 목록 조회 실패: HTTP ${res.status}`);
+    return [];
+  }
+  const json = await res.json();
+  return json.results || [];
+}
+
+async function fetchCampaignItems(token, campaignId) {
+  const url = `https://backstage.taboola.com/backstage/api/1.0/${ACCOUNT_ID}/campaigns/${campaignId}/items/`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    console.error(`  ⚠ 캠페인(${campaignId}) 소재 목록 조회 실패: HTTP ${res.status}`);
+    return [];
+  }
+  const json = await res.json();
+  return json.results || [];
+}
+
+async function main() {
+  const token = await getAccessToken();
+  console.log('Taboola 토큰 발급 완료');
+
+  const dates = [];
+  const cur = new Date();
+  cur.setDate(cur.getDate() - DAYS_BACK);
+  const end = new Date();
+  while (cur <= end) {
+    dates.push(ymd(cur));
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  const rows = [];
+  for (const dateStr of dates) {
+    const results = await fetchDayReport(token, dateStr);
+    results.forEach((r) => {
+      rows.push({
+        date: dateStr,
+        campaign: r.campaign_name || '',
+        ad: r.ad_name || '',
+        adId: r.ad_name || '',
+        spend: Number(r.spent || 0),
+        impressions: Number(r.visible_impressions || 0),
+        clicks: Number(r.clicks || 0),
+      });
+    });
+    console.log(`  ${dateStr}: 소재 ${results.length}개`);
+    await new Promise((r) => setTimeout(r, 300));
+  }
+
+  let creativeImages = {};
+  try {
+    const campaigns = await fetchCampaignList(token);
+    console.log(`캠페인 ${campaigns.length}개 조회됨, 소재 이미지 확인 중...`);
+    for (const c of campaigns) {
+      const items = await fetchCampaignItems(token, c.id);
+      items.forEach((item) => {
+        if (item.title && item.thumbnail_url) {
+          creativeImages[item.title] = item.thumbnail_url;
+        }
+      });
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    console.log(`소재 이미지 확보: ${Object.keys(creativeImages).length}개`);
+  } catch (e) {
+    console.error('소재 이미지 조회 중 오류(전체는 계속 진행):', e.message);
+  }
+
+  const output = {
+    updatedAt: new Date().toISOString(),
+    rows,
+    creativeImages,
+  };
+
+  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(output, null, 2), 'utf-8');
+  console.log(`완료: 원본 행 ${rows.length}건, 소재 이미지 ${Object.keys(creativeImages).length}건 저장 (${OUTPUT_PATH})`);
+}
+
+main().catch((e) => {
+  console.error('실행 중 오류:', e);
+  process.exit(1);
+});
