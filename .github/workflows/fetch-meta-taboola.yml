@@ -29,13 +29,18 @@ jobs:
         env:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           META_AD_ACCOUNT_ID: ${{ secrets.META_AD_ACCOUNT_ID }}
-        run: node scripts/fetch-meta.js
+        run: node backend/scripts/fetch-meta.js
 
       - name: 타불라 데이터 수집
         env:
           TABOOLA_CLIENT_ID: ${{ secrets.TABOOLA_CLIENT_ID }}
           TABOOLA_CLIENT_SECRET: ${{ secrets.TABOOLA_CLIENT_SECRET }}
-        run: node scripts/fetch-taboola.js
+        run: node backend/scripts/fetch-taboola.js
+
+      - name: 산출물 위치 정리 (scripts 이동에 따른 전환 조치)
+        run: |
+          test -f backend/backend/data/meta.json && mv backend/backend/data/meta.json backend/data/meta.json || true
+          test -f backend/backend/data/taboola.json && mv backend/backend/data/taboola.json backend/data/taboola.json || true
 
       - name: 변경사항 커밋
         run: |

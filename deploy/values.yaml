@@ -2,22 +2,66 @@
 #
 # image.repository / nameOverride / ingress 는 ApplicationSet 가 자동 주입
 # (host: saramindareport.wisebirds.ai, /api → backend, / → frontend path 라우팅).
-# port / resources / probes 는 차트 default 와 동일하여 생략 (backend 는
-# /api/health 를 구현하므로 default httpGet probe 그대로 사용).
 #
-# backend 는 외부 API 를 직접 호출하지 않고 backend/data/*.json (GitHub Actions
-# 수집 결과, 이미지에 포함) 을 서빙만 한다 — 시크릿 env 불필요.
-# 데이터는 워크플로 재실행으로 언제든 재생성 가능하므로 PVC 도 사용하지 않는다
-# (영속화가 필요해지면 persistence 블록 추가).
+# 수집은 backend 파드 안에서 한다(backend/main.py 스케줄러 스레드가
+# backend/scripts/fetch-*.js 를 서브프로세스로 실행). 결과는 PVC 에 저장하고
+# git 에 커밋하지 않는다. 배경과 규칙은 레포 루트 CLAUDE.md 에 있다.
 
 components:
   backend:
+    # 매체 크레덴셜은 여기에 적지 않는다. GitHub Actions Secrets 에 `K8S_`
+    # 접두어로 등록하면 sync-secrets.yml → 중앙 push-secrets 워크플로가 접두어를
+    # 떼고 Secret `<fullname>-secrets` 를 만들고, 차트가 그 Secret 을 자동으로
+    # envFrom 에 건다(optional: true). 그래서 이 파일에 envFrom 을 쓸 필요가 없다.
+    #
+    # 값을 바꾼 뒤에는 Actions 에서 "Sync secrets" 를 수동 실행해야 반영된다.
+    # (이 레포는 push 트리거에서 그 워크플로가 실패한다 — 수동 실행은 정상.)
+
     # env 는 list 라 차트 default(TZ) override 시 TZ 도 같이 적어야 함.
     env:
-      - { name: TZ, value: Asia/Seoul }
+      - { name: TZ,       value: Asia/Seoul }
+      - { name: DATA_DIR, value: /app/data }
+      # 매일 이 시각(KST) 이후 첫 확인에서 수집한다. 정각을 노리지 않는 이유는
+      # 그 순간 파드가 떠 있지 않을 수 있기 때문 — 10분마다 확인한다.
+      - { name: INGEST_AT, value: "10:00" }
+
+    # 수집 결과 보관. 없으면 재배포마다 8월 초 씨앗으로 되돌아간다.
+    #
+    # accessMode 가 ReadWriteOnce 라 차트가 Deployment 를 Recreate 로 강제한다.
+    # 스케줄러 스레드가 파드마다 돌면 같은 수집을 중복 실행하므로
+    # replicas 는 1 을 유지해야 한다. 늘릴 일이 생기면 INGEST=0 으로 끈다.
+    persistence:
+      enabled: true
+      size: 5Gi
+      mountPath: /app/data
+
+    # 수집이 도는 동안 메모리·CPU 가 튄다. meta.json 이 1MB 대이고 스크립트가
+    # 60일치를 한 번에 들고 있어 기본값(128Mi)으로는 OOM 위험이 있다.
+    resources:
+      requests: { memory: 512Mi, cpu: 100m }
+      limits:   { memory: 1Gi }
+
+    # 기동 시 시딩·상태 복원을 하므로 첫 응답이 조금 늦다.
+    readinessProbe:
+      httpGet: { path: /api/health, port: http }
+      initialDelaySeconds: 10
+      periodSeconds: 10
 
   frontend:
     env:
       - { name: TZ,   value: Asia/Seoul }
       - { name: PORT, value: "3000" }
       - { name: HOST, value: 0.0.0.0 }
+      # nginx 가 기동 시 envsubst 로 default.conf.template 에 채워 넣는다.
+      # 마케터 HTML 이 읽는 `./meta.json` 류와 /api/* 를 여기로 넘긴다.
+      # 백엔드 Service 이름이 바뀌면 이 값만 고치면 된다(이미지 재빌드 불필요).
+      - { name: BACKEND_ORIGIN, value: "http://saramindareport-backend" }
+
+    readinessProbe:
+      httpGet: { path: /healthz, port: http }
+      initialDelaySeconds: 5
+      periodSeconds: 10
+    livenessProbe:
+      httpGet: { path: /healthz, port: http }
+      initialDelaySeconds: 15
+      periodSeconds: 30

@@ -43,7 +43,11 @@ jobs:
           PINCRUX_CID_IOS: ${{ secrets.PINCRUX_CID_IOS }}
           BUZZVIL_ID: ${{ secrets.BUZZVIL_ID }}
           BUZZVIL_PW: ${{ secrets.BUZZVIL_PW }}
-        run: node scripts/fetch-reward.js
+        run: node backend/scripts/fetch-reward.js
+
+      - name: 산출물 위치 정리 (scripts 이동에 따른 전환 조치)
+        run: |
+          test -f backend/backend/data/reward.json && mv backend/backend/data/reward.json backend/data/reward.json || true
 
       - name: 변경사항 커밋
         run: |

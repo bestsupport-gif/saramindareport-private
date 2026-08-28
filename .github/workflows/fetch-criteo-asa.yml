@@ -32,19 +32,24 @@ jobs:
         env:
           CRITEO_CLIENT_ID: ${{ secrets.CRITEO_CLIENT_ID }}
           CRITEO_CLIENT_SECRET: ${{ secrets.CRITEO_CLIENT_SECRET }}
-        run: node scripts/fetch-criteo.js
+        run: node backend/scripts/fetch-criteo.js
 
       - name: ASA 데이터 수집
         env:
           ASA_CLIENT_ID: ${{ secrets.ASA_CLIENT_ID }}
           ASA_KEY_ID: ${{ secrets.ASA_KEY_ID }}
           ASA_PRIVATE_KEY: ${{ secrets.ASA_PRIVATE_KEY }}
-        run: node scripts/fetch-asa.js
+        run: node backend/scripts/fetch-asa.js
+
+      - name: 산출물 위치 정리 (scripts 이동에 따른 전환 조치)
+        run: |
+          test -f backend/scripts/criteo.json && mv backend/scripts/criteo.json backend/data/criteo.json || true
+          test -f backend/scripts/asa.json && mv backend/scripts/asa.json backend/data/asa.json || true
 
       - name: 변경사항 커밋
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add scripts/criteo.json scripts/asa.json
+          git add backend/data/criteo.json backend/data/asa.json
           git diff --staged --quiet || git commit -m "chore: Criteo/ASA 데이터 업데이트 ($(date -u +'%Y-%m-%d'))"
           git push
