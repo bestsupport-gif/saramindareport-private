@@ -190,6 +190,13 @@ def _collect_one(source: str) -> bool:
 
 def _collect(sources) -> None:
     """여러 매체를 순서대로 수집한다. 한 매체 실패가 나머지를 막지 않는다."""
+    # 이번 회차에서 돌릴 매체의 이전 결과를 먼저 비운다. 안 비우면 지난 회차의
+    # 실패가 현재 상태처럼 보여, 화면이 "방금 실패했다"고 잘못 알린다.
+    with _state_lock:
+        for source in sources:
+            _state["sources"][source] = {
+                "status": "수집 중", "at": time.strftime("%Y-%m-%d %H:%M:%S"), "took": "-",
+            }
     for source in sources:
         try:
             _collect_one(source)

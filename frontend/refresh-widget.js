@@ -48,9 +48,28 @@
             setTimeout(tick, POLL_MS);
             return;
           }
-          // 수집이 끝나면 화면이 새 JSON 을 읽도록 다시 불러온다.
-          setAll("갱신됨 · 새로고침", true);
-          setTimeout(function () { location.reload(); }, 800);
+          // 매체별 결과를 확인한다. 전부 실패했는데 "갱신됨" 이라고 알리면
+          // 마케터가 최신 숫자를 보고 있다고 착각한다 — 이 대시보드가 8월에
+          // 19일간 멈춘 것을 아무도 몰랐던 것과 같은 실패 방식이다.
+          var srcs = s.sources || {};
+          var names = Object.keys(srcs);
+          var okCount = names.filter(function (n) {
+            return String(srcs[n].status).indexOf("ok") === 0;
+          }).length;
+
+          if (okCount === 0) {
+            setAll("갱신 실패 — 다시 시도", false);
+            console.error("[갱신] 전 매체 실패:", srcs);
+            return;
+          }
+          if (okCount < names.length) {
+            // 일부만 성공. 새로고침은 하되 몇 개가 실패했는지 남긴다.
+            setAll(okCount + "/" + names.length + " 갱신 · 새로고침", true);
+            console.warn("[갱신] 일부 실패:", srcs);
+          } else {
+            setAll("갱신됨 · 새로고침", true);
+          }
+          setTimeout(function () { location.reload(); }, 1200);
         })
         .catch(function () {
           polling = false;
