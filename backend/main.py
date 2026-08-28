@@ -264,6 +264,17 @@ def report_flat(source: str):
     return _read(source)
 
 
+@app.get("/scripts/{source}.json")
+def report_scripts_path(source: str):
+    """Criteo·ASA 탭이 보는 옛 경로. GitHub Pages 시절 스크립트 산출물이
+    `scripts/` 안에 있었고, 그 탭들은 아직 `./scripts/criteo.json` 을 읽는다.
+
+    HTML 을 고쳐서 경로를 맞추지 않는 이유는 위와 같다 — 마케터가 파일을 다시
+    올리면 되돌아간다. 서버가 두 경로를 다 받아주는 편이 깨지지 않는다.
+    """
+    return _read(source)
+
+
 class RefreshRequest(BaseModel):
     sources: list[str] | None = None
 

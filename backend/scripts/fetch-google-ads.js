@@ -17,6 +17,11 @@ const CLIENT_ID = process.env.GOOGLE_ADS_CLIENT_ID;
 const CLIENT_SECRET = process.env.GOOGLE_ADS_CLIENT_SECRET;
 const REFRESH_TOKEN = process.env.GOOGLE_ADS_REFRESH_TOKEN;
 const LOGIN_CUSTOMER_ID = (process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID || '').replace(/-/g, '');
+// 실제로 지표를 조회할 광고 계정. MCC(관리자 계정)에는 지표를 요청할 수 없다
+// — 400 queryError: REQUESTED_METRICS_FOR_MANAGER 로 실패한다. 하위 계정을
+// 각각 조회해 합쳐야 한다. 사람인은 사람인SA·사람인_UAC(WB) 두 계정을 쓴다.
+const CUSTOMER_IDS = (process.env.GOOGLE_ADS_CUSTOMER_IDS || '')
+  .split(',').map((v) => v.replace(/[^0-9]/g, '')).filter(Boolean);
 const API_VERSION = 'v25';
 const OUTPUT_PATH = path.join(__dirname, 'google-ads.json');
 
@@ -45,7 +50,7 @@ async function getAccessToken() {
   return json.access_token;
 }
 
-async function fetchCampaignDaily(token) {
+async function fetchCampaignDaily(token, customerId) {
   const query = `
     SELECT campaign.name, segments.date, metrics.clicks, metrics.impressions,
            metrics.cost_micros, metrics.conversions
@@ -54,7 +59,7 @@ async function fetchCampaignDaily(token) {
       AND campaign.status != 'REMOVED'
   `.replace(/\s+/g, ' ').trim();
 
-  const url = `https://googleads.googleapis.com/${API_VERSION}/customers/${LOGIN_CUSTOMER_ID}/googleAds:searchStream`;
+  const url = `https://googleads.googleapis.com/${API_VERSION}/customers/${customerId}/googleAds:searchStream`;
   const res = await fetch(url, {
     method: 'POST',
     headers: {
@@ -76,8 +81,21 @@ async function main() {
   const token = await getAccessToken();
   console.log('Google Ads 토큰 발급 완료');
 
-  const chunks = await fetchCampaignDaily(token);
-  console.log('Google Ads 응답 원본(앞부분):', JSON.stringify(chunks).slice(0, 800));
+  if (!CUSTOMER_IDS.length) {
+    console.error('GOOGLE_ADS_CUSTOMER_IDS 환경변수가 필요합니다 '
+      + '(쉼표로 구분한 광고 계정 ID. MCC 는 여기에 넣으면 안 됩니다).');
+    process.exit(1);
+  }
+
+  // 계정별로 따로 조회해 합친다. MCC 하나로 몰아서 물으면 400
+  // REQUESTED_METRICS_FOR_MANAGER 로 실패한다.
+  const chunks = [];
+  for (const cid of CUSTOMER_IDS) {
+    const part = await fetchCampaignDaily(token, cid);
+    const n = part.reduce((a, b) => a + (b.results || []).length, 0);
+    console.log(`Google Ads ${cid}: ${n}행`);
+    chunks.push(...part);
+  }
 
   const chunkArray = Array.isArray(chunks) ? chunks : [chunks];
   const rawResults = chunkArray.flatMap((c) => c.results || []);
