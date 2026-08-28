@@ -86,6 +86,7 @@ async function main() {
   const rows = rawRows.map((r) => ({
     date: (r.Day || r.day || '').slice(0, 10),
     campaignId: r.CampaignId || r.campaignId || '',
+    campaign: r.Campaign || r.campaign || (r.CampaignId ? `캠페인 ${r.CampaignId}` : ''),
     clicks: Number(r.Clicks || r.clicks || 0),
     impressions: Number(r.Displays || r.displays || 0),
     cost: Number(r.AdvertiserCost || r.advertiserCost || r.Cost || r.cost || 0),
