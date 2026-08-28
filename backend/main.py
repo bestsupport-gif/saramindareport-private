@@ -292,6 +292,38 @@ def refresh(req: RefreshRequest | None = None):
     return {"started": True, "sources": wanted}
 
 
+# 매체별로 스크립트가 읽는 환경변수. 값은 절대 노출하지 않고 "있다/없다"만 알린다.
+#
+# 왜 필요한가: 수집이 실패해도 파드 로그를 볼 수 있는 사람만 원인을 알 수 있었다.
+# 마케터는 kubectl 을 쓸 수 없으므로, 키가 빠진 것과 매체 API 가 거부한 것을
+# 화면에서 구분할 수 있어야 한다.
+#
+# 값을 담지 않는 이유: 이 엔드포인트는 대시보드와 같은 출처로 열려 있다.
+# 스크립트 에러 문구를 그대로 흘리는 것도 위험하다 — 예를 들어 Meta 는
+# access_token 을 URL 쿼리에 붙이므로 에러 본문에 토큰이 섞일 수 있다.
+REQUIRED_ENV = {
+    "meta":       ["META_ACCESS_TOKEN", "META_AD_ACCOUNT_ID"],
+    "taboola":    ["TABOOLA_CLIENT_ID", "TABOOLA_CLIENT_SECRET"],
+    "rtbhouse":   ["RTBHOUSE_ID", "RTBHOUSE_PW", "RTBHOUSE_HASH"],
+    "reward":     ["ADISON_ACCESS_TOKEN", "GREENP_ID", "PINCRUX_ID", "BUZZVIL_ID"],
+    "criteo":     ["CRITEO_CLIENT_ID", "CRITEO_CLIENT_SECRET"],
+    "asa":        ["ASA_CLIENT_ID", "ASA_KEY_ID", "ASA_PRIVATE_KEY"],
+    "google-ads": ["GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_CLIENT_ID",
+                   "GOOGLE_ADS_CLIENT_SECRET", "GOOGLE_ADS_REFRESH_TOKEN",
+                   "GOOGLE_ADS_LOGIN_CUSTOMER_ID", "GOOGLE_ADS_CUSTOMER_IDS"],
+}
+
+
+@app.get("/api/env-check")
+def env_check():
+    """매체별 필수 환경변수가 파드에 들어와 있는지. 이름과 유무만 돌려준다."""
+    out = {}
+    for source, keys in REQUIRED_ENV.items():
+        missing = [k for k in keys if not (os.environ.get(k) or "").strip()]
+        out[source] = {"ok": not missing, "missing": missing}
+    return out
+
+
 @app.get("/api/ingest-status")
 def status():
     """마지막 수집이 언제 어떻게 끝났는지. 화면 상태 표시줄이 읽는다."""
