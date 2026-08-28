@@ -619,17 +619,31 @@ a{color:var(--primary);} a:hover{color:var(--primary-dark);}
       <div class="topbar">
         <div>
           <div class="page-title">Google Ads <span class="src-badge kc">CPI</span></div>
-          <div class="page-desc">Google Ads API 연동 예정</div>
+          <div class="page-desc">Google Ads API 실시간 연동 (사람인SA · 사람인_UAC 합계)</div>
         </div>
+        <span class="status-pill" id="gadsStatusPill">데이터 불러오는 중...</span>
       </div>
-      <div class="card">
-        <div class="empty-state">
-          <div class="empty-state-icon">🔍</div>
-          <div class="empty-state-title">API 연동 대기 중</div>
-          <div class="empty-state-desc">Google Ads API(OAuth2 Refresh Token + Developer Token 필요)로 캠페인별 비용·노출·클릭·전환 데이터를 가져올 예정입니다. MMP(에어브릿지) 데이터는 이 탭 안에서 피벗으로 매칭해서 같이 보여드릴 예정입니다.</div>
-          <div style="margin-top:14px;"><span class="media-badge">필요 정보: Developer Token · Client ID/Secret · Refresh Token · Customer ID</span></div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="report-filterbar">
+          <input type="date" class="date-input" id="gadsStartDate">
+          <span class="note">~</span>
+          <input type="date" class="date-input" id="gadsEndDate">
+          <button class="save-view-btn" id="gadsSaveBtn">현재 필터 저장</button>
         </div>
+        <div class="saved-views" id="gadsSavedViews"></div>
       </div>
+
+      <div class="grid grid-3" id="gadsKpiCards" style="margin-bottom:24px;"></div>
+
+      <div class="section-row"><h3>▶ 캠페인별 성과</h3><span class="hint">선택한 기간 기준, 헤더 클릭으로 정렬</span></div>
+      <div class="card table-scroll" style="margin-bottom:24px;"><table class="data-table" id="gadsCampaignTable"></table></div>
+
+      <div class="section-row"><h3>▶ 일별 성과</h3><span class="hint">선택한 기간 기준</span></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="chart-wrap" style="height:300px;"><canvas id="chartGads"></canvas></div>
+      </div>
+      <div class="card table-scroll"><table class="data-table" id="gadsDailyTable"></table></div>
     </section>
 
     <!-- DA: 리워드 -->
@@ -2374,6 +2388,21 @@ setupCampaignReport({
   prefix:'criteo', jsonUrl:'./scripts/criteo.json', jsonKey:'rows',
   metricDefs:[
     {key:'cost', label:'지출', unit:'원', color:'#322470', raw:true},
+    {key:'clicks', label:'클릭', unit:'건', color:'#BB240A', raw:true},
+    {key:'impressions', label:'노출', unit:'건', color:'#0EA5B7', raw:true},
+  ],
+});
+
+// Google Ads. 사람인SA + 사람인_UAC(WB) 두 계정을 합친 값이다 — MCC 에는 지표를
+// 요청할 수 없어 수집 스크립트가 하위 계정을 각각 조회해 합친다.
+setupCampaignReport({
+  prefix:'gads', jsonUrl:'./google-ads.json', jsonKey:'rows',
+  metricDefs:[
+    // KPI 카드는 앞 3개만 그려진다(setupCampaignReport 의 slice(0,3)). CPI 매체라
+    // 전환을 앞에 둔다 — ASA 탭이 지출·설치·클릭 순인 것과 같은 이유다.
+    // 노출은 KPI 에서 빠지지만 캠페인별·일별 표에는 그대로 나온다.
+    {key:'cost', label:'지출', unit:'원', color:'#322470', raw:true},
+    {key:'conversions', label:'전환', unit:'건', color:'#3E9A63', raw:true, decimals:2},
     {key:'clicks', label:'클릭', unit:'건', color:'#BB240A', raw:true},
     {key:'impressions', label:'노출', unit:'건', color:'#0EA5B7', raw:true},
   ],
