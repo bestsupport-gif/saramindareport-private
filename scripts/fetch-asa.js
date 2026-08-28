@@ -115,7 +115,7 @@ async function main() {
         campaign: campaignName || '',
         impressions: Number((g.impressions) || 0),
         clicks: Number((g.taps) || 0),
-        installs: Number((g.installs) || 0),
+        installs: Number((g.totalInstalls) || 0),
         cost: Number((g.localSpend && g.localSpend.amount) || 0),
       });
     });
