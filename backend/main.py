@@ -3,11 +3,20 @@
 수집은 이 파드 안에서 한다. `backend/scripts/fetch-*.js` 를 서브프로세스로 돌리고,
 산출된 JSON 을 PVC(`DATA_DIR`, 기본 /app/data)로 옮겨 서빙한다.
 
+**수집은 사람이 돌린다.** 정기 스케줄러는 두지 않는다 — 원래 GitHub Actions
+워크플로도 workflow_dispatch 전용이었고(히스토리 전체에 schedule 이 없다),
+수집 7종 중 4종이 ID/PW 로그인 방식이라 매일 자동으로 때리면 계정 잠금 위험이
+있다. 화면의 '지금 갱신' 버튼(POST /api/refresh)이 유일한 트리거다.
+자동화가 필요해지면 그때 매체별 위험을 확인하고 넣는다.
+
 수집 결과를 git 에 커밋하지 않는다. 예전에는 GitHub Actions 가 수집해
-`backend/data/*.json` 을 커밋했고, 그 방식은 두 가지로 깨졌다.
-  - 워크플로 두 개가 동시에 끝나면 뒤에 push 하는 쪽이 튕겨 그 회차 결과가
-    조용히 버려졌다 (2026-08-25 메타/타불라).
-  - schedule 이 없어 사람이 눌러야 돌았고, 8월 초 이후 사실상 멈춰 있었다.
+`backend/data/*.json` 을 커밋했고, 그 방식이 깨진 지점은 저장이었다 — 워크플로
+두 개가 동시에 끝나면 뒤에 push 하는 쪽이 튕겨 그 회차 결과가 조용히
+버려졌다(2026-08-25 메타/타불라). 여기서는 파일을 PVC 에 바로 쓰므로 경합이 없다.
+
+수동 전용이라 "아무도 안 누르면 멈춘다"는 성질은 그대로 남는다. 그래서
+`GET /api/ingest-status` 로 매체별 마지막 수집 시각·결과를 노출하고, 화면
+상태 표시줄이 그것을 보여준다 — 멈춘 것을 눈치채지 못하는 상황을 줄이는 게 목적이다.
 
 `backend/data/*.json` 은 이제 **동결된 초기값**이다. PVC 가 비어 있을 때만
 복사해 넣는다(시딩). 없으면 첫 배포와 PVC 재생성 직후 화면이 비기 때문이다.
@@ -17,7 +26,6 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 import threading
 import time
 from pathlib import Path
@@ -48,32 +56,18 @@ SCRIPTS = {
 }
 SOURCES = set(SCRIPTS)
 
-# 수집 스케줄러.
-#
-# haleon-dashboard 의 bq_ingest_loop 와 같은 형태다 — 10분마다 깨어나 오늘
-# 기준시각이 지났는데 아직 못 돌았으면 실행한다. cron 처럼 정각을 노리지 않는
-# 이유는 파드가 그 순간에 떠 있지 않을 수 있기 때문이다.
-#
-# 주의: PVC 가 ReadWriteOnce 라 차트가 Deployment 를 Recreate 로 강제한다.
-#       replica 는 1 이어야 한다. 늘릴 일이 생기면 INGEST=0 으로 끈다.
-INGEST = os.getenv("INGEST", "1").strip().lower() not in ("0", "false", "no")
-INGEST_AT = os.getenv("INGEST_AT", "10:00")                    # KST, HH:MM
-INGEST_MAX_TRIES = int(os.getenv("INGEST_MAX_TRIES", "3"))
+# 수집은 요청이 올 때만 돈다. 한 번에 한 회차만 돌게 막는다(_state["running"]).
 INGEST_TIMEOUT_SEC = int(os.getenv("INGEST_TIMEOUT_SEC", "1800"))
-INGEST_TICK_SEC = int(os.getenv("INGEST_TICK_SEC", "600"))
 
-_state = {
-    "day": "", "tries": 0, "done_day": "",
-    "running": False, "last_run_at": "", "sources": {},
-}
+_state = {"running": False, "last_run_at": "", "sources": {}}
 _state_lock = threading.Lock()
 
-# 상태를 PVC 에 남긴다. 메모리에만 두면 재배포마다 done_day 가 사라져
-# 그날 이미 끝낸 수집을 처음부터 다시 돌린다(haleon 에서 실제로 겪은 문제).
-# running 은 저장하지 않는다 — 재시작 시점에 도는 프로세스는 없으므로
-# True 로 복원하면 영영 수집을 안 하게 된다.
+# 마지막 수집 결과를 PVC 에 남긴다. 재배포해도 화면이 "언제 무엇이 실패했는지"를
+# 계속 보여줄 수 있어야 한다 — 파드 로그는 마케터가 볼 수 없다.
+# running 은 저장하지 않는다. 재시작 시점에 도는 프로세스는 없으므로
+# True 로 복원하면 이후 요청이 전부 막힌다.
 STATE_FILE = DATA_DIR / "ingest_state.json"
-_STATE_KEEP = ("day", "tries", "done_day", "last_run_at", "sources")
+_STATE_KEEP = ("last_run_at", "sources")
 
 app = FastAPI(title="saramindareport-backend")
 
@@ -223,79 +217,12 @@ def _start_collect(sources) -> bool:
     return True
 
 
-def _ingest_once() -> None:
-    """오늘 몫을 돌려야 하는지 판단하고 필요하면 돌린다."""
-    import datetime
-    now = datetime.datetime.now()               # 컨테이너 TZ=Asia/Seoul
-    today = now.strftime("%Y-%m-%d")
-
-    with _state_lock:
-        if _state["day"] != today:
-            _state.update(day=today, tries=0)
-        tries, done_day, running = _state["tries"], _state["done_day"], _state["running"]
-
-    hh, _, mm = INGEST_AT.partition(":")
-    after = now.replace(hour=int(hh), minute=int(mm or 0), second=0, microsecond=0)
-    if now < after or running or done_day == today or tries >= INGEST_MAX_TRIES:
-        return
-
-    with _state_lock:
-        _state["tries"] = tries + 1
-        _state["running"] = True
-        _state["sources"] = {}
-    print(f"[수집] 오늘({today}) 정기 수집 시작 "
-          f"({tries + 1}/{INGEST_MAX_TRIES}회차)", flush=True)
-
-    try:
-        _collect_sync_all()
-    finally:
-        with _state_lock:
-            _state["running"] = False
-            _state["last_run_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
-            ok = [s for s, v in _state["sources"].items() if v["status"].startswith("ok")]
-            # 한 매체라도 성공하면 그날은 끝난 것으로 본다. 전부 실패면
-            # done_day 를 비워 다음 회차에 재시도한다.
-            if ok:
-                _state["done_day"] = today
-        _save_state()
-        print(f"[수집] 오늘 회차 종료 — 성공 {len(ok)}/{len(SOURCES)}", flush=True)
-
-
-def _collect_sync_all() -> None:
-    for source in SCRIPTS:
-        try:
-            _collect_one(source)
-        except Exception:
-            import traceback
-            traceback.print_exc()
-
-
-def _ingest_loop() -> None:
-    # 무슨 일이 있어도 이 스레드는 죽지 않는다. 조용히 멈추면 수집이 멈춘 것을
-    # 아무도 모르는 상태로 되돌아간다 — 그게 이 작업의 출발점이었다.
-    while True:
-        try:
-            _ingest_once()
-        except Exception as e:
-            import traceback
-            print(f"[수집] 점검 중 오류: {type(e).__name__}: {e}", flush=True)
-            traceback.print_exc()
-        try:
-            time.sleep(INGEST_TICK_SEC)
-        except Exception:
-            return
-
-
 @app.on_event("startup")
 def _startup() -> None:
     _seed_data_dir()
     _load_state()
-    if not INGEST:
-        print("[수집] 꺼져 있습니다 (INGEST=0)", flush=True)
-        return
-    print(f"[수집] 켜짐 — 매일 {INGEST_AT}(KST) 이후, {INGEST_TICK_SEC}초 간격 확인, "
-          f"하루 최대 {INGEST_MAX_TRIES}회. 매체 {len(SOURCES)}종", flush=True)
-    threading.Thread(target=_ingest_loop, daemon=True).start()
+    print(f"[수집] 수동 전용 — 화면의 '지금 갱신' 또는 POST /api/refresh 로 실행. "
+          f"매체 {len(SOURCES)}종", flush=True)
 
 
 # ---------------------------------------------------------------- API
@@ -351,8 +278,8 @@ def refresh(req: RefreshRequest | None = None):
 def status():
     """마지막 수집이 언제 어떻게 끝났는지. 화면 상태 표시줄이 읽는다."""
     with _state_lock:
-        snapshot = {k: _state[k] for k in ("running", "last_run_at", "done_day", "tries")}
-        snapshot["sources"] = dict(_state["sources"])
+        snapshot = {"running": _state["running"], "last_run_at": _state["last_run_at"],
+                    "sources": dict(_state["sources"])}
     files = {}
     for source in sorted(SOURCES):
         path = DATA_DIR / f"{source}.json"
@@ -365,4 +292,4 @@ def status():
                              "rows": len(data.get("rows", []))}
         except Exception as e:
             files[source] = {"error": str(e)[:120]}
-    return {"enabled": INGEST, "at": INGEST_AT, **snapshot, "files": files}
+    return {"mode": "manual", **snapshot, "files": files}

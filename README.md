@@ -7,13 +7,14 @@ FastAPI 서빙 → 단일 HTML 대시보드 구조.
 
 - 사람인 광고주 공유용 매체별(Meta/Taboola/RTB House/리워드/Criteo/ASA/Google Ads) 광고 성과 통합 대시보드
 - 매체 API 크레덴셜은 GitHub Secrets 에 `K8S_` 접두어로 등록 → sync-secrets 가 K8s Secret 으로 옮김
-- 수집은 백엔드 파드 안에서 매일 1회 자동 실행. GitHub Actions 는 시크릿 동기화 외에 쓰지 않음
+- 수집은 백엔드 파드 안에서 실행. **트리거는 수동**(화면 '지금 갱신' 버튼)
+- GitHub Actions 는 시크릿 동기화 외에 쓰지 않음
 
 ## 구조
 
 ```
 backend/
-  main.py          # FastAPI — 수집 스케줄러 + /api/reports/{source} + /{source}.json 서빙
+  main.py          # FastAPI — 수집 실행 + /api/reports/{source} + /{source}.json 서빙
   scripts/         # 매체별 수집 스크립트 (Node). 파드가 서브프로세스로 실행
   data/            # 동결된 초기값. PVC 가 비었을 때만 복사(시딩). 자동 커밋 안 함
   requirements.txt
@@ -50,9 +51,11 @@ uvicorn main:app --reload --port 8000
 
 ### 데이터 수집
 
-운영에서는 백엔드 파드가 매일 `INGEST_AT`(기본 10:00 KST) 이후 자동 수집한다.
-화면 우측 상단 "지금 갱신" 버튼(= `POST /api/refresh`)으로 즉시 돌릴 수도 있다.
-상태는 `GET /api/ingest-status`.
+화면 우측 상단 "지금 갱신" 버튼(= `POST /api/refresh`)을 누르면 백엔드 파드가
+7개 매체를 순서대로 수집한다. 정기 스케줄러는 없다 — 수집 7종 중 4종이 ID/PW
+로그인 방식이라 자동 반복의 계정 잠금 위험을 확인하기 전에는 넣지 않는다.
+
+매체별 마지막 수집 시각·결과는 `GET /api/ingest-status`.
 
 로컬에서 스크립트 하나만 돌려볼 때:
 
