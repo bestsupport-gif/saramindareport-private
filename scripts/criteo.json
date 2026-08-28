@@ -1,0 +1,742 @@
+{
+  "updatedAt": "2026-08-28T06:39:42.123Z",
+  "advertiserId": "89000",
+  "rows": [
+    {
+      "date": "2026-08-10",
+      "campaignId": "326752",
+      "clicks": 0,
+      "impressions": 0,
+      "cost": 0
+    },
+    {
+      "date": "2026-08-16",
+      "campaignId": "318345",
+      "clicks": 5825,
+      "impressions": 827656,
+      "cost": 100096.61897273941
+    },
+    {
+      "date": "2026-08-24",
+      "campaignId": "326752",
+      "clicks": 0,
+      "impressions": 0,
+      "cost": 0
+    },
+    {
+      "date": "2026-08-25",
+      "campaignId": "326752",
+      "clicks": 0,
+      "impressions": 0,
+      "cost": 0
+    },
+    {
+      "date": "2026-07-31",
+      "campaignId": "305396",
+      "clicks": 10008,
+      "impressions": 1514470,
+      "cost": 369247.69191238936
+    },
+    {
+      "date": "2026-08-03",
+      "campaignId": "326752",
+      "clicks": 0,
+      "impressions": 0,
+      "cost": 0
+    },
+    {
+      "date": "2026-07-29",
+      "campaignId": "318345",
+      "clicks": 9087,
+      "impressions": 982833,
+      "cost": 236591.98631463925
+    },
+    {
+      "date": "2026-08-04",
+      "campaignId": "302030",
+      "clicks": 9250,
+      "impressions": 406942,
+      "cost": 184824.07054462502
+    },
+    {
+      "date": "2026-08-10",
+      "campaignId": "305396",
+      "clicks": 7902,
+      "impressions": 995243,
+      "cost": 218658.9290967155
+    },
+    {
+      "date": "2026-07-31",
+      "campaignId": "302030",
+      "clicks": 9928,
+      "impressions": 501311,
+      "cost": 263474.22897503903
+    },
+    {
+      "date": "2026-08-06",
+      "campaignId": "302030",
+      "clicks": 8482,
+      "impressions": 347390,
+      "cost": 186297.15851673597
+    },
+    {
+      "date": "2026-07-30",
+      "campaignId": "302030",
+      "clicks": 10308,
+      "impressions": 524739,
+      "cost": 254411.538510278
+    },
+    {
+      "date": "2026-08-16",
+      "campaignId": "305396",
+      "clicks": 7040,
+      "impressions": 956665,
+      "cost": 216416.22146135604
+    },
+    {
+      "date": "2026-08-20",
+      "campaignId": "305396",
+      "clicks": 8101,
+      "impressions": 1082751,
+      "cost": 240516.63043980396
+    },
+    {
+      "date": "2026-08-13",
+      "campaignId": "302030",
+      "clicks": 8455,
+      "impressions": 358051,
+      "cost": 185172.28919823506
+    },
+    {
+      "date": "2026-08-03",
+      "campaignId": "305396",
+      "clicks": 8986,
+      "impressions": 1151688,
+      "cost": 237962.19103334818
+    },
+    {
+      "date": "2026-08-03",
+      "campaignId": "318345",
+      "clicks": 5507,
+      "impressions": 633746,
+      "cost": 106331.0685074502
+    },
+    {
+      "date": "2026-08-01",
+      "campaignId": "305396",
+      "clicks": 10011,
+      "impressions": 1344677,
+      "cost": 313905.20813364576
+    },
+    {
+      "date": "2026-08-08",
+      "campaignId": "305396",
+      "clicks": 7576,
+      "impressions": 1091660,
+      "cost": 225165.992283378
+    },
+    {
+      "date": "2026-08-12",
+      "campaignId": "302030",
+      "clicks": 8790,
+      "impressions": 366057,
+      "cost": 191391.44354788502
+    },
+    {
+      "date": "2026-08-01",
+      "campaignId": "326752",
+      "clicks": 0,
+      "impressions": 0,
+      "cost": 0
+    },
+    {
+      "date": "2026-08-25",
+      "campaignId": "305396",
+      "clicks": 7939,
+      "impressions": 958138,
+      "cost": 215734.84946700712
+    },
+    {
+      "date": "2026-08-27",
+      "campaignId": "318345",
+      "clicks": 6618,
+      "impressions": 851265,
+      "cost": 104300.63254645282
+    },
+    {
+      "date": "2026-08-19",
+      "campaignId": "305396",
+      "clicks": 7723,
+      "impressions": 947118,
+      "cost": 199868.3049184685
+    },
+    {
+      "date": "2026-08-11",
+      "campaignId": "318345",
+      "clicks": 5989,
+      "impressions": 741782,
+      "cost": 101664.02887642017
+    },
+    {
+      "date": "2026-08-25",
+      "campaignId": "302030",
+      "clicks": 7509,
+      "impressions": 288490,
+      "cost": 182660.91298457203
+    },
+    {
+      "date": "2026-08-26",
+      "campaignId": "318345",
+      "clicks": 6500,
+      "impressions": 793341,
+      "cost": 100978.336969615
+    },
+    {
+      "date": "2026-08-23",
+      "campaignId": "302030",
+      "clicks": 7013,
+      "impressions": 321980,
+      "cost": 190253.114433791
+    },
+    {
+      "date": "2026-08-06",
+      "campaignId": "326752",
+      "clicks": 0,
+      "impressions": 0,
+      "cost": 0
+    },
+    {
+      "date": "2026-08-10",
+      "campaignId": "318345",
+      "clicks": 6390,
+      "impressions": 788677,
+      "cost": 104416.1369779026
+    },
+    {
+      "date": "2026-08-11",
+      "campaignId": "302030",
+      "clicks": 8607,
+      "impressions": 367013,
+      "cost": 182631.554631982
+    },
+    {
+      "date": "2026-08-19",
+      "campaignId": "318345",
+      "clicks": 6745,
+      "impressions": 880287,
+      "cost": 101807.03651381082
+    },
+    {
+      "date": "2026-08-21",
+      "campaignId": "318345",
+      "clicks": 5337,
+      "impressions": 747914,
+      "cost": 103744.35844903797
+    },
+    {
+      "date": "2026-08-23",
+      "campaignId": "318345",
+      "clicks": 5650,
+      "impressions": 805382,
+      "cost": 100577.19809408953
+    },
+    {
+      "date": "2026-08-07",
+      "campaignId": "318345",
+      "clicks": 4941,
+      "impressions": 715877,
+      "cost": 102475.59560615975
+    },
+    {
+      "date": "2026-08-04",
+      "campaignId": "318345",
+      "clicks": 6187,
+      "impressions": 848885,
+      "cost": 101248.72196508145
+    },
+    {
+      "date": "2026-08-13",
+      "campaignId": "318345",
+      "clicks": 6548,
+      "impressions": 912520,
+      "cost": 100177.51555502429
+    },
+    {
+      "date": "2026-08-02",
+      "campaignId": "305396",
+      "clicks": 6713,
+      "impressions": 873976,
+      "cost": 175664.8597354594
+    },
+    {
+      "date": "2026-08-21",
+      "campaignId": "305396",
+      "clicks": 7200,
+      "impressions": 998289,
+      "cost": 222873.8021259288
+    },
+    {
+      "date": "2026-08-19",
+      "campaignId": "302030",
+      "clicks": 8165,
+      "impressions": 341588,
+      "cost": 186506.938310465
+    },
+    {
+      "date": "2026-08-14",
+      "campaignId": "305396",
+      "clicks": 6842,
+      "impressions": 972368,
+      "cost": 214362.6906719405
+    },
+    {
+      "date": "2026-08-07",
+      "campaignId": "305396",
+      "clicks": 7568,
+      "impressions": 1153607,
+      "cost": 238877.44781599366
+    },
+    {
+      "date": "2026-08-24",
+      "campaignId": "305396",
+      "clicks": 7853,
+      "impressions": 1000689,
+      "cost": 221386.14361171736
+    },
+    {
+      "date": "2026-08-01",
+      "campaignId": "318345",
+      "clicks": 4290,
+      "impressions": 430076,
+      "cost": 99542.83505552981
+    },
+    {
+      "date": "2026-08-04",
+      "campaignId": "305396",
+      "clicks": 7683,
+      "impressions": 1087335,
+      "cost": 185014.84808706184
+    },
+    {
+      "date": "2026-08-17",
+      "campaignId": "305396",
+      "clicks": 7244,
+      "impressions": 944218,
+      "cost": 224787.67053813278
+    },
+    {
+      "date": "2026-08-16",
+      "campaignId": "302030",
+      "clicks": 6785,
+      "impressions": 277730,
+      "cost": 188528.958149422
+    },
+    {
+      "date": "2026-08-05",
+      "campaignId": "318345",
+      "clicks": 6499,
+      "impressions": 801658,
+      "cost": 103693.94592040504
+    },
+    {
+      "date": "2026-08-05",
+      "campaignId": "305396",
+      "clicks": 10187,
+      "impressions": 1395279,
+      "cost": 262710.4661343379
+    },
+    {
+      "date": "2026-08-24",
+      "campaignId": "318345",
+      "clicks": 6387,
+      "impressions": 822428,
+      "cost": 106699.35857736746
+    },
+    {
+      "date": "2026-08-28",
+      "campaignId": "305396",
+      "clicks": 2696,
+      "impressions": 405462,
+      "cost": 91944.59177788097
+    },
+    {
+      "date": "2026-08-15",
+      "campaignId": "305396",
+      "clicks": 7466,
+      "impressions": 987009,
+      "cost": 220934.39190447595
+    },
+    {
+      "date": "2026-08-25",
+      "campaignId": "318345",
+      "clicks": 6419,
+      "impressions": 781452,
+      "cost": 98605.6128159639
+    },
+    {
+      "date": "2026-08-27",
+      "campaignId": "302030",
+      "clicks": 7256,
+      "impressions": 341161,
+      "cost": 183167.140337099
+    },
+    {
+      "date": "2026-08-09",
+      "campaignId": "302030",
+      "clicks": 7309,
+      "impressions": 329230,
+      "cost": 185539.39083342603
+    },
+    {
+      "date": "2026-08-22",
+      "campaignId": "302030",
+      "clicks": 6869,
+      "impressions": 311308,
+      "cost": 190380.438121196
+    },
+    {
+      "date": "2026-08-03",
+      "campaignId": "302030",
+      "clicks": 9266,
+      "impressions": 427682,
+      "cost": 206916.53587814898
+    },
+    {
+      "date": "2026-08-15",
+      "campaignId": "318345",
+      "clicks": 5975,
+      "impressions": 812371,
+      "cost": 103451.7472154828
+    },
+    {
+      "date": "2026-08-23",
+      "campaignId": "305396",
+      "clicks": 8099,
+      "impressions": 1109958,
+      "cost": 243237.61570012846
+    },
+    {
+      "date": "2026-07-30",
+      "campaignId": "318345",
+      "clicks": 4303,
+      "impressions": 528182,
+      "cost": 126128.88820066805
+    },
+    {
+      "date": "2026-08-18",
+      "campaignId": "302030",
+      "clicks": 8466,
+      "impressions": 338121,
+      "cost": 190204.811434719
+    },
+    {
+      "date": "2026-08-14",
+      "campaignId": "302030",
+      "clicks": 8568,
+      "impressions": 374239,
+      "cost": 193508.585713575
+    },
+    {
+      "date": "2026-08-06",
+      "campaignId": "305396",
+      "clicks": 7443,
+      "impressions": 1040184,
+      "cost": 178189.8262320838
+    },
+    {
+      "date": "2026-08-27",
+      "campaignId": "305396",
+      "clicks": 8541,
+      "impressions": 1065292,
+      "cost": 224969.88123125903
+    },
+    {
+      "date": "2026-08-14",
+      "campaignId": "318345",
+      "clicks": 5820,
+      "impressions": 820832,
+      "cost": 103312.66580732721
+    },
+    {
+      "date": "2026-08-13",
+      "campaignId": "305396",
+      "clicks": 8087,
+      "impressions": 1070072,
+      "cost": 234480.50128269248
+    },
+    {
+      "date": "2026-08-28",
+      "campaignId": "318345",
+      "clicks": 2320,
+      "impressions": 348092,
+      "cost": 42555.79451359601
+    },
+    {
+      "date": "2026-08-08",
+      "campaignId": "318345",
+      "clicks": 5542,
+      "impressions": 764475,
+      "cost": 108254.09248941731
+    },
+    {
+      "date": "2026-08-22",
+      "campaignId": "318345",
+      "clicks": 5726,
+      "impressions": 824619,
+      "cost": 103752.15962362305
+    },
+    {
+      "date": "2026-08-26",
+      "campaignId": "305396",
+      "clicks": 8440,
+      "impressions": 993303,
+      "cost": 220205.31037526735
+    },
+    {
+      "date": "2026-08-18",
+      "campaignId": "305396",
+      "clicks": 7577,
+      "impressions": 980784,
+      "cost": 219777.20660612368
+    },
+    {
+      "date": "2026-08-15",
+      "campaignId": "302030",
+      "clicks": 7190,
+      "impressions": 306617,
+      "cost": 185681.847626094
+    },
+    {
+      "date": "2026-08-20",
+      "campaignId": "326752",
+      "clicks": 0,
+      "impressions": 0,
+      "cost": 0
+    },
+    {
+      "date": "2026-08-22",
+      "campaignId": "305396",
+      "clicks": 6878,
+      "impressions": 912102,
+      "cost": 195127.3055955219
+    },
+    {
+      "date": "2026-08-27",
+      "campaignId": "326752",
+      "clicks": 0,
+      "impressions": 0,
+      "cost": 0
+    },
+    {
+      "date": "2026-08-08",
+      "campaignId": "302030",
+      "clicks": 7188,
+      "impressions": 309893,
+      "cost": 190296.66534306703
+    },
+    {
+      "date": "2026-08-12",
+      "campaignId": "318345",
+      "clicks": 6803,
+      "impressions": 858722,
+      "cost": 102880.35988023752
+    },
+    {
+      "date": "2026-08-21",
+      "campaignId": "302030",
+      "clicks": 7664,
+      "impressions": 353137,
+      "cost": 191115.906516175
+    },
+    {
+      "date": "2026-08-02",
+      "campaignId": "318345",
+      "clicks": 4059,
+      "impressions": 490330,
+      "cost": 80614.23181024595
+    },
+    {
+      "date": "2026-08-24",
+      "campaignId": "302030",
+      "clicks": 7819,
+      "impressions": 304337,
+      "cost": 196353.177039353
+    },
+    {
+      "date": "2026-08-18",
+      "campaignId": "318345",
+      "clicks": 6131,
+      "impressions": 808557,
+      "cost": 99404.72388615896
+    },
+    {
+      "date": "2026-08-07",
+      "campaignId": "302030",
+      "clicks": 8192,
+      "impressions": 335767,
+      "cost": 192369.54549170594
+    },
+    {
+      "date": "2026-08-17",
+      "campaignId": "318345",
+      "clicks": 6041,
+      "impressions": 818456,
+      "cost": 108767.29284528927
+    },
+    {
+      "date": "2026-08-09",
+      "campaignId": "318345",
+      "clicks": 4990,
+      "impressions": 667900,
+      "cost": 100254.51252502813
+    },
+    {
+      "date": "2026-07-29",
+      "campaignId": "302030",
+      "clicks": 11023,
+      "impressions": 561225,
+      "cost": 267369.555065846
+    },
+    {
+      "date": "2026-08-09",
+      "campaignId": "305396",
+      "clicks": 7470,
+      "impressions": 993319,
+      "cost": 227176.13299506702
+    },
+    {
+      "date": "2026-07-29",
+      "campaignId": "305396",
+      "clicks": 12978,
+      "impressions": 1665904,
+      "cost": 380259.9181083391
+    },
+    {
+      "date": "2026-08-20",
+      "campaignId": "302030",
+      "clicks": 7993,
+      "impressions": 316412,
+      "cost": 188552.42034558402
+    },
+    {
+      "date": "2026-08-01",
+      "campaignId": "302030",
+      "clicks": 7067,
+      "impressions": 346921,
+      "cost": 195947.849908178
+    },
+    {
+      "date": "2026-08-12",
+      "campaignId": "305396",
+      "clicks": 8046,
+      "impressions": 963822,
+      "cost": 200391.3715904421
+    },
+    {
+      "date": "2026-08-05",
+      "campaignId": "302030",
+      "clicks": 9396,
+      "impressions": 405782,
+      "cost": 188617.39344525008
+    },
+    {
+      "date": "2026-07-31",
+      "campaignId": "318345",
+      "clicks": 0,
+      "impressions": 0,
+      "cost": 0
+    },
+    {
+      "date": "2026-08-20",
+      "campaignId": "318345",
+      "clicks": 5907,
+      "impressions": 742499,
+      "cost": 101832.54485086737
+    },
+    {
+      "date": "2026-08-11",
+      "campaignId": "305396",
+      "clicks": 8174,
+      "impressions": 1021864,
+      "cost": 225436.20229507366
+    },
+    {
+      "date": "2026-08-26",
+      "campaignId": "302030",
+      "clicks": 7913,
+      "impressions": 380559,
+      "cost": 197279.358520841
+    },
+    {
+      "date": "2026-08-02",
+      "campaignId": "302030",
+      "clicks": 7318,
+      "impressions": 362418,
+      "cost": 186379.45768831004
+    },
+    {
+      "date": "2026-07-30",
+      "campaignId": "305396",
+      "clicks": 11354,
+      "impressions": 1535837,
+      "cost": 363293.35178951186
+    },
+    {
+      "date": "2026-08-17",
+      "campaignId": "302030",
+      "clicks": 7621,
+      "impressions": 311241,
+      "cost": 204594.78408979502
+    },
+    {
+      "date": "2026-08-06",
+      "campaignId": "318345",
+      "clicks": 6223,
+      "impressions": 829607,
+      "cost": 98561.43514555668
+    },
+    {
+      "date": "2026-08-10",
+      "campaignId": "302030",
+      "clicks": 8878,
+      "impressions": 373664,
+      "cost": 208439.85018602002
+    },
+    {
+      "date": "2026-08-28",
+      "campaignId": "302030",
+      "clicks": 3288,
+      "impressions": 147002,
+      "cost": 86960.257696867
+    }
+  ],
+  "rawSample": [
+    {
+      "Day": "2026-08-10",
+      "CampaignId": "326752",
+      "Campaign": "App install - iOS",
+      "Currency": "KRW",
+      "Clicks": "0",
+      "Displays": "0",
+      "AdvertiserCost": "0"
+    },
+    {
+      "Day": "2026-08-16",
+      "CampaignId": "318345",
+      "Campaign": "Traffic_Web_MF",
+      "Currency": "KRW",
+      "Clicks": "5825",
+      "Displays": "827656",
+      "AdvertiserCost": "100096.61897273941"
+    },
+    {
+      "Day": "2026-08-24",
+      "CampaignId": "326752",
+      "Campaign": "App install - iOS",
+      "Currency": "KRW",
+      "Clicks": "0",
+      "Displays": "0",
+      "AdvertiserCost": "0"
+    }
+  ]
+}
