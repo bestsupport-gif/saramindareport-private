@@ -31,7 +31,11 @@ jobs:
           RTBHOUSE_HASH: ${{ secrets.RTBHOUSE_HASH }}
           RTBHOUSE_SC_AOS: ${{ secrets.RTBHOUSE_SC_AOS }}
           RTBHOUSE_SC_IOS: ${{ secrets.RTBHOUSE_SC_IOS }}
-        run: node scripts/fetch-rtbhouse.js
+        run: node backend/scripts/fetch-rtbhouse.js
+
+      - name: 산출물 위치 정리 (scripts 이동에 따른 전환 조치)
+        run: |
+          test -f backend/backend/data/rtbhouse.json && mv backend/backend/data/rtbhouse.json backend/data/rtbhouse.json || true
 
       - name: 변경사항 커밋
         run: |
