@@ -62,6 +62,7 @@ function RootComponent() {
           collapsed ? "md:w-[74px] md:px-2.5" : "md:w-[236px]",
         )}
       >
+                  <img src="/saramin-logo.png" alt="Saramin" className={cn("h-[22px] w-auto mb-1", collapsed && "md:hidden")} />
         <div className={cn("flex flex-col items-start gap-[7px] px-2.5 pb-[18px]", collapsed && "md:hidden")}>
           <div className="text-[16px] font-extrabold leading-tight">사람인 DA·CPI 리포트</div>
           <div className="text-[11px] text-ink-faint">매체별 광고 성과 통합 대시보드</div>
