@@ -248,6 +248,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                     >
                       {String(r.ad)}
                     </span>
+                                                                        {prefix !== "metaStore" && prefix !== "metaInstall" && (
                     <button
                       type="button"
                       title="이미지 직접 등록/교체"
@@ -256,6 +257,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                     >
                       🖼️
                     </button>
+                                  )}
                   </span>
                 )
               },
@@ -288,8 +290,8 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         <div
           className="pointer-events-none fixed z-[999] rounded-[10px] border border-line bg-surface p-2 shadow-[0_12px_32px_rgba(0,0,0,.18)] dark:border-[#243352] dark:bg-[#141E33]"
           style={{
-            left: Math.min(tooltip.x + 10, Math.max(4, window.innerWidth - 676)),
-            top: Math.min(tooltip.y + 10, Math.max(4, window.innerHeight - 676)),
+                      left: tooltip.x + 10 + 676 > window.innerWidth ? Math.max(4, tooltip.x - 10 - 676) : tooltip.x + 10,
+                      top: tooltip.y + 10 + 676 > window.innerHeight ? Math.max(4, tooltip.y - 10 - 676) : tooltip.y + 10,
           }}
         >
           <img src={tooltip.url} alt="" className="block max-h-[660px] max-w-[660px] rounded-lg" />
