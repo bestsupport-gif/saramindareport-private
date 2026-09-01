@@ -1,19 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { EmptyState, TopBar } from "#/components/ui"
+import { SimpleReport } from "#/components/SimpleReport"
+import type { MetricDef } from "#/lib/report"
+
+// 기존 index.html setupCampaignReport('criteo') 지표 그대로
+const CRITEO_METRIC_DEFS: MetricDef[] = [
+  { key: "cost", label: "지출", unit: "원", color: "#322470", raw: true },
+  { key: "clicks", label: "클릭", unit: "건", color: "#BB240A", raw: true },
+  { key: "impressions", label: "노출", unit: "건", color: "#0EA5B7", raw: true },
+]
 
 export const Route = createFileRoute("/criteo")({
-  component: CriteoPage,
+  component: () => (
+    <SimpleReport
+      config={{
+        prefix: "criteo",
+        source: "criteo",
+        title: "Criteo",
+        badge: "DA",
+        desc: "Criteo Marketing Solutions API 실시간 연동 (사람인 광고주 advertiser_id 89000)",
+        metricDefs: CRITEO_METRIC_DEFS,
+        dimension: { key: "campaign", label: "캠페인" },
+        emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
+      }}
+    />
+  ),
 })
-
-function CriteoPage() {
-  return (
-    <section>
-      <TopBar title="Criteo" badge="DA" desc="사람인-DA Report RAW 시트의 Criteo 데이터 연동 예정" />
-      <EmptyState
-        icon="🎯"
-        title="스프레드시트 연동 대기 중"
-        desc='Criteo는 별도 API 자동화 스크립트가 없어서, 이미 값이 쌓여있는 "사람인-DA Report RAW" 시트의 Criteo 데이터를 읽어오는 방식으로 연동할 예정입니다.'
-      />
-    </section>
-  )
-}

@@ -18,7 +18,10 @@ export function normalizeDate(d: string): string {
   return d
 }
 
-export async function fetchReport(source: "meta" | "taboola" | "rtbhouse" | "reward"): Promise<ReportData> {
+// 백엔드 SCRIPTS(main.py)와 1:1 — 새 매체를 붙이면 여기에도 추가한다.
+export type ReportSource = "meta" | "taboola" | "rtbhouse" | "reward" | "criteo" | "asa" | "google-ads"
+
+export async function fetchReport(source: ReportSource): Promise<ReportData> {
   const res = await fetch(`${API_BASE}/reports/${source}`, { cache: "no-store" })
   if (!res.ok) throw new Error(`failed to fetch ${source}`)
   const data: ReportData = await res.json()
