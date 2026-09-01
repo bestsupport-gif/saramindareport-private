@@ -1,7 +1,7 @@
-// Reward / RTB House / 유튜브 동영상(버즈빌 CPY) 공용 리포트
-// — 기존 setupReward / setupRtbh / setupYoutubeVideo 로직 이식
+// Reward / RTB House / 유튜브 동영상(버즈빌 CPY) / ASA / Criteo / Google Ads 공용 리포트
+// — 기존 setupReward / setupRtbh / setupYoutubeVideo / setupCampaignReport 로직 이식
 import { useEffect, useMemo, useState } from "react"
-import { fetchReport, type ReportRow } from "#/lib/api"
+import { fetchReport, type ReportRow, type ReportSource } from "#/lib/api"
 import {
   aggregateMetrics, fmtMetric, loadSavedState, persistState, sortList,
   type MetricDef, type SavedView, type SortState,
@@ -13,11 +13,12 @@ import { DailyChart } from "#/components/DailyChart"
 
 export interface SimpleReportConfig {
   prefix: string
-  source: "rtbhouse" | "reward"
+  source: ReportSource
   title: string
+  badge?: "CPI" | "DA"
   desc: string
   metricDefs: MetricDef[]
-  /* 차원 필터(리워드=network, RTBH=os). 없으면 일별만(유튜브 CPY) */
+  /* 차원 필터(리워드=network, RTBH=os, ASA·Criteo·Google Ads=campaign). 없으면 일별만(유튜브 CPY) */
   dimension?: { key: string; label: string }
   rowFilter?: (r: ReportRow) => boolean
   statusPrefix?: string
@@ -25,7 +26,7 @@ export interface SimpleReportConfig {
 }
 
 export function SimpleReport({ config }: { config: SimpleReportConfig }) {
-  const { prefix, source, title, desc, metricDefs, dimension, rowFilter, statusPrefix, emptyText } = config
+  const { prefix, source, title, badge, desc, metricDefs, dimension, rowFilter, statusPrefix, emptyText } = config
 
   const [rows, setRows] = useState<ReportRow[]>([])
   const [status, setStatus] = useState<{ ok: boolean; text: string }>({ ok: false, text: "데이터 불러오는 중..." })
@@ -35,7 +36,8 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const [dimSort, setDimSort] = useState<SortState>({ key: "cost", dir: "desc" })
   const [dailySort, setDailySort] = useState<SortState>({ key: "date", dir: "asc" })
 
-  const excludedKey = dimension ? (dimension.key === "os" ? "osExcluded" : "networkExcluded") : null
+  // localStorage 저장 키. 기존 저장분(osExcluded/networkExcluded)과 호환된다.
+  const excludedKey = dimension ? `${dimension.key}Excluded` : null
 
   useEffect(() => {
     let cancelled = false
@@ -141,7 +143,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
 
   return (
     <section>
-      <TopBar title={title} badge="DA" desc={desc} right={<StatusPill ok={status.ok}>{status.text}</StatusPill>} />
+      <TopBar title={title} badge={badge ?? "DA"} desc={desc} right={<StatusPill ok={status.ok}>{status.text}</StatusPill>} />
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-center gap-2.5">

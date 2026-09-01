@@ -1,7 +1,7 @@
 # saramindareport
 
 사람인 DA·CPI 통합 리포트 대시보드. 매체 API 수집(백엔드 파드) → PVC 저장 →
-FastAPI 서빙 → 단일 HTML 대시보드 구조.
+FastAPI 서빙 → React(Vite) 대시보드 구조.
 
 ## 목적
 
@@ -19,12 +19,13 @@ backend/
   data/            # 동결된 초기값. PVC 가 비었을 때만 복사(시딩). 자동 커밋 안 함
   requirements.txt
 frontend/
-  index.html       # 서빙되는 정본 화면 (마케터가 유지보수)
-  refresh-widget.js# '지금 갱신' 버튼. nginx 가 응답에 주입
-  default.conf.template # nginx (envsubst 로 BACKEND_ORIGIN 채움)
-  react-entry.html, src/ # 보존만 — 빌드하지 않음
+  index.html       # Vite 엔트리 (React 앱이 정본)
+  src/             # 라우트(탭)·컴포넌트·공통 로직 — 화면 수정은 여기서
+  default.conf.template # nginx (envsubst 로 BACKEND_ORIGIN 채움, /api 프록시 + SPA 라우팅)
 deploy/
   values.yaml      # wisebirds-ax/argocd-app-chart override (persistence 켜짐)
+_legacy/
+  frontend-index.html # 2026-09 까지 서빙하던 마케터 정적 HTML (참고용, 서빙 안 함)
 .github/workflows/ # sync-secrets.yml + 전환 기간 동안만 남기는 fetch-*.yml
 ```
 
@@ -41,13 +42,16 @@ pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
-### 프론트엔드
+### 프론트엔드 (React + Vite, port 3000)
 
-빌드 단계가 없다. `frontend/index.html` 을 nginx 가 정적으로 서빙하고,
-`*.json` 과 `/api/*` 만 백엔드로 넘긴다.
+```bash
+cd frontend
+npm ci
+npm run dev   # /api 는 vite 가 localhost:8000 으로 프록시
+```
 
-로컬에서는 백엔드를 띄운 뒤 `frontend/index.html` 을 정적 서버로 열고
-`*.json` 요청을 8000 으로 프록시하면 된다.
+프로덕션은 Dockerfile 이 `npm run build` 산출물(dist)을 nginx 로 서빙하고,
+`/api/*` 만 백엔드로 넘긴다.
 
 ### 데이터 수집
 

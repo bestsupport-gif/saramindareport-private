@@ -50,7 +50,7 @@ components:
       - { name: PORT, value: "3000" }
       - { name: HOST, value: 0.0.0.0 }
       # nginx 가 기동 시 envsubst 로 default.conf.template 에 채워 넣는다.
-      # 마케터 HTML 이 읽는 `./meta.json` 류와 /api/* 를 여기로 넘긴다.
+      # React 앱의 /api/* 요청을 여기로 넘긴다.
       # 백엔드 Service 이름이 바뀌면 이 값만 고치면 된다(이미지 재빌드 불필요).
       - { name: BACKEND_ORIGIN, value: "http://saramindareport-backend" }
 

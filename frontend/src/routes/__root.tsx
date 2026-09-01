@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link, Outlet, createRootRoute } from "@tanstack/react-router"
 import { cn } from "#/lib/utils"
+import { RefreshButton } from "#/components/RefreshButton"
 
 import "../styles.css"
 
@@ -84,6 +85,9 @@ function RootComponent() {
           >
             {dark ? "☀️" : "🌙"}
           </button>
+        </div>
+        <div className={cn("flex px-2.5 pb-3", collapsed && "md:hidden")}>
+          <RefreshButton />
         </div>
         <nav className="flex flex-row gap-0.5 overflow-x-auto md:flex-col md:overflow-visible">
           {NAV.map((g) => (
