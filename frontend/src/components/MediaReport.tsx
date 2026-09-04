@@ -10,6 +10,10 @@ import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
 
+// 소재 이미지 미리보기 툴팁 — 커서에 더 가깝게(6px), 이미지는 기존(660px) 대비 3배(1980px)
+const TOOLTIP_PAD = 6
+const TOOLTIP_BOX = 1980 + 16 // 이미지 최대 크기 + 안쪽 여백(p-2)
+
 export interface MediaReportConfig {
   prefix: string
   source: "meta" | "taboola"
@@ -290,11 +294,13 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         <div
           className="pointer-events-none fixed z-[999] rounded-[10px] border border-line bg-surface p-2 shadow-[0_12px_32px_rgba(0,0,0,.18)] dark:border-[#243352] dark:bg-[#141E33]"
           style={{
-                      left: tooltip.x + 10 + 676 > window.innerWidth ? Math.max(4, tooltip.x - 10 - 676) : tooltip.x + 10,
-                      top: tooltip.y + 10 + 676 > window.innerHeight ? Math.max(4, tooltip.y - 10 - 676) : tooltip.y + 10,
+            left: tooltip.x + TOOLTIP_PAD + TOOLTIP_BOX > window.innerWidth
+              ? Math.max(4, tooltip.x - TOOLTIP_PAD - TOOLTIP_BOX) : tooltip.x + TOOLTIP_PAD,
+            top: tooltip.y + TOOLTIP_PAD + TOOLTIP_BOX > window.innerHeight
+              ? Math.max(4, tooltip.y - TOOLTIP_PAD - TOOLTIP_BOX) : tooltip.y + TOOLTIP_PAD,
           }}
         >
-          <img src={tooltip.url} alt="" className="block max-h-[660px] max-w-[660px] rounded-lg" />
+          <img src={tooltip.url} alt="" className="block max-h-[1980px] max-w-[1980px] rounded-lg" />
         </div>
       )}
     </section>
