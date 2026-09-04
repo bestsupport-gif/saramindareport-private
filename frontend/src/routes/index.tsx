@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { TopBar, Card, KpiCards, SectionRow, StatusPill } from "#/components/ui"
-import { aggregateMetrics, fmt, type MetricDef } from "#/lib/report"
+import { SortableTable, type Column } from "#/components/SortableTable"
+import { DailyChart } from "#/components/DailyChart"
+import { aggregateMetrics, fmtMetric, sortList, type MetricDef, type SortState } from "#/lib/report"
+import { useGlobalDateRange } from "#/lib/globalDateRange"
+import { normalizeDate } from "#/lib/api"
 
 export const Route = createFileRoute("/")({
   component: SummaryPage,
@@ -9,6 +13,7 @@ export const Route = createFileRoute("/")({
 
 // Summary 전용: 매체마다 필드명이 달라서(spend vs cost 등) 공통 필드로 정규화한 뒤 합산합니다.
 interface NormalizedRow {
+  date: string
   spend: number
   clicks: number
   impressions: number
@@ -20,19 +25,29 @@ const SUMMARY_METRIC_DEFS: MetricDef[] = [
   { key: "impressions", label: "노출", unit: "건", color: "#0EA5B7", raw: true },
 ]
 
+const MEDIA_TABLE_METRIC_DEFS: MetricDef[] = [
+  ...SUMMARY_METRIC_DEFS,
+  { key: "ctr", label: "CTR", unit: "%", color: "#0EA5B7", decimals: 2, compute: (o) => (o.impressions ? (o.clicks / o.impressions) * 100 : 0) },
+  { key: "cpc", label: "CPC", unit: "원", color: "#E4609B", compute: (o) => (o.clicks ? o.spend / o.clicks : 0) },
+]
+
 // 대시보드에 실제로 연결된 매체 소스 목록 (백엔드 /api/reports/{source} 기준)
-const MEDIA_SOURCES: { source: string; label: string }[] = [
-  { source: "meta", label: "Meta" },
-  { source: "taboola", label: "Taboola" },
-  { source: "rtbhouse", label: "RTBH" },
-  { source: "reward", label: "Reward" },
-  { source: "criteo", label: "Criteo" },
-  { source: "asa", label: "ASA" },
-  { source: "google-ads", label: "Google Ads" },
+// 사이드바 네비게이션과 같은 아이콘을 써서 어느 탭에 대응하는지 한눈에 보이게 한다.
+const MEDIA_SOURCES: { source: string; label: string; icon: string }[] = [
+  { source: "meta", label: "Meta", icon: "📘" },
+  { source: "taboola", label: "Taboola", icon: "📰" },
+  { source: "rtbhouse", label: "RTBH", icon: "🖥️" },
+  { source: "reward", label: "Reward", icon: "🎁" },
+  { source: "criteo", label: "Criteo", icon: "🎯" },
+  { source: "appier", label: "Appier", icon: "🎮" },
+  { source: "inmobi", label: "Inmobi", icon: "📲" },
+  { source: "asa", label: "ASA", icon: "🍎" },
+  { source: "google-ads", label: "Google Ads", icon: "🔍" },
 ]
 
 function normalizeRow(row: Record<string, any>): NormalizedRow {
   return {
+    date: normalizeDate(String(row.date ?? "")),
     spend: Number(row.spend ?? row.cost ?? 0),
     clicks: Number(row.clicks ?? row.click ?? 0),
     impressions: Number(row.impressions ?? row.impression ?? 0),
@@ -47,10 +62,11 @@ async function fetchAnySource(source: string) {
 }
 
 function SummaryPage() {
+  const { start, end } = useGlobalDateRange()
   const [loading, setLoading] = useState(true)
-  const [perMedia, setPerMedia] = useState<{ label: string; totals: Record<string, number>; ok: boolean }[]>([])
-  const [grandTotals, setGrandTotals] = useState<Record<string, number>>({})
+  const [perMediaRows, setPerMediaRows] = useState<{ label: string; icon: string; rows: NormalizedRow[]; ok: boolean }[]>([])
   const [updatedAt, setUpdatedAt] = useState<string | null>(null)
+  const [mediaSort, setMediaSort] = useState<SortState>({ key: "spend", dir: "desc" })
 
   useEffect(() => {
     let cancelled = false
@@ -58,28 +74,16 @@ function SummaryPage() {
       const results = await Promise.allSettled(MEDIA_SOURCES.map((m) => fetchAnySource(m.source)))
       if (cancelled) return
 
-      const allNormalizedRows: NormalizedRow[] = []
-      const perMediaResult: { label: string; totals: Record<string, number>; ok: boolean }[] = []
       let latestUpdatedAt: string | null = null
-
-      results.forEach((result, idx) => {
-        const label = MEDIA_SOURCES[idx].label
-        if (result.status === "fulfilled") {
-          const data = result.value
-          const rows = (data.rows || []).map(normalizeRow)
-          allNormalizedRows.push(...rows)
-          const totals = aggregateMetrics(rows, SUMMARY_METRIC_DEFS)
-          perMediaResult.push({ label, totals, ok: true })
-          if (data.updatedAt && (!latestUpdatedAt || data.updatedAt > latestUpdatedAt)) {
-            latestUpdatedAt = data.updatedAt
-          }
-        } else {
-          perMediaResult.push({ label, totals: {}, ok: false })
-        }
+      const perMediaResult = results.map((result, idx) => {
+        const { label, icon } = MEDIA_SOURCES[idx]
+        if (result.status !== "fulfilled") return { label, icon, rows: [], ok: false }
+        const data = result.value
+        if (data.updatedAt && (!latestUpdatedAt || data.updatedAt > latestUpdatedAt)) latestUpdatedAt = data.updatedAt
+        return { label, icon, rows: (data.rows || []).map(normalizeRow), ok: true }
       })
 
-      setPerMedia(perMediaResult)
-      setGrandTotals(aggregateMetrics(allNormalizedRows, SUMMARY_METRIC_DEFS))
+      setPerMediaRows(perMediaResult)
       setUpdatedAt(latestUpdatedAt)
       setLoading(false)
     }
@@ -89,7 +93,53 @@ function SummaryPage() {
     }
   }, [])
 
-  const connectedCount = perMedia.filter((m) => m.ok).length
+  // 선택한 기간(우상단 전역 필터) 기준으로 각 매체 행을 걸러낸다 — 다른 탭과 동일하게 동작.
+  const filteredPerMedia = useMemo(
+    () =>
+      perMediaRows.map((m) => ({
+        ...m,
+        rows: m.rows.filter((r) => (!start || r.date >= start) && (!end || r.date <= end)),
+      })),
+    [perMediaRows, start, end],
+  )
+
+  const connectedCount = filteredPerMedia.filter((m) => m.ok).length
+
+  const mediaList = useMemo(
+    () =>
+      sortList(
+        filteredPerMedia
+          .filter((m) => m.ok)
+          .map((m) => ({ label: m.label, icon: m.icon, ...aggregateMetrics(m.rows, MEDIA_TABLE_METRIC_DEFS) })),
+        mediaSort,
+      ),
+    [filteredPerMedia, mediaSort],
+  )
+  const disconnectedMedia = useMemo(() => filteredPerMedia.filter((m) => !m.ok), [filteredPerMedia])
+
+  const grandTotals = useMemo(
+    () => aggregateMetrics(filteredPerMedia.flatMap((m) => m.rows), SUMMARY_METRIC_DEFS),
+    [filteredPerMedia],
+  )
+
+  const dailyList = useMemo(() => {
+    const allRows = filteredPerMedia.flatMap((m) => m.rows)
+    const dates = [...new Set(allRows.map((r) => r.date))].filter(Boolean).sort()
+    return dates.map((d) => ({ date: d, ...aggregateMetrics(allRows.filter((r) => r.date === d), SUMMARY_METRIC_DEFS) }))
+  }, [filteredPerMedia])
+
+  const mediaColumns: Column<Record<string, any>>[] = [
+    { key: "label", label: "매체", sortable: false, render: (r) => <span>{r.icon} {r.label}</span> },
+    ...MEDIA_TABLE_METRIC_DEFS.map((m) => ({
+      key: m.key,
+      label: `${m.label}${m.unit ? ` (${m.unit})` : ""}`,
+      render: (row: Record<string, any>) => fmtMetric(row[m.key], m),
+    })),
+  ]
+
+  const toggleSort = (key: string) => {
+    setMediaSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "desc" }))
+  }
 
   return (
     <section>
@@ -105,31 +155,39 @@ function SummaryPage() {
 
       <KpiCards metricDefs={SUMMARY_METRIC_DEFS} totals={grandTotals} />
 
-      <SectionRow title="▶ 매체별 요약" hint="현재 연동 완료된 매체 기준 (전체 기간 누적)" />
-      <Card>
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>매체</th>
-              <th>지출</th>
-              <th>클릭</th>
-              <th>노출</th>
-              <th>상태</th>
-            </tr>
-          </thead>
-          <tbody>
-            {perMedia.map((m) => (
-              <tr key={m.label}>
-                <td>{m.label}</td>
-                <td>{m.ok ? fmt(m.totals.spend) : "—"}</td>
-                <td>{m.ok ? fmt(m.totals.clicks) : "—"}</td>
-                <td>{m.ok ? fmt(m.totals.impressions) : "—"}</td>
-                <td>{m.ok ? "✅ 연동됨" : "⚠ 데이터 없음"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <SectionRow title="전체 일별 추이" hint="연동된 모든 매체 합산, 선택한 기간 기준" />
+      <Card className="mb-6">
+        <DailyChart data={dailyList} metricDefs={SUMMARY_METRIC_DEFS} />
       </Card>
+
+      <SectionRow title="매체별 요약" hint="선택한 기간 기준, 헤더 클릭으로 정렬" />
+      <Card className="mb-6 px-0 py-2">
+        <SortableTable
+          columns={mediaColumns}
+          rows={mediaList}
+          sort={mediaSort}
+          onSort={toggleSort}
+          rowKey={(r) => String(r.label)}
+        />
+      </Card>
+
+      {disconnectedMedia.length > 0 && (
+        <>
+          <SectionRow title="아직 연동되지 않은 매체" hint="Secrets 등록 및 수집 실행이 필요합니다" />
+          <Card className="mb-4">
+            <div className="flex flex-wrap gap-2">
+              {disconnectedMedia.map((m) => (
+                <span
+                  key={m.label}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-3 py-1.5 text-[12px] font-semibold text-ink-faint dark:border-[#243352] dark:bg-[#0C1424]"
+                >
+                  {m.icon} {m.label}
+                </span>
+              ))}
+            </div>
+          </Card>
+        </>
+      )}
     </section>
   )
 }
