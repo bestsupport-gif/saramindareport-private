@@ -10,9 +10,12 @@ import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
 
-// 소재 이미지 미리보기 툴팁 — 커서에 더 가깝게(6px), 이미지는 기존(660px) 대비 3배(1980px)
+// 소재 이미지 미리보기 툴팁 — 커서에 더 가깝게(6px), 이미지는 기존(660px) 대비 3배(1980px).
+// 실제 이미지 크기를 미리 알 수 없으므로(로드 전) 고정 크기를 가정해 겹침을 계산하지
+// 않는다 — 대신 커서가 화면 어느 쪽에 있는지에 따라 CSS로 앵커(왼쪽/오른쪽,
+// 위/아래)를 반대로 붙이고, 이미지 자체 최대 크기를 뷰포트 비율로 캡핑해서
+// 어느 쪽에 붙어도 화면을 벗어나지 않게 한다.
 const TOOLTIP_PAD = 6
-const TOOLTIP_BOX = 1980 + 16 // 이미지 최대 크기 + 안쪽 여백(p-2)
 
 export interface MediaReportConfig {
   prefix: string
@@ -290,19 +293,32 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       <input ref={uploadInputRef} type="file" accept="image/*" className="hidden"
         onChange={(e) => { onUploadFile(e.target.files?.[0] ?? null); e.target.value = "" }} />
 
-      {tooltip && (
-        <div
-          className="pointer-events-none fixed z-[999] rounded-[10px] border border-line bg-surface p-2 shadow-[0_12px_32px_rgba(0,0,0,.18)] dark:border-[#243352] dark:bg-[#141E33]"
-          style={{
-            left: tooltip.x + TOOLTIP_PAD + TOOLTIP_BOX > window.innerWidth
-              ? Math.max(4, tooltip.x - TOOLTIP_PAD - TOOLTIP_BOX) : tooltip.x + TOOLTIP_PAD,
-            top: tooltip.y + TOOLTIP_PAD + TOOLTIP_BOX > window.innerHeight
-              ? Math.max(4, tooltip.y - TOOLTIP_PAD - TOOLTIP_BOX) : tooltip.y + TOOLTIP_PAD,
-          }}
-        >
-          <img src={tooltip.url} alt="" className="block max-h-[1980px] max-w-[1980px] rounded-lg" />
-        </div>
-      )}
+      {tooltip && (() => {
+        // 커서를 기준으로 화면 여유 공간이 많은 쪽에 붙이고(왼/오, 위/아래 반전),
+        // 그 방향으로 실제 남는 공간(px)만큼만 이미지가 커지도록 캡핑한다 —
+        // 이미지가 로드되기 전엔 실제 크기를 모르므로, "붙인 쪽 공간을 못 벗어난다"는
+        // 제약으로 화면 밖으로 넘치는 걸 막는다(최대 1980px, 기존 660px 대비 3배).
+        const vw = window.innerWidth
+        const vh = window.innerHeight
+        const edge = 4
+        const useRight = tooltip.x > vw / 2
+        const useBottom = tooltip.y > vh / 2
+        const maxW = Math.min(1980, Math.max(160, (useRight ? tooltip.x : vw - tooltip.x) - TOOLTIP_PAD - edge))
+        const maxH = Math.min(1980, Math.max(160, (useBottom ? tooltip.y : vh - tooltip.y) - TOOLTIP_PAD - edge))
+        return (
+          <div
+            className="pointer-events-none fixed z-[999] rounded-[10px] border border-line bg-surface p-2 shadow-[0_12px_32px_rgba(0,0,0,.18)] dark:border-[#243352] dark:bg-[#141E33]"
+            style={{
+              ...(useRight ? { right: Math.max(edge, vw - tooltip.x + TOOLTIP_PAD) } : { left: tooltip.x + TOOLTIP_PAD }),
+              ...(useBottom ? { bottom: Math.max(edge, vh - tooltip.y + TOOLTIP_PAD) } : { top: tooltip.y + TOOLTIP_PAD }),
+              maxWidth: maxW,
+              maxHeight: maxH,
+            }}
+          >
+            <img src={tooltip.url} alt="" className="block max-h-full max-w-full rounded-lg" />
+          </div>
+        )
+      })()}
     </section>
   )
 }
