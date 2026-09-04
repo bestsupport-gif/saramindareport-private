@@ -76,7 +76,7 @@ export function EmptyState({ icon, title, desc, badge }: { icon: string; title: 
 }
 
 export function TopBar({
-  title, badge, desc, right, logo,
+  title, badge, desc, right, logo, logoScale = 1,
 }: {
   title: string
   badge?: "CPI" | "DA"
@@ -84,13 +84,21 @@ export function TopBar({
   right?: ReactNode
   /* 매체 브랜드 로고 이미지 경로. 있으면 제목 텍스트 대신 로고를 보여준다. */
   logo?: string
+  /* 로고별 체감 크기 보정(기본 30px 기준 배율). 일부 로고(Criteo/Meta/YouTube)는
+     같은 높이로 맞춰도 다른 로고보다 커 보인다는 피드백으로 추가. */
+  logoScale?: number
 }) {
   return (
     <div className="mb-[22px] flex flex-wrap items-end justify-between gap-4">
       <div>
         <div className="flex items-center gap-2.5 text-[22px] font-bold tracking-tight">
           {logo ? (
-            <img src={logo} alt={title} className="h-[30px] w-auto max-w-[160px] object-contain" />
+            <img
+              src={logo}
+              alt={title}
+              className="w-auto max-w-[160px] object-contain"
+              style={{ height: 30 * logoScale }}
+            />
           ) : (
             title
           )}

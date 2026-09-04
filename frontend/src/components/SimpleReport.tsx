@@ -20,6 +20,7 @@ export interface SimpleReportConfig {
   desc: string
   /* 매체 브랜드 로고 이미지 경로 (frontend/public/logos/*). 있으면 제목 텍스트 대신 표시. */
   logo?: string
+  logoScale?: number
   metricDefs: MetricDef[]
   /* 차원 필터(리워드=network, RTBH=os, ASA·Criteo=campaign). 없으면 일별만(유튜브 CPY) */
   dimension?: { key: string; label: string }
@@ -32,7 +33,7 @@ export interface SimpleReportConfig {
 }
 
 export function SimpleReport({ config }: { config: SimpleReportConfig }) {
-  const { prefix, source, title, badge, desc, logo, metricDefs, dimension, dimensionUi, rowFilter, statusPrefix, emptyText } = config
+  const { prefix, source, title, badge, desc, logo, logoScale, metricDefs, dimension, dimensionUi, rowFilter, statusPrefix, emptyText } = config
   const isMultiSelect = dimensionUi === "multiselect"
   const { start, end } = useGlobalDateRange() // 기간은 화면 우상단에서 전역으로 고른다
 
@@ -153,7 +154,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
 
   return (
     <section>
-      <TopBar title={title} badge={badge ?? "DA"} desc={desc} logo={logo} right={<StatusPill ok={status.ok}>{status.text}</StatusPill>} />
+      <TopBar title={title} badge={badge ?? "DA"} desc={desc} logo={logo} logoScale={logoScale} right={<StatusPill ok={status.ok}>{status.text}</StatusPill>} />
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-center gap-2.5">

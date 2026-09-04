@@ -10,6 +10,7 @@ export const Route = createFileRoute("/meta-install")({
         source: "meta",
         title: "Meta (Install)",
         logo: "/logos/meta.png",
+        logoScale: 2 / 3,
         desc: "앱 설치(install) 캠페인 — 노출·클릭·CTR·CPC·지출",
         liveCampaignsKey: "install",
         defaultBucket: "install",

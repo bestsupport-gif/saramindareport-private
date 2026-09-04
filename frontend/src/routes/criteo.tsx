@@ -18,6 +18,7 @@ export const Route = createFileRoute("/criteo")({
         title: "Criteo",
         badge: "DA",
         logo: "/logos/criteo.png",
+        logoScale: 2 / 3,
         desc: "Criteo Marketing Solutions API 실시간 연동 (사람인 광고주 advertiser_id 89000)",
         metricDefs: CRITEO_METRIC_DEFS,
         dimension: { key: "campaign", label: "캠페인" },
