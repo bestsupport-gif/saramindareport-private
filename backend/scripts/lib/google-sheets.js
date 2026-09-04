@@ -47,7 +47,9 @@ async function getAccessToken() {
   return json.access_token;
 }
 
-async function resolveSheetTitle(spreadsheetId, gid, token) {
+// 스프레드시트 안의 모든 탭(gid, title)을 돌려준다 — 탭 이름 패턴으로 여러 개를
+// 골라야 할 때(예: 연월별 RAW 탭) 쓴다.
+async function listSheets(spreadsheetId, token) {
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties(sheetId,title)`;
   const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) {
@@ -55,16 +57,17 @@ async function resolveSheetTitle(spreadsheetId, gid, token) {
     throw new Error(`시트 메타데이터 조회 실패: HTTP ${res.status} ${text.slice(0, 300)}`);
   }
   const json = await res.json();
-  const sheet = (json.sheets || []).find((s) => String(s.properties.sheetId) === String(gid));
-  if (!sheet) throw new Error(`gid=${gid} 탭을 찾을 수 없습니다 (시트 공유 여부를 확인하세요).`);
-  return sheet.properties.title;
+  return (json.sheets || []).map((s) => ({ gid: s.properties.sheetId, title: s.properties.title }));
 }
 
-// gid(탭 고유 ID)로 탭 이름을 찾은 뒤 그 탭의 값을 2차원 배열로 돌려준다.
-// colRange 는 A1 표기의 컬럼 부분만(기본 A:J) — 행 범위는 지정하지 않아 전체를 읽는다.
-async function fetchSheetValuesByGid(spreadsheetId, gid, colRange = 'A:J') {
-  const token = await getAccessToken();
-  const title = await resolveSheetTitle(spreadsheetId, gid, token);
+async function resolveSheetTitle(spreadsheetId, gid, token) {
+  const sheets = await listSheets(spreadsheetId, token);
+  const sheet = sheets.find((s) => String(s.gid) === String(gid));
+  if (!sheet) throw new Error(`gid=${gid} 탭을 찾을 수 없습니다 (시트 공유 여부를 확인하세요).`);
+  return sheet.title;
+}
+
+async function fetchValuesByTitle(spreadsheetId, title, token, colRange = 'A:J') {
   const range = `'${title.replace(/'/g, "''")}'!${colRange}`;
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(range)}`;
   const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
@@ -73,7 +76,30 @@ async function fetchSheetValuesByGid(spreadsheetId, gid, colRange = 'A:J') {
     throw new Error(`시트 값 조회 실패(${title}): HTTP ${res.status} ${text.slice(0, 300)}`);
   }
   const json = await res.json();
-  return { title, values: json.values || [] };
+  return json.values || [];
+}
+
+// gid(탭 고유 ID)로 탭 이름을 찾은 뒤 그 탭의 값을 2차원 배열로 돌려준다.
+// colRange 는 A1 표기의 컬럼 부분만(기본 A:J) — 행 범위는 지정하지 않아 전체를 읽는다.
+async function fetchSheetValuesByGid(spreadsheetId, gid, colRange = 'A:J') {
+  const token = await getAccessToken();
+  const title = await resolveSheetTitle(spreadsheetId, gid, token);
+  const values = await fetchValuesByTitle(spreadsheetId, title, token, colRange);
+  return { title, values };
+}
+
+// 탭 이름이 titlePattern(정규식)에 맞는 탭을 전부 찾아 각각의 값을 읽어 합친다.
+// 연월별로 탭이 나뉘어 쌓이는 시트(예: "2026-01", "2026-02" RAW 탭)를 읽을 때 쓴다.
+async function fetchSheetValuesByTitlePattern(spreadsheetId, titlePattern, colRange = 'A:J') {
+  const token = await getAccessToken();
+  const sheets = await listSheets(spreadsheetId, token);
+  const matched = sheets.filter((s) => titlePattern.test(s.title));
+  const results = [];
+  for (const s of matched) {
+    const values = await fetchValuesByTitle(spreadsheetId, s.title, token, colRange);
+    results.push({ title: s.title, values });
+  }
+  return { allTitles: sheets.map((s) => s.title), matchedTitles: matched.map((s) => s.title), results };
 }
 
 // "2026-09-04" / "20260904" / 헤더 문자열("Date") 등 섞인 셀 값에서 유효한
@@ -87,4 +113,4 @@ function parseDateKey(v) {
   return null;
 }
 
-module.exports = { fetchSheetValuesByGid, parseDateKey };
+module.exports = { fetchSheetValuesByGid, fetchSheetValuesByTitlePattern, parseDateKey };
