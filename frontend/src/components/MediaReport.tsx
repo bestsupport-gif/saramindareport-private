@@ -5,6 +5,7 @@ import {
   aggregateMetrics, fmtMetric, loadImageOverrides, loadSavedState, persistState,
   saveImageOverride, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
+import { useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, KpiCards, SectionRow, StatusPill, TopBar } from "#/components/ui"
 import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
@@ -30,10 +31,9 @@ export interface MediaReportConfig {
 export function MediaReport({ config }: { config: MediaReportConfig }) {
   const { prefix, source, title, desc, liveCampaignsKey, defaultBucket, metricDefs } = config
 
+  const { start, end } = useGlobalDateRange() // 기간은 화면 우상단에서 전역으로 고른다
   const [data, setData] = useState<ReportData | null>(null)
   const [status, setStatus] = useState<{ ok: boolean; text: string }>({ ok: false, text: "데이터 불러오는 중..." })
-  const [start, setStart] = useState<string | null>(null)
-  const [end, setEnd] = useState<string | null>(null)
   const [campaignFilters, setCampaignFilters] = useState<string[]>([])
   const [creativeExcluded, setCreativeExcluded] = useState<Set<string>>(new Set())
   const [creativeStart, setCreativeStart] = useState<string | null>(null)
@@ -60,11 +60,6 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     () => [...new Set([...rows.map((r) => String(r.campaign)), ...liveCampaigns])].sort(),
     [rows, liveCampaigns],
   )
-  const dateBounds = useMemo(() => {
-    const dates = rows.map((r) => r.date).sort()
-    return { min: dates[0], max: dates[dates.length - 1] }
-  }, [rows])
-
   useEffect(() => {
     let cancelled = false
     fetchReport(source)
@@ -77,10 +72,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
           setStatus({ ok: false, text: "⚠ 해당 분류의 데이터가 없습니다 (분류 규칙 확인 필요)" })
           return
         }
-        const dates = dRows.map((r) => r.date).sort()
         const saved = loadSavedState(prefix)
-        setStart((saved && saved.start) || dates[0] || null)
-        setEnd((saved && saved.end) || dates[dates.length - 1] || null)
         const bucketDefault = defaultBucket
           ? [...new Set(dRows.filter((r) => r.bucket === defaultBucket).map((r) => String(r.campaign)))]
           : []
@@ -96,8 +88,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     return () => { cancelled = true }
   }, [source, prefix, liveCampaignsKey, defaultBucket])
 
-  const persist = (s: string | null, e: string | null, cf: string[]) =>
-    persistState(prefix, { start: s, end: e, campaignFilters: cf })
+  const persist = (cf: string[]) => persistState(prefix, { campaignFilters: cf })
 
   const filtered = useMemo(
     () =>
@@ -183,11 +174,9 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   }
 
   const applyView = (v: SavedView) => {
-    setStart(v.start)
-    setEnd(v.end)
     const cf = Array.isArray(v.campaignFilters) ? v.campaignFilters.slice() : []
     setCampaignFilters(cf)
-    persist(v.start, v.end, cf)
+    persist(cf)
   }
 
   return (
@@ -196,12 +185,10 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-center gap-2.5">
-          <DateRange start={start} end={end} min={dateBounds.min} max={dateBounds.max}
-            onChange={(s, e) => { setStart(s); setEnd(e); persist(s, e, campaignFilters) }} />
           <CampaignMultiSelect allCampaigns={allCampaigns} selected={campaignFilters}
-            onChange={(sel) => { setCampaignFilters(sel); persist(start, end, sel) }} />
+            onChange={(sel) => { setCampaignFilters(sel); persist(sel) }} />
           <SavedViews prefix={prefix} onApply={applyView}
-            buildView={(name) => ({ name, start, end, campaignFilters })} />
+            buildView={(name) => ({ name, start: null, end: null, campaignFilters })} />
         </div>
       </Card>
 

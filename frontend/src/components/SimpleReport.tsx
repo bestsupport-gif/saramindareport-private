@@ -6,8 +6,9 @@ import {
   aggregateMetrics, fmtMetric, loadSavedState, persistState, sortList,
   type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
+import { useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, KpiCards, SectionRow, StatusPill, TopBar } from "#/components/ui"
-import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/filters"
+import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
 
@@ -31,11 +32,10 @@ export interface SimpleReportConfig {
 export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const { prefix, source, title, badge, desc, metricDefs, dimension, dimensionUi, rowFilter, statusPrefix, emptyText } = config
   const isMultiSelect = dimensionUi === "multiselect"
+  const { start, end } = useGlobalDateRange() // 기간은 화면 우상단에서 전역으로 고른다
 
   const [rows, setRows] = useState<ReportRow[]>([])
   const [status, setStatus] = useState<{ ok: boolean; text: string }>({ ok: false, text: "데이터 불러오는 중..." })
-  const [start, setStart] = useState<string | null>(null)
-  const [end, setEnd] = useState<string | null>(null)
   const [excluded, setExcluded] = useState<Set<string>>(new Set())
   const [campaignFilters, setCampaignFilters] = useState<string[]>([])
   const [dimSort, setDimSort] = useState<SortState>({ key: "cost", dir: "desc" })
@@ -61,10 +61,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           return
         }
         setRows(filteredRows)
-        const dates = filteredRows.map((r) => r.date).sort()
         const saved = loadSavedState(prefix)
-        setStart((saved && saved.start) || dates[0])
-        setEnd((saved && saved.end) || dates[dates.length - 1])
         if (isMultiSelect) setCampaignFilters(saved && Array.isArray(saved.campaignFilters) ? saved.campaignFilters : [])
         else if (excludedKey) setExcluded(new Set((saved && saved[excludedKey]) || []))
         setStatus({
@@ -79,17 +76,12 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     // eslint 없음 — 설정 객체는 라우트별 상수
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const persist = (s: string | null, e: string | null, ex: Set<string>, cf?: string[]) => {
-    const state: Record<string, any> = { start: s, end: e }
+  const persist = (ex: Set<string>, cf?: string[]) => {
+    const state: Record<string, any> = {}
     if (isMultiSelect) state.campaignFilters = cf ?? campaignFilters
     else if (excludedKey) state[excludedKey] = [...ex]
     persistState(prefix, state)
   }
-
-  const dateBounds = useMemo(() => {
-    const dates = rows.map((r) => r.date).sort()
-    return { min: dates[0], max: dates[dates.length - 1] }
-  }, [rows])
 
   const dimValues = useMemo(
     () => (dimension ? [...new Set(rows.map((r) => String(r[dimension.key])))].sort() : []),
@@ -146,16 +138,14 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   }
 
   const applyView = (v: SavedView) => {
-    setStart(v.start)
-    setEnd(v.end)
     if (isMultiSelect) {
       const cf = Array.isArray(v.campaignFilters) ? v.campaignFilters.slice() : []
       setCampaignFilters(cf)
-      persist(v.start, v.end, excluded, cf)
+      persist(excluded, cf)
     } else {
       const ex = new Set<string>((excludedKey && (v as any)[excludedKey]) || [])
       setExcluded(ex)
-      persist(v.start, v.end, ex)
+      persist(ex)
     }
   }
 
@@ -165,11 +155,9 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-center gap-2.5">
-          <DateRange start={start} end={end} min={dateBounds.min} max={dateBounds.max}
-            onChange={(s, e) => { setStart(s); setEnd(e); persist(s, e, excluded) }} />
           {dimension && isMultiSelect && (
             <CampaignMultiSelect allCampaigns={dimValues} selected={campaignFilters}
-              onChange={(sel) => { setCampaignFilters(sel); persist(start, end, excluded, sel) }} />
+              onChange={(sel) => { setCampaignFilters(sel); persist(excluded, sel) }} />
           )}
           {dimension && !isMultiSelect && (
             <Chips items={dimValues} excluded={excluded}
@@ -177,12 +165,12 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
                 const next = new Set(excluded)
                 if (next.has(v)) next.delete(v); else next.add(v)
                 setExcluded(next)
-                persist(start, end, next)
+                persist(next)
               }} />
           )}
           <SavedViews prefix={prefix} onApply={applyView}
             buildView={(name) => {
-              const v: SavedView = { name, start, end }
+              const v: SavedView = { name, start: null, end: null }
               if (isMultiSelect) v.campaignFilters = campaignFilters
               else if (excludedKey) (v as any)[excludedKey] = [...excluded]
               return v
