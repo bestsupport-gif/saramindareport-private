@@ -1,20 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { EmptyState, TopBar } from "#/components/ui"
+import { SimpleReport } from "#/components/SimpleReport"
+import { COST_METRIC_DEFS } from "#/lib/report"
+
+const INMOBI_METRIC_DEFS = COST_METRIC_DEFS.map((m) => (m.key === "action" ? { ...m, label: "전환" } : m))
 
 export const Route = createFileRoute("/inmobi")({
-  component: InmobiPage,
+  component: () => (
+    <SimpleReport
+      config={{
+        prefix: "inmobi",
+        source: "inmobi",
+        title: "Inmobi",
+        badge: "DA",
+        desc: "구글시트(매일 아침 자동 누적) 연동 — OS별 성과",
+        metricDefs: INMOBI_METRIC_DEFS,
+        dimension: { key: "os", label: "OS" },
+        emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
+      }}
+    />
+  ),
 })
-
-function InmobiPage() {
-  return (
-    <section>
-      <TopBar title="Inmobi" badge="DA" desc="Inmobi 채널 데이터 연동 예정" />
-      <EmptyState
-        icon="📲"
-        title="연동 정보 확인 필요"
-        desc="Inmobi는 MMP_DA 매칭 테이블에서 특별 처리되는 채널로 확인됐어요(term 값 기준 검증 로직 있음). Inmobi 자체 API로 직접 붙일지, MMP_DA 데이터에서 channel=inmobi로 필터링해서 보여줄지 확인이 필요합니다."
-        badge="확인 필요: Inmobi 전용 API 계정 여부"
-      />
-    </section>
-  )
-}

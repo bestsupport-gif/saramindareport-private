@@ -1,0 +1,90 @@
+// scripts/lib/google-sheets.js
+// Google 서비스 계정 JWT 인증으로 Sheets API v4 값을 읽어오는 공용 헬퍼.
+// Appier/Inmobi 수집 스크립트가 공유해서 쓴다(fetch-asa.js 가 Apple 쪽에 쓰는
+// "self-signed JWT → client_credentials" 패턴과 같은 모양이다).
+//
+// 필요 환경변수: GOOGLE_SHEETS_CLIENT_EMAIL, GOOGLE_SHEETS_PRIVATE_KEY
+//   - GCP 서비스 계정을 만들고 Sheets API 를 켠 뒤, 그 계정 이메일을 읽어올
+//     스프레드시트에 "뷰어"로 공유해야 한다(서비스 계정도 하나의 구글 계정처럼
+//     시트에 초대해야 값이 보인다 — API 키만으로는 비공개 시트를 못 읽는다).
+//   - PRIVATE_KEY 는 JSON 키 파일의 private_key 값 그대로. K8s Secret 에 줄바꿈이
+//     "\n" 문자로 이스케이프돼 들어오는 경우를 대비해 치환한다.
+const jwt = require('jsonwebtoken');
+
+async function getAccessToken() {
+  const email = process.env.GOOGLE_SHEETS_CLIENT_EMAIL;
+  const rawKey = process.env.GOOGLE_SHEETS_PRIVATE_KEY;
+  if (!email || !rawKey) {
+    throw new Error('GOOGLE_SHEETS_CLIENT_EMAIL / GOOGLE_SHEETS_PRIVATE_KEY 환경변수가 필요합니다.');
+  }
+  const privateKey = rawKey.includes('\\n') ? rawKey.replace(/\\n/g, '\n') : rawKey;
+  const now = Math.floor(Date.now() / 1000);
+  const assertion = jwt.sign(
+    {
+      iss: email,
+      scope: 'https://www.googleapis.com/auth/spreadsheets.readonly',
+      aud: 'https://oauth2.googleapis.com/token',
+      iat: now,
+      exp: now + 60 * 5,
+    },
+    privateKey,
+    { algorithm: 'RS256' }
+  );
+
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion,
+    }),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Google 토큰 발급 실패: HTTP ${res.status} ${text.slice(0, 300)}`);
+  }
+  const json = await res.json();
+  return json.access_token;
+}
+
+async function resolveSheetTitle(spreadsheetId, gid, token) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties(sheetId,title)`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`시트 메타데이터 조회 실패: HTTP ${res.status} ${text.slice(0, 300)}`);
+  }
+  const json = await res.json();
+  const sheet = (json.sheets || []).find((s) => String(s.properties.sheetId) === String(gid));
+  if (!sheet) throw new Error(`gid=${gid} 탭을 찾을 수 없습니다 (시트 공유 여부를 확인하세요).`);
+  return sheet.properties.title;
+}
+
+// gid(탭 고유 ID)로 탭 이름을 찾은 뒤 그 탭의 값을 2차원 배열로 돌려준다.
+// colRange 는 A1 표기의 컬럼 부분만(기본 A:J) — 행 범위는 지정하지 않아 전체를 읽는다.
+async function fetchSheetValuesByGid(spreadsheetId, gid, colRange = 'A:J') {
+  const token = await getAccessToken();
+  const title = await resolveSheetTitle(spreadsheetId, gid, token);
+  const range = `'${title.replace(/'/g, "''")}'!${colRange}`;
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(range)}`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`시트 값 조회 실패(${title}): HTTP ${res.status} ${text.slice(0, 300)}`);
+  }
+  const json = await res.json();
+  return { title, values: json.values || [] };
+}
+
+// "2026-09-04" / "20260904" / 헤더 문자열("Date") 등 섞인 셀 값에서 유효한
+// 날짜만 ISO 형식으로 뽑는다. 헤더 행이나 빈 행은 null 을 돌려줘 자연스럽게 걸러진다.
+function parseDateKey(v) {
+  if (v == null) return null;
+  const raw = String(v).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const digits = raw.replace(/[-./]/g, '');
+  if (/^\d{8}$/.test(digits)) return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
+  return null;
+}
+
+module.exports = { fetchSheetValuesByGid, parseDateKey };

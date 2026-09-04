@@ -1,20 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { EmptyState, TopBar } from "#/components/ui"
+import { SimpleReport } from "#/components/SimpleReport"
+import { COST_METRIC_DEFS } from "#/lib/report"
+
+const APPIER_METRIC_DEFS = COST_METRIC_DEFS.map((m) => (m.key === "action" ? { ...m, label: "전환" } : m))
 
 export const Route = createFileRoute("/appier")({
-  component: AppierPage,
+  component: () => (
+    <SimpleReport
+      config={{
+        prefix: "appier",
+        source: "appier",
+        title: "Appier",
+        badge: "DA",
+        desc: "Gmail 리포트(Apps Script 자동 누적) 구글시트 연동 — signup_AOS/iOS·install_iOS 별 성과",
+        metricDefs: APPIER_METRIC_DEFS,
+        dimension: { key: "os", label: "OS" },
+        emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
+      }}
+    />
+  ),
 })
-
-function AppierPage() {
-  return (
-    <section>
-      <TopBar title="Appier" badge="DA" desc="Appier API 연동 예정 (OAuth2 PKCE + 이메일 MFA 인증)" />
-      <EmptyState
-        icon="🎮"
-        title="API 연동 대기 중"
-        desc="이미 주신 Appier 로그인/리포트 로직(app_engagement, aibid)을 그대로 재사용할 예정입니다. 로그인 시 이메일 MFA 인증 단계가 있어서, 최초 1회는 수동 인증이 필요할 수 있습니다."
-        badge="필요 정보: APPIER_ID · APPIER_PW (또는 세션 토큰)"
-      />
-    </section>
-  )
-}

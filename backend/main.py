@@ -53,6 +53,8 @@ SCRIPTS = {
     "criteo":     ("fetch-criteo.js",     SCRIPT_DIR / "criteo.json"),
     "asa":        ("fetch-asa.js",        SCRIPT_DIR / "asa.json"),
     "google-ads": ("fetch-google-ads.js", SCRIPT_DIR / "google-ads.json"),
+    "appier":     ("fetch-appier.js",     SCRIPT_DIR / "appier.json"),
+    "inmobi":     ("fetch-inmobi.js",     SCRIPT_DIR / "inmobi.json"),
 }
 SOURCES = set(SCRIPTS)
 
@@ -311,6 +313,8 @@ REQUIRED_ENV = {
     "google-ads": ["GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_CLIENT_ID",
                    "GOOGLE_ADS_CLIENT_SECRET", "GOOGLE_ADS_REFRESH_TOKEN",
                    "GOOGLE_ADS_LOGIN_CUSTOMER_ID", "GOOGLE_ADS_CUSTOMER_IDS"],
+    "appier":     ["GOOGLE_SHEETS_CLIENT_EMAIL", "GOOGLE_SHEETS_PRIVATE_KEY"],
+    "inmobi":     ["GOOGLE_SHEETS_CLIENT_EMAIL", "GOOGLE_SHEETS_PRIVATE_KEY"],
 }
 
 
