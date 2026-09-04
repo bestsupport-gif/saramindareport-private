@@ -75,14 +75,30 @@ export function EmptyState({ icon, title, desc, badge }: { icon: string; title: 
   )
 }
 
-export function TopBar({ title, badge, desc, right }: { title: string; badge?: "CPI" | "DA"; desc: string; right?: ReactNode }) {
+export function TopBar({
+  title, badge, desc, right, logo,
+}: {
+  title: string
+  badge?: "CPI" | "DA"
+  desc: string
+  right?: ReactNode
+  /* 매체 브랜드 로고 이미지 경로. 있으면 제목 텍스트 대신 로고를 보여준다(자체 흰 배경
+     그래픽이라 다크모드에서도 어색하지 않게 살짝 밝은 카드에 얹는다). */
+  logo?: string
+}) {
   return (
     <div className="mb-[22px] flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div className="text-[22px] font-bold tracking-tight">
-          {title}
+        <div className="flex items-center gap-2.5 text-[22px] font-bold tracking-tight">
+          {logo ? (
+            <span className="inline-flex h-[34px] items-center rounded-lg bg-white px-2.5 py-1 shadow-[0_1px_2px_rgba(15,26,51,.08)]">
+              <img src={logo} alt={title} className="h-full w-auto max-w-[140px] object-contain" />
+            </span>
+          ) : (
+            title
+          )}
           {badge && (
-            <span className="ml-2 inline-flex items-center rounded-full bg-primary px-2.5 py-1 align-middle text-[11px] font-bold text-white">
+            <span className="inline-flex items-center rounded-full bg-primary px-2.5 py-1 align-middle text-[11px] font-bold text-white">
               {badge}
             </span>
           )}

@@ -11,6 +11,7 @@ export const Route = createFileRoute("/youtube-video")({
         prefix: "ytVideo",
         source: "reward",
         title: "유튜브 동영상 캠페인",
+        logo: "/logos/youtube.png",
         desc: "버즈빌 CPY 캠페인 (사람인_CPY_ALL 계열)",
         metricDefs: YT_METRIC_DEFS,
         // 버즈빌 CPY(유튜브 동영상 구독형) 캠페인만 이 탭에서 다룸

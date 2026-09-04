@@ -12,6 +12,7 @@ export const Route = createFileRoute("/appier")({
         source: "appier",
         title: "Appier",
         badge: "DA",
+        logo: "/logos/appier.png",
         desc: "Gmail 리포트(Apps Script 자동 누적) 구글시트 연동 — signup_AOS/iOS·install_iOS 별 성과",
         metricDefs: APPIER_METRIC_DEFS,
         dimension: { key: "os", label: "OS" },

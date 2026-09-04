@@ -9,6 +9,7 @@ export const Route = createFileRoute("/taboola")({
         prefix: "taboola",
         source: "taboola",
         title: "Taboola",
+        logo: "/logos/taboola.png",
         desc: "Taboola Backstage API 실시간 연동 — 노출·클릭·CTR·CPC·지출",
         liveCampaignsKey: null,
         defaultBucket: null,

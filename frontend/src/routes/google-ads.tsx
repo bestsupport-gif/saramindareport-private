@@ -22,6 +22,7 @@ export const Route = createFileRoute("/google-ads")({
         source: "google-ads",
         title: "Google Ads",
         badge: "CPI",
+        logo: "/logos/google-ads.webp",
         desc: "Google Ads API 실시간 연동 (사람인SA · 사람인_UAC 합계)",
         metricDefs: GADS_METRIC_DEFS,
         dimension: { key: "campaign", label: "캠페인" },

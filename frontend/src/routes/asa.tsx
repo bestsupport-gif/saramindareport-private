@@ -18,6 +18,7 @@ export const Route = createFileRoute("/asa")({
         source: "asa",
         title: "ASA (Apple Search Ads)",
         badge: "CPI",
+        logo: "/logos/asa.png",
         desc: "Apple Search Ads API 실시간 연동",
         metricDefs: ASA_METRIC_DEFS,
         dimension: { key: "campaign", label: "캠페인" },

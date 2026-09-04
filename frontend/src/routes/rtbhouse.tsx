@@ -11,6 +11,7 @@ export const Route = createFileRoute("/rtbhouse")({
         prefix: "rtbh",
         source: "rtbhouse",
         title: "RTBH",
+        logo: "/logos/rtbhouse.png",
         desc: "RTB House API 실시간 연동 — AOS/iOS 서브캠페인별 성과",
         metricDefs: RTBH_METRIC_DEFS,
         dimension: { key: "os", label: "OS" },

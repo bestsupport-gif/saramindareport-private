@@ -23,13 +23,15 @@ export interface MediaReportConfig {
   source: "meta" | "taboola"
   title: string
   desc: string
+  /* 매체 브랜드 로고 이미지 경로 (frontend/public/logos/*). 있으면 제목 텍스트 대신 표시. */
+  logo?: string
   liveCampaignsKey: string | null
   defaultBucket: string | null
   metricDefs: MetricDef[]
 }
 
 export function MediaReport({ config }: { config: MediaReportConfig }) {
-  const { prefix, source, title, desc, liveCampaignsKey, defaultBucket, metricDefs } = config
+  const { prefix, source, title, desc, logo, liveCampaignsKey, defaultBucket, metricDefs } = config
 
   const { start, end } = useGlobalDateRange() // 기간은 화면 우상단에서 전역으로 고른다
   const [data, setData] = useState<ReportData | null>(null)
@@ -181,7 +183,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
 
   return (
     <section>
-      <TopBar title={title} badge="DA" desc={desc} right={<StatusPill ok={status.ok}>{status.text}</StatusPill>} />
+      <TopBar title={title} badge="DA" desc={desc} logo={logo} right={<StatusPill ok={status.ok}>{status.text}</StatusPill>} />
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-center gap-2.5">
