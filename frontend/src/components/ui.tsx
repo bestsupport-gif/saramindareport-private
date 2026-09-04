@@ -82,8 +82,7 @@ export function TopBar({
   badge?: "CPI" | "DA"
   desc: string
   right?: ReactNode
-  /* 매체 브랜드 로고 이미지 경로. 있으면 제목 텍스트 대신 로고를 보여준다(자체 흰 배경
-     그래픽이라 다크모드에서도 어색하지 않게 살짝 밝은 카드에 얹는다). */
+  /* 매체 브랜드 로고 이미지 경로. 있으면 제목 텍스트 대신 로고를 보여준다. */
   logo?: string
 }) {
   return (
@@ -91,9 +90,7 @@ export function TopBar({
       <div>
         <div className="flex items-center gap-2.5 text-[22px] font-bold tracking-tight">
           {logo ? (
-            <span className="inline-flex h-[34px] items-center rounded-lg bg-white px-2.5 py-1 shadow-[0_1px_2px_rgba(15,26,51,.08)]">
-              <img src={logo} alt={title} className="h-full w-auto max-w-[140px] object-contain" />
-            </span>
+            <img src={logo} alt={title} className="h-[30px] w-auto max-w-[160px] object-contain" />
           ) : (
             title
           )}

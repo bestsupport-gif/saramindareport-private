@@ -12,6 +12,7 @@ export const Route = createFileRoute("/inmobi")({
         source: "inmobi",
         title: "Inmobi",
         badge: "DA",
+        logo: "/logos/inmobi.png",
         desc: "구글시트(매일 아침 자동 누적) 연동 — OS별 성과",
         metricDefs: INMOBI_METRIC_DEFS,
         dimension: { key: "os", label: "OS" },
