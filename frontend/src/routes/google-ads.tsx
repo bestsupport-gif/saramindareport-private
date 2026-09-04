@@ -25,6 +25,7 @@ export const Route = createFileRoute("/google-ads")({
         desc: "Google Ads API 실시간 연동 (사람인SA · 사람인_UAC 합계)",
         metricDefs: GADS_METRIC_DEFS,
         dimension: { key: "campaign", label: "캠페인" },
+        dimensionUi: "multiselect",
         emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
       }}
     />

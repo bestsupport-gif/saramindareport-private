@@ -7,7 +7,7 @@ import {
   type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { Card, KpiCards, SectionRow, StatusPill, TopBar } from "#/components/ui"
-import { Chips, DateRange, SavedViews } from "#/components/filters"
+import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
 
@@ -18,21 +18,26 @@ export interface SimpleReportConfig {
   badge?: "CPI" | "DA"
   desc: string
   metricDefs: MetricDef[]
-  /* 차원 필터(리워드=network, RTBH=os, ASA·Criteo·Google Ads=campaign). 없으면 일별만(유튜브 CPY) */
+  /* 차원 필터(리워드=network, RTBH=os, ASA·Criteo=campaign). 없으면 일별만(유튜브 CPY) */
   dimension?: { key: string; label: string }
+  /* 차원 선택 UI. 기본은 칩(클릭해서 제외). "multiselect"면 Meta 탭과 같은 드롭다운
+     검색형 다중선택(선택된 것만 포함, 비우면 전체)으로 바뀐다 — Google Ads 용. */
+  dimensionUi?: "chips" | "multiselect"
   rowFilter?: (r: ReportRow) => boolean
   statusPrefix?: string
   emptyText: string
 }
 
 export function SimpleReport({ config }: { config: SimpleReportConfig }) {
-  const { prefix, source, title, badge, desc, metricDefs, dimension, rowFilter, statusPrefix, emptyText } = config
+  const { prefix, source, title, badge, desc, metricDefs, dimension, dimensionUi, rowFilter, statusPrefix, emptyText } = config
+  const isMultiSelect = dimensionUi === "multiselect"
 
   const [rows, setRows] = useState<ReportRow[]>([])
   const [status, setStatus] = useState<{ ok: boolean; text: string }>({ ok: false, text: "데이터 불러오는 중..." })
   const [start, setStart] = useState<string | null>(null)
   const [end, setEnd] = useState<string | null>(null)
   const [excluded, setExcluded] = useState<Set<string>>(new Set())
+  const [campaignFilters, setCampaignFilters] = useState<string[]>([])
   const [dimSort, setDimSort] = useState<SortState>({ key: "cost", dir: "desc" })
   const [dailySort, setDailySort] = useState<SortState>({ key: "date", dir: "asc" })
 
@@ -60,7 +65,8 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         const saved = loadSavedState(prefix)
         setStart((saved && saved.start) || dates[0])
         setEnd((saved && saved.end) || dates[dates.length - 1])
-        if (excludedKey) setExcluded(new Set((saved && saved[excludedKey]) || []))
+        if (isMultiSelect) setCampaignFilters(saved && Array.isArray(saved.campaignFilters) ? saved.campaignFilters : [])
+        else if (excludedKey) setExcluded(new Set((saved && saved[excludedKey]) || []))
         setStatus({
           ok: true,
           text: `${statusPrefix || ""}최신 데이터 · 갱신 ${new Date(d.updatedAt).toLocaleString("ko-KR")}`,
@@ -73,9 +79,10 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     // eslint 없음 — 설정 객체는 라우트별 상수
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const persist = (s: string | null, e: string | null, ex: Set<string>) => {
+  const persist = (s: string | null, e: string | null, ex: Set<string>, cf?: string[]) => {
     const state: Record<string, any> = { start: s, end: e }
-    if (excludedKey) state[excludedKey] = [...ex]
+    if (isMultiSelect) state.campaignFilters = cf ?? campaignFilters
+    else if (excludedKey) state[excludedKey] = [...ex]
     persistState(prefix, state)
   }
 
@@ -94,10 +101,15 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       rows.filter((r) => {
         if (start && r.date < start) return false
         if (end && r.date > end) return false
-        if (dimension && excluded.has(String(r[dimension.key]))) return false
+        if (dimension) {
+          const v = String(r[dimension.key])
+          if (isMultiSelect) {
+            if (campaignFilters.length && !campaignFilters.includes(v)) return false
+          } else if (excluded.has(v)) return false
+        }
         return true
       }),
-    [rows, start, end, excluded, dimension],
+    [rows, start, end, excluded, campaignFilters, isMultiSelect, dimension],
   )
 
   const totals = useMemo(() => aggregateMetrics(filtered, metricDefs), [filtered, metricDefs])
@@ -136,9 +148,15 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const applyView = (v: SavedView) => {
     setStart(v.start)
     setEnd(v.end)
-    const ex = new Set<string>((excludedKey && (v as any)[excludedKey]) || [])
-    setExcluded(ex)
-    persist(v.start, v.end, ex)
+    if (isMultiSelect) {
+      const cf = Array.isArray(v.campaignFilters) ? v.campaignFilters.slice() : []
+      setCampaignFilters(cf)
+      persist(v.start, v.end, excluded, cf)
+    } else {
+      const ex = new Set<string>((excludedKey && (v as any)[excludedKey]) || [])
+      setExcluded(ex)
+      persist(v.start, v.end, ex)
+    }
   }
 
   return (
@@ -149,7 +167,11 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         <div className="flex flex-wrap items-center gap-2.5">
           <DateRange start={start} end={end} min={dateBounds.min} max={dateBounds.max}
             onChange={(s, e) => { setStart(s); setEnd(e); persist(s, e, excluded) }} />
-          {dimension && (
+          {dimension && isMultiSelect && (
+            <CampaignMultiSelect allCampaigns={dimValues} selected={campaignFilters}
+              onChange={(sel) => { setCampaignFilters(sel); persist(start, end, excluded, sel) }} />
+          )}
+          {dimension && !isMultiSelect && (
             <Chips items={dimValues} excluded={excluded}
               onToggle={(v) => {
                 const next = new Set(excluded)
@@ -161,7 +183,8 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           <SavedViews prefix={prefix} onApply={applyView}
             buildView={(name) => {
               const v: SavedView = { name, start, end }
-              if (excludedKey) (v as any)[excludedKey] = [...excluded]
+              if (isMultiSelect) v.campaignFilters = campaignFilters
+              else if (excludedKey) (v as any)[excludedKey] = [...excluded]
               return v
             }} />
         </div>
