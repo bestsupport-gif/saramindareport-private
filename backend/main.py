@@ -39,6 +39,14 @@ SCRIPT_DIR = BASE_DIR / "scripts"                   # /app/backend/scripts
 SEED_DIR = BASE_DIR / "data"                        # 이미지에 든 동결 초기값
 DATA_DIR = Path(os.environ.get("DATA_DIR", BASE_DIR / "data"))
 
+# 실패 사유(스크립트 stdout/stderr 마지막 줄)를 /api/ingest-status 에 그대로
+# 보여줘도 안전한 매체만 여기 넣는다. Meta 처럼 access_token 을 URL 에 붙이는
+# 매체는 에러 문구에 토큰이 섞일 수 있어 넣지 않는다(REQUIRED_ENV 옆 주석 참고).
+# Appier/Inmobi 는 구글 서비스 계정 OAuth 실패만 나오므로(응답 본문은 구글의
+# 일반적인 OAuth 에러이지 우리 비밀키 값이 아니다) 노출해도 된다 — 마케터가
+# kubectl 없이도 원인을 볼 수 있게 하려고 추가했다.
+SAFE_TO_SHOW_OUTPUT = {"appier", "inmobi"}
+
 # 스크립트가 결과를 쓰는 위치. 스크립트를 수정하지 않으므로 이쪽이 알고 있어야 한다.
 #   fetch-meta/taboola/rtbhouse/reward → __dirname/../backend/data
 #   fetch-criteo/asa/google-ads        → __dirname
@@ -153,24 +161,46 @@ def _collect_one(source: str) -> bool:
     except Exception as e:
         return _finish(f"준비 실패: {e}")
 
+    def _tail(text: str | None) -> str:
+        # 스크립트가 console.error('...:', e) 로 Error 객체를 찍으면 스택트레이스가
+        # 줄줄이 딸려온다 — 실제 메시지는 항상 첫 줄이라 마지막 줄이 아니라 첫 줄을 쓴다.
+        if not text:
+            return ""
+        lines = [ln.strip() for ln in text.strip().splitlines() if ln.strip()]
+        return lines[0][:200] if lines else ""
+
     print(f"[수집] {source} 시작 — node scripts/{script}", flush=True)
     try:
-        rc = subprocess.run(
+        result = subprocess.run(
             ["node", str(SCRIPT_DIR / script)],
             cwd=str(SCRIPT_DIR),
             timeout=INGEST_TIMEOUT_SEC,
-        ).returncode
-    except subprocess.TimeoutExpired:
+            capture_output=True,
+            text=True,
+        )
+        rc = result.returncode
+        # capture_output 은 자식 출력을 부모 stdout 으로 자동으로 흘려보내지
+        # 않는다 — 지금까지처럼 파드 로그에서 볼 수 있으려면 직접 찍어야 한다.
+        if result.stdout:
+            print(result.stdout, end="" if result.stdout.endswith("\n") else "\n", flush=True)
+        if result.stderr:
+            print(result.stderr, end="" if result.stderr.endswith("\n") else "\n", flush=True)
+    except subprocess.TimeoutExpired as e:
+        if source in SAFE_TO_SHOW_OUTPUT:
+            detail = _tail(getattr(e, "stderr", None)) or _tail(getattr(e, "stdout", None))
+            return _finish(f"시간초과 ({INGEST_TIMEOUT_SEC}초)" + (f" — {detail}" if detail else ""))
         return _finish(f"시간초과 ({INGEST_TIMEOUT_SEC}초)")
     except Exception as e:
         return _finish(f"오류: {type(e).__name__}: {e}")
 
     if rc != 0:
-        return _finish(f"exit {rc}")
+        detail = _tail(result.stderr) or _tail(result.stdout) if source in SAFE_TO_SHOW_OUTPUT else ""
+        return _finish(f"exit {rc}" + (f" — {detail}" if detail else ""))
     if not out_path.exists():
         # exit 0 인데 파일이 없으면 스크립트가 조용히 건너뛴 경우다
         # (예: 해당 매체 시크릿 미등록 → 스킵).
-        return _finish("산출물 없음")
+        detail = _tail(result.stdout) if source in SAFE_TO_SHOW_OUTPUT else ""
+        return _finish("산출물 없음" + (f" — {detail}" if detail else ""))
 
     # 여기서만 PVC 를 건드린다. 검증에 통과한 회차만 교체한다.
     try:
