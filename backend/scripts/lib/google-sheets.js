@@ -38,6 +38,16 @@ function normalizePrivateKey(raw) {
   return key.trim();
 }
 
+// 실제 키 내용(base64 본문)은 절대 담지 않는다 — 길이·마커 유무·줄바꿈 개수 같은
+// "모양"만 안전하게 보여준다. /api/ingest-status 는 인증 없이 열리는 엔드포인트라
+// 여기서도 값 자체는 한 글자도 노출하면 안 된다.
+function _keyShape(key) {
+  const firstLine = (key.split('\n')[0] || '').slice(0, 40);
+  return `len=${key.length} 줄바꿈=${(key.match(/\n/g) || []).length}개 ` +
+    `CR포함=${key.includes('\r')}` +
+    `${firstLine ? ` 첫줄="${firstLine}"` : ''}`;
+}
+
 async function getAccessToken() {
   const email = process.env.GOOGLE_SHEETS_CLIENT_EMAIL;
   const rawKey = process.env.GOOGLE_SHEETS_PRIVATE_KEY;
@@ -48,21 +58,27 @@ async function getAccessToken() {
   if (!privateKey.includes('BEGIN') || !privateKey.includes('PRIVATE KEY')) {
     throw new Error(
       'GOOGLE_SHEETS_PRIVATE_KEY 형식이 올바르지 않습니다(-----BEGIN PRIVATE KEY----- 로 시작해야 함). ' +
-      '서비스 계정 JSON 키 파일의 private_key 필드 값을 그대로(따옴표·JSON 전체 말고 값만) 넣었는지 확인하세요.'
+      '서비스 계정 JSON 키 파일의 private_key 필드 값을 그대로(따옴표·JSON 전체 말고 값만) 넣었는지 확인하세요. ' +
+      `[${_keyShape(privateKey)}]`
     );
   }
   const now = Math.floor(Date.now() / 1000);
-  const assertion = jwt.sign(
-    {
-      iss: email,
-      scope: 'https://www.googleapis.com/auth/spreadsheets.readonly',
-      aud: 'https://oauth2.googleapis.com/token',
-      iat: now,
-      exp: now + 60 * 5,
-    },
-    privateKey,
-    { algorithm: 'RS256' }
-  );
+  let assertion;
+  try {
+    assertion = jwt.sign(
+      {
+        iss: email,
+        scope: 'https://www.googleapis.com/auth/spreadsheets.readonly',
+        aud: 'https://oauth2.googleapis.com/token',
+        iat: now,
+        exp: now + 60 * 5,
+      },
+      privateKey,
+      { algorithm: 'RS256' }
+    );
+  } catch (e) {
+    throw new Error(`JWT 서명 실패: ${e.message} [${_keyShape(privateKey)}]`);
+  }
 
   const res = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',

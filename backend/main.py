@@ -171,7 +171,7 @@ def _collect_one(source: str) -> bool:
         if not text:
             return ""
         lines = [ln.strip() for ln in text.strip().splitlines() if ln.strip()]
-        return lines[0][:200] if lines else ""
+        return lines[0][:320] if lines else ""
 
     print(f"[수집] {source} 시작 — node scripts/{script}", flush=True)
     try:
