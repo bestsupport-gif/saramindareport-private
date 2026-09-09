@@ -11,6 +11,12 @@
 //     "\n" 문자로 이스케이프돼 들어오는 경우를 대비해 치환한다.
 const jwt = require('jsonwebtoken');
 
+// 요청 하나가 무한정 매달리는 걸 막는다 — 이게 없으면 네트워크가 막혀 있을 때
+// fetch() 가 응답 없이 계속 대기하고, 그 결과 "지금 갱신"이 이 매체에서
+// 영원히 "수집 중"으로 멈춘 것처럼 보인다(백엔드 전체 타임아웃은 30분이라
+// 너무 늦게 끊긴다). 20초면 정상 응답보다 충분히 넉넉하다.
+const FETCH_TIMEOUT_MS = 20_000;
+
 async function getAccessToken() {
   const email = process.env.GOOGLE_SHEETS_CLIENT_EMAIL;
   const rawKey = process.env.GOOGLE_SHEETS_PRIVATE_KEY;
@@ -38,6 +44,9 @@ async function getAccessToken() {
       grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
       assertion,
     }),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  }).catch((e) => {
+    throw new Error(`Google 토큰 발급 요청 실패(네트워크/타임아웃): ${e.message}`);
   });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
@@ -51,7 +60,12 @@ async function getAccessToken() {
 // 골라야 할 때(예: 연월별 RAW 탭) 쓴다.
 async function listSheets(spreadsheetId, token) {
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties(sheetId,title)`;
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  }).catch((e) => {
+    throw new Error(`시트 메타데이터 조회 요청 실패(네트워크/타임아웃): ${e.message}`);
+  });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
     throw new Error(`시트 메타데이터 조회 실패: HTTP ${res.status} ${text.slice(0, 300)}`);
@@ -70,7 +84,12 @@ async function resolveSheetTitle(spreadsheetId, gid, token) {
 async function fetchValuesByTitle(spreadsheetId, title, token, colRange = 'A:J') {
   const range = `'${title.replace(/'/g, "''")}'!${colRange}`;
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(range)}`;
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  }).catch((e) => {
+    throw new Error(`시트 값 조회 요청 실패(${title}, 네트워크/타임아웃): ${e.message}`);
+  });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
     throw new Error(`시트 값 조회 실패(${title}): HTTP ${res.status} ${text.slice(0, 300)}`);

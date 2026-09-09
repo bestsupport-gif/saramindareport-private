@@ -53,7 +53,13 @@ SAFE_TO_SHOW_OUTPUT = {"appier", "inmobi"}
 _LEGACY_OUT = SCRIPT_DIR.parent / "backend" / "data"
 
 # source 키 → (스크립트 파일명, 그 스크립트가 쓰는 산출물 경로)
+# "지금 갱신"은 이 순서대로 하나씩 돈다(9개 순차 실행, 병렬 아님). Appier/Inmobi
+# 를 맨 앞에 둔 이유: 뒤쪽(특히 로그인 방식이라 느리고 가끔 걸리는 RTBHouse)이
+# 오래 걸리면 그것 때문에 이 둘 차례가 한참 뒤로 밀려 "영원히 수집 중"으로
+# 보이는 문제가 있었다 — 디버깅 중인 매체를 먼저 돌려 결과를 빨리 확인한다.
 SCRIPTS = {
+    "appier":     ("fetch-appier.js",     SCRIPT_DIR / "appier.json"),
+    "inmobi":     ("fetch-inmobi.js",     SCRIPT_DIR / "inmobi.json"),
     "meta":       ("fetch-meta.js",       _LEGACY_OUT / "meta.json"),
     "taboola":    ("fetch-taboola.js",    _LEGACY_OUT / "taboola.json"),
     "rtbhouse":   ("fetch-rtbhouse.js",   _LEGACY_OUT / "rtbhouse.json"),
@@ -61,8 +67,6 @@ SCRIPTS = {
     "criteo":     ("fetch-criteo.js",     SCRIPT_DIR / "criteo.json"),
     "asa":        ("fetch-asa.js",        SCRIPT_DIR / "asa.json"),
     "google-ads": ("fetch-google-ads.js", SCRIPT_DIR / "google-ads.json"),
-    "appier":     ("fetch-appier.js",     SCRIPT_DIR / "appier.json"),
-    "inmobi":     ("fetch-inmobi.js",     SCRIPT_DIR / "inmobi.json"),
 }
 SOURCES = set(SCRIPTS)
 
