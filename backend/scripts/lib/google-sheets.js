@@ -17,13 +17,40 @@ const jwt = require('jsonwebtoken');
 // 너무 늦게 끊긴다). 20초면 정상 응답보다 충분히 넉넉하다.
 const FETCH_TIMEOUT_MS = 20_000;
 
+// GOOGLE_SHEETS_PRIVATE_KEY 시크릿을 등록할 때 흔히 생기는 형식 문제를 최대한
+// 스스로 바로잡는다(우리는 실제 값을 볼 수 없어서 사람이 맞게 고쳤는지 확인할
+// 방법이 없다 — 여기서 바로잡히지 않으면 아래에서 알아볼 수 있는 에러를 낸다):
+//   1. 서비스 계정 JSON 키 파일 전체를 통째로 붙여넣은 경우 → private_key 필드만 추출
+//   2. JSON 문자열 값을 따옴표까지 그대로 복사한 경우 → 앞뒤 따옴표 제거
+//   3. K8s/GitHub Secret 에 줄바꿈이 "\n" 두 글자로 이스케이프된 경우 → 실제 줄바꿈으로 치환
+function normalizePrivateKey(raw) {
+  let key = raw.trim();
+  if (key.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(key);
+      if (parsed && typeof parsed.private_key === 'string') key = parsed.private_key.trim();
+    } catch { /* JSON 이 아니면 그냥 원문으로 계속 진행 */ }
+  }
+  if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) {
+    key = key.slice(1, -1).trim();
+  }
+  if (key.includes('\\n')) key = key.replace(/\\n/g, '\n');
+  return key.trim();
+}
+
 async function getAccessToken() {
   const email = process.env.GOOGLE_SHEETS_CLIENT_EMAIL;
   const rawKey = process.env.GOOGLE_SHEETS_PRIVATE_KEY;
   if (!email || !rawKey) {
     throw new Error('GOOGLE_SHEETS_CLIENT_EMAIL / GOOGLE_SHEETS_PRIVATE_KEY 환경변수가 필요합니다.');
   }
-  const privateKey = rawKey.includes('\\n') ? rawKey.replace(/\\n/g, '\n') : rawKey;
+  const privateKey = normalizePrivateKey(rawKey);
+  if (!privateKey.includes('BEGIN') || !privateKey.includes('PRIVATE KEY')) {
+    throw new Error(
+      'GOOGLE_SHEETS_PRIVATE_KEY 형식이 올바르지 않습니다(-----BEGIN PRIVATE KEY----- 로 시작해야 함). ' +
+      '서비스 계정 JSON 키 파일의 private_key 필드 값을 그대로(따옴표·JSON 전체 말고 값만) 넣었는지 확인하세요.'
+    );
+  }
   const now = Math.floor(Date.now() / 1000);
   const assertion = jwt.sign(
     {
