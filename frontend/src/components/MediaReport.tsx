@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { fetchReport, type ReportData, type ReportRow } from "#/lib/api"
 import {
-  aggregateMetrics, fmtMetric, loadImageOverrides, loadSavedState, persistState,
+  MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmtMetric, loadImageOverrides, loadSavedState, persistState,
   saveImageOverride, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
@@ -29,13 +29,23 @@ export interface MediaReportConfig {
   liveCampaignsKey: string | null
   defaultBucket: string | null
   metricDefs: MetricDef[]
+  /* DA MMP(에어브릿지) 퍼널 지표를 channel(+objective)로 골라 KPI/일별 표에 같이
+     보여준다(fetch-da-mmp.js 참고). 캠페인/소재별 표는 합치지 않는다 — MMP 쪽
+     "Campaign" 값이 이 매체의 캠페인명과 문자열이 정확히 같은지 확인할 방법이
+     없어서, 잘못 매칭된 캠페인 단위 귀속을 보여주는 대신 기간 합계로만 쓴다. */
+  mmpMerge?: { channel: string; objective?: string }
 }
 
 export function MediaReport({ config }: { config: MediaReportConfig }) {
-  const { prefix, source, title, desc, logo, logoScale, liveCampaignsKey, defaultBucket, metricDefs } = config
+  const { prefix, source, title, desc, logo, logoScale, liveCampaignsKey, defaultBucket, metricDefs, mmpMerge } = config
+  const effectiveMetricDefs = useMemo(
+    () => (mmpMerge ? [...metricDefs, ...MMP_FUNNEL_METRIC_DEFS] : metricDefs),
+    [metricDefs, mmpMerge],
+  )
 
   const { start, end } = useGlobalDateRange() // 기간은 화면 우상단에서 전역으로 고른다
   const [data, setData] = useState<ReportData | null>(null)
+  const [mmpRows, setMmpRows] = useState<ReportRow[]>([])
   const [status, setStatus] = useState<{ ok: boolean; text: string }>({ ok: false, text: "데이터 불러오는 중..." })
   const [campaignFilters, setCampaignFilters] = useState<string[]>([])
   const [creativeExcluded, setCreativeExcluded] = useState<Set<string>>(new Set())
@@ -65,10 +75,25 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   )
   useEffect(() => {
     let cancelled = false
-    fetchReport(source)
-      .then((d) => {
+    // MMP 는 "있으면 좋은" 보조 소스다 — 실패해도 매체 자체 데이터 표시를 막지 않는다.
+    const mmpPromise = mmpMerge
+      ? fetchReport("da-mmp").catch(() => ({ updatedAt: "", rows: [] as ReportRow[] }))
+      : Promise.resolve({ updatedAt: "", rows: [] as ReportRow[] })
+    Promise.all([fetchReport(source), mmpPromise])
+      .then(([d, mmp]) => {
         if (cancelled) return
         setData(d)
+        if (mmpMerge) {
+          const filtered = (mmp.rows || [])
+            .filter((r) => String(r.channel ?? "").toLowerCase() === mmpMerge.channel.toLowerCase())
+            .filter((r) => !mmpMerge.objective || String(r.objective ?? "").toLowerCase() === mmpMerge.objective!.toLowerCase())
+            .map((r) => {
+              const o: ReportRow = { ...r }
+              MMP_FUNNEL_METRIC_DEFS.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
+              return o
+            })
+          setMmpRows(filtered)
+        }
         const dRows = d.rows
         const live = liveCampaignsKey && d.liveCampaignsByBucket ? d.liveCampaignsByBucket[liveCampaignsKey] || [] : []
         if (!dRows.length && !live.length) {
@@ -89,7 +114,10 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         if (!cancelled) setStatus({ ok: false, text: "⚠ 아직 수집된 데이터가 없습니다 (GitHub Actions 실행 필요)" })
       })
     return () => { cancelled = true }
-  }, [source, prefix, liveCampaignsKey, defaultBucket])
+    // config 는 라우트별 상수라 매 렌더마다 새 객체 참조라도 안전하다 — mmpMerge
+    // 자체가 아니라 그 안의 원시값(channel/objective)만 의존성에 넣어 다크모드
+    // 토글 같은 무관한 리렌더로 불필요하게 재요청되는 걸 막는다.
+  }, [source, prefix, liveCampaignsKey, defaultBucket, mmpMerge?.channel, mmpMerge?.objective])
 
   const persist = (cf: string[]) => persistState(prefix, { campaignFilters: cf })
 
@@ -104,7 +132,19 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     [rows, start, end, campaignFilters],
   )
 
-  const totals = useMemo(() => aggregateMetrics(filtered, metricDefs), [filtered, metricDefs])
+  // MMP 는 기간으로만 거른다(캠페인 선택으로는 안 거른다) — MMP 쪽 "Campaign"
+  // 값이 이 매체의 실제 캠페인명과 문자열 단위로 일치한다는 보장이 없어서,
+  // 캠페인을 좁혀도 MMP 합계가 조용히 0이 되는 것보다는 기간 전체 합계를
+  // 그대로 보여주는 쪽이 안전하다.
+  const mmpFiltered = useMemo(
+    () => mmpRows.filter((r) => (!start || r.date >= start) && (!end || r.date <= end)),
+    [mmpRows, start, end],
+  )
+
+  const totals = useMemo(
+    () => aggregateMetrics([...filtered, ...mmpFiltered], effectiveMetricDefs),
+    [filtered, mmpFiltered, effectiveMetricDefs],
+  )
 
   const campaignList = useMemo(() => {
     const map = new Map<string, ReportRow[]>()
@@ -161,11 +201,24 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
 
   /* ---------- 일별 성과 ---------- */
   const dailyList = useMemo(() => {
-    const dates = [...new Set(filtered.map((r) => r.date))].sort()
-    return dates.map((d) => ({ date: d, ...aggregateMetrics(filtered.filter((r) => r.date === d), metricDefs) }))
-  }, [filtered, metricDefs])
+    const dates = [...new Set([...filtered.map((r) => r.date), ...mmpFiltered.map((r) => r.date)])].sort()
+    return dates.map((d) => ({
+      date: d,
+      ...aggregateMetrics(
+        [...filtered.filter((r) => r.date === d), ...mmpFiltered.filter((r) => r.date === d)],
+        effectiveMetricDefs,
+      ),
+    }))
+  }, [filtered, mmpFiltered, effectiveMetricDefs])
 
   const metricColumns: Column<Record<string, any>>[] = metricDefs.map((m) => ({
+    key: m.key,
+    label: m.label,
+    render: (row) => fmtMetric(row[m.key], m),
+  }))
+  // 일별 표/KPI/차트에만 쓴다 — 캠페인·소재별 표는 MMP 귀속을 보장 못 해 media
+  // 전용 metricColumns 를 그대로 쓴다.
+  const extendedMetricColumns: Column<Record<string, any>>[] = effectiveMetricDefs.map((m) => ({
     key: m.key,
     label: m.label,
     render: (row) => fmtMetric(row[m.key], m),
@@ -197,7 +250,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         </div>
       </Card>
 
-      <KpiCards metricDefs={metricDefs} totals={totals} />
+      <KpiCards metricDefs={effectiveMetricDefs} totals={totals} />
 
       <SectionRow title="캠페인별 성과" hint="선택한 기간·캠페인 기준, 헤더 클릭으로 정렬" />
       <Card className="mb-6 px-0 py-2">
@@ -270,13 +323,14 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         />
       </Card>
 
-      <SectionRow title="일별 성과" hint="선택한 기간·캠페인 기준" />
+      <SectionRow title="일별 성과"
+        hint={mmpMerge ? "선택한 기간 기준 (MMP 퍼널은 캠페인 선택과 무관하게 기간 전체 합계)" : "선택한 기간·캠페인 기준"} />
       <Card className="mb-4">
-        <DailyChart data={dailyList} metricDefs={metricDefs} />
+        <DailyChart data={dailyList} metricDefs={effectiveMetricDefs} />
       </Card>
       <Card className="px-0 py-2">
         <SortableTable
-          columns={[{ key: "date", label: "날짜" }, ...metricColumns]}
+          columns={[{ key: "date", label: "날짜" }, ...extendedMetricColumns]}
           rows={dailyList}
           rowKey={(r) => String(r.date)}
         />

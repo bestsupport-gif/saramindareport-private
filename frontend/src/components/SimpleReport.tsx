@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { fetchReport, type ReportRow, type ReportSource } from "#/lib/api"
 import {
-  aggregateMetrics, fmtMetric, loadSavedState, persistState, sortList,
+  MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmtMetric, loadSavedState, persistState, sortList,
   type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
@@ -30,11 +30,22 @@ export interface SimpleReportConfig {
   rowFilter?: (r: ReportRow) => boolean
   statusPrefix?: string
   emptyText: string
+  /* DA MMP(에어브릿지) 퍼널 지표를 이 매체의 channel 값으로 골라 같이 보여준다
+     (fetch-da-mmp.js 참고). 매체 자체 수집이 비어 있어도 MMP 쪽만 있으면 화면에
+     나온다 — "아직 수집된 데이터가 없습니다" 는 매체 소스 기준으로만 판단한다. */
+  mmpMerge?: { channel: string }
 }
 
 export function SimpleReport({ config }: { config: SimpleReportConfig }) {
-  const { prefix, source, title, badge, desc, logo, logoScale, metricDefs, dimension, dimensionUi, rowFilter, statusPrefix, emptyText } = config
+  const {
+    prefix, source, title, badge, desc, logo, logoScale, metricDefs, dimension, dimensionUi,
+    rowFilter, statusPrefix, emptyText, mmpMerge,
+  } = config
   const isMultiSelect = dimensionUi === "multiselect"
+  const effectiveMetricDefs = useMemo(
+    () => (mmpMerge ? [...metricDefs, ...MMP_FUNNEL_METRIC_DEFS] : metricDefs),
+    [metricDefs, mmpMerge],
+  )
   const { start, end } = useGlobalDateRange() // 기간은 화면 우상단에서 전역으로 고른다
 
   const [rows, setRows] = useState<ReportRow[]>([])
@@ -49,9 +60,23 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
 
   useEffect(() => {
     let cancelled = false
-    fetchReport(source)
-      .then((d) => {
+    // MMP 는 "있으면 좋은" 보조 소스다 — 아직 안 돌았거나 실패해도 매체 자체
+    // 데이터 표시를 막으면 안 되므로 실패를 삼키고 빈 배열로 취급한다.
+    const mmpPromise = mmpMerge
+      ? fetchReport("da-mmp").catch(() => ({ updatedAt: "", rows: [] as ReportRow[] }))
+      : Promise.resolve({ updatedAt: "", rows: [] as ReportRow[] })
+    Promise.all([fetchReport(source), mmpPromise])
+      .then(([d, mmp]) => {
         if (cancelled) return
+        const mmpRows = mmpMerge
+          ? (mmp.rows || [])
+              .filter((r) => String(r.channel ?? "").toLowerCase() === mmpMerge.channel.toLowerCase())
+              .map((r) => {
+                const o: ReportRow = { ...r }
+                MMP_FUNNEL_METRIC_DEFS.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
+                return o
+              })
+          : []
         const filteredRows = (d.rows || [])
           .filter((r) => (rowFilter ? rowFilter(r) : true))
           .map((r) => {
@@ -59,6 +84,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
             metricDefs.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
             return o
           })
+          .concat(mmpRows)
         if (!filteredRows.length) {
           setStatus({ ok: false, text: emptyText })
           return
@@ -107,9 +133,9 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     [rows, start, end, excluded, campaignFilters, isMultiSelect, dimension],
   )
 
-  const totals = useMemo(() => aggregateMetrics(filtered, metricDefs), [filtered, metricDefs])
+  const totals = useMemo(() => aggregateMetrics(filtered, effectiveMetricDefs), [filtered, effectiveMetricDefs])
 
-  const metricColumns: Column<Record<string, any>>[] = metricDefs.map((m) => ({
+  const metricColumns: Column<Record<string, any>>[] = effectiveMetricDefs.map((m) => ({
     key: m.key,
     label: m.label,
     render: (row) => fmtMetric(row[m.key], m),
@@ -123,15 +149,15 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       if (!map.has(v)) map.set(v, [])
       map.get(v)!.push(r)
     })
-    const list = Array.from(map.entries()).map(([v, rs]) => ({ [dimension.key]: v, ...aggregateMetrics(rs, metricDefs) }))
+    const list = Array.from(map.entries()).map(([v, rs]) => ({ [dimension.key]: v, ...aggregateMetrics(rs, effectiveMetricDefs) }))
     return sortList(list, dimSort)
-  }, [filtered, dimension, metricDefs, dimSort])
+  }, [filtered, dimension, effectiveMetricDefs, dimSort])
 
   const dailyList = useMemo(() => {
     const dates = [...new Set(filtered.map((r) => r.date))].sort()
-    const list = dates.map((d) => ({ date: d, ...aggregateMetrics(filtered.filter((r) => r.date === d), metricDefs) }))
+    const list = dates.map((d) => ({ date: d, ...aggregateMetrics(filtered.filter((r) => r.date === d), effectiveMetricDefs) }))
     return sortList(list, dailySort)
-  }, [filtered, metricDefs, dailySort])
+  }, [filtered, effectiveMetricDefs, dailySort])
 
   const chartData = useMemo(() => dailyList.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), [dailyList])
 
@@ -183,7 +209,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         </div>
       </Card>
 
-      <KpiCards metricDefs={metricDefs} totals={totals} />
+      <KpiCards metricDefs={effectiveMetricDefs} totals={totals} />
 
       {dimension && (
         <>
@@ -202,7 +228,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
 
       <SectionRow title="일별 성과" hint={dimension ? `선택한 기간·${dimension.label} 기준` : "선택한 기간 기준, 헤더 클릭으로 정렬"} />
       <Card className="mb-4">
-        <DailyChart data={chartData} metricDefs={metricDefs} />
+        <DailyChart data={chartData} metricDefs={effectiveMetricDefs} />
       </Card>
       <Card className="px-0 py-2">
         <SortableTable

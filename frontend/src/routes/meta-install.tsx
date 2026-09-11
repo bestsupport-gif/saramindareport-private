@@ -15,6 +15,8 @@ export const Route = createFileRoute("/meta-install")({
         liveCampaignsKey: "install",
         defaultBucket: "install",
         metricDefs: STANDARD_METRIC_DEFS,
+        // ⚠ meta-store.tsx 와 같은 가정 — 확인 못 했다.
+        mmpMerge: { channel: "buzzscreen", objective: "install" },
       }}
     />
   ),

@@ -65,6 +65,28 @@ export const COST_METRIC_DEFS: MetricDef[] = [
   { key: "cost", label: "비용", unit: "원", color: "#3E9A63", raw: true },
 ]
 
+// DA MMP(에어브릿지) 퍼널 지표 — fetch-da-mmp.js 가 만드는 필드명과 1:1.
+// Meta/Criteo/Appier/Inmobi/RTBH 탭에서 매체 자체 지표(위 COST_METRIC_DEFS 등)
+// 뒤에 이어 붙여 KPI/표에 같이 보여준다(SimpleReport/MediaReport 의 mmpMerge).
+export const MMP_FUNNEL_METRIC_DEFS: MetricDef[] = [
+  { key: "totalOpens", label: "Total Opens(App+Web)", unit: "건", color: "#E4609B", raw: true },
+  { key: "uniqueUsers", label: "Unique 유저 수(App)", unit: "건", color: "#8B5CF6", raw: true },
+  { key: "install", label: "Install(+SKAN)", unit: "건", color: "#F59E0B", raw: true },
+  { key: "login", label: "로그인(App+Web)", unit: "건", color: "#10B981", raw: true },
+  { key: "signup", label: "회원가입(+SKAN)", unit: "건", color: "#3B82F6", raw: true },
+  { key: "applyCompleted", label: "지원완료(App+Web)", unit: "건", color: "#EC4899", raw: true },
+  { key: "resumeReg", label: "이력서등록(+SKAN)", unit: "건", color: "#14B8A6", raw: true },
+  { key: "onboardingCompleted", label: "온보딩완료(App+Web)", unit: "건", color: "#6366F1", raw: true },
+  { key: "uninstalls", label: "삭제(App)", unit: "건", color: "#EF4444", raw: true },
+  { key: "signDelete", label: "회원탈퇴(App)", unit: "건", color: "#64748B", raw: true },
+  { key: "skanDedupInstall", label: "SKAN dedup Install", unit: "건", color: "#0891B2", raw: true },
+  { key: "skanResumeReg", label: "SKAN 이력서등록", unit: "건", color: "#A855F7", raw: true },
+  { key: "skanEasyProfile", label: "SKAN 간편프로필", unit: "건", color: "#D97706", raw: true },
+  { key: "fortuneCounselTry", label: "운세상담시도(App+Web)", unit: "건", color: "#059669", raw: true },
+  { key: "purchaseCompleted", label: "구매완료(App+Web)", unit: "건", color: "#DB2777", raw: true },
+  { key: "purchaseAmount", label: "구매액(App+Web)", unit: "원", color: "#4338CA", raw: true },
+]
+
 // 매체마다 지출/클릭/노출 필드명이 다르다(spend vs cost, clicks vs click, impressions
 // vs impression). CPI/DA 카테고리 합계처럼 여러 매체를 한 번에 더할 때 공통 이름으로
 // 맞추는 용도 — Summary 페이지와 그룹 합계 페이지가 같이 쓴다.

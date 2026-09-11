@@ -15,6 +15,10 @@ export const Route = createFileRoute("/meta-store")({
         liveCampaignsKey: "store",
         defaultBucket: "store",
         metricDefs: STANDARD_METRIC_DEFS,
+        // ⚠ MMP_DA 시트에서 Meta 의 Channel 값이 "meta"가 아니라 "buzzscreen"으로
+        // 적재된다는 힌트가 있었다(요청 원문의 제외 규칙 설명 참고) — 확인 못 했다.
+        // objective 로 스토어/Install 버킷을 가른다(정확한 문자열도 가정).
+        mmpMerge: { channel: "buzzscreen", objective: "store" },
       }}
     />
   ),

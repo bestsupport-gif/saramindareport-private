@@ -175,4 +175,38 @@ function parseDateKey(v) {
   return null;
 }
 
-module.exports = { fetchSheetValuesByGid, fetchSheetValuesByTitlePattern, parseDateKey };
+// gid 힌트를 1순위로 쓰되(사람이 브라우저 주소창에서 본 gid — 대체로 맞다),
+// 그 gid 를 가진 탭이 지금은 없으면(탭이 재생성돼 gid 가 바뀐 Appier 사고 패턴)
+// 이름 패턴으로 대체 탐색한다. 둘 다 실패하면 전체 탭 목록을 에러에 그대로
+// 담아 — 사람이 다음에 바로 고칠 수 있게 한다(gid 를 맹신하지 않으면서도,
+// 힌트가 여전히 유효한 흔한 경우엔 이름 패턴보다 더 정확하다).
+async function fetchSheetValuesByGidOrTitlePattern(spreadsheetId, gidHint, titlePattern, colRange = 'A:J') {
+  const token = await getAccessToken();
+  const sheets = await listSheets(spreadsheetId, token);
+  const allTitles = sheets.map((s) => s.title);
+
+  let target = gidHint != null ? sheets.find((s) => String(s.gid) === String(gidHint)) : null;
+  if (!target) {
+    const matched = sheets.filter((s) => titlePattern.test(s.title));
+    if (matched.length === 1) {
+      target = matched[0];
+    } else if (matched.length > 1) {
+      throw new Error(
+        `이름 패턴(${titlePattern})에 여러 탭이 일치합니다: ${matched.map((s) => s.title).join(', ')} ` +
+        `(전체 탭: ${allTitles.join(', ')})`
+      );
+    }
+  }
+  if (!target) {
+    throw new Error(
+      `gid=${gidHint} 도, 이름 패턴(${titlePattern})도 일치하는 탭을 찾지 못했습니다. ` +
+      `전체 탭 목록: ${allTitles.join(', ')}`
+    );
+  }
+  const values = await fetchValuesByTitle(spreadsheetId, target.title, token, colRange);
+  return { title: target.title, gid: target.gid, allTitles, values };
+}
+
+module.exports = {
+  fetchSheetValuesByGid, fetchSheetValuesByTitlePattern, fetchSheetValuesByGidOrTitlePattern, parseDateKey,
+};
