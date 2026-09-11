@@ -85,16 +85,24 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       .then(([d, mmp]) => {
         if (cancelled) return
         setData(d)
+        // MMP 병합은 보조 기능이다 — 여기서 뭔가 터져도 이미 setData 된 매체
+        // 데이터 표시를 막으면 안 되므로 이 블록만 try/catch 로 격리한다.
+        // 바깥 catch 로 새면 전체가 에러 상태로 덮여 매체 데이터까지 안
+        // 보이는 회귀가 생긴다.
         if (mmpMerge) {
-          const filtered = (mmp.rows || [])
-            .filter((r) => String(r.channel ?? "").toLowerCase() === mmpMerge.channel.toLowerCase())
-            .filter((r) => !mmpMerge.objective || String(r.objective ?? "").toLowerCase() === mmpMerge.objective!.toLowerCase())
-            .map((r) => {
-              const o: ReportRow = { ...r }
-              MMP_FUNNEL_METRIC_DEFS.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
-              return o
-            })
-          setMmpRows(filtered)
+          try {
+            const filtered = (mmp.rows || [])
+              .filter((r) => String(r.channel ?? "").toLowerCase() === mmpMerge.channel.toLowerCase())
+              .filter((r) => !mmpMerge.objective || String(r.objective ?? "").toLowerCase() === mmpMerge.objective!.toLowerCase())
+              .map((r) => {
+                const o: ReportRow = { ...r }
+                MMP_FUNNEL_METRIC_DEFS.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
+                return o
+              })
+            setMmpRows(filtered)
+          } catch (e) {
+            console.error("MMP 병합 실패 — 매체 데이터는 정상 표시하고 MMP 열만 비웁니다:", e)
+          }
         }
         const dRows = d.rows
         const live = liveCampaignsKey && d.liveCampaignsByBucket ? d.liveCampaignsByBucket[liveCampaignsKey] || [] : []

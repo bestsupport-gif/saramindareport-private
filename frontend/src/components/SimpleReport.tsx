@@ -104,8 +104,15 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     Promise.all([primaryPromise, mmpPromise])
       .then(([d, mmp]) => {
         if (cancelled) return
-        const mmpRows: ReportRow[] = mmpMerge
-          ? (mmp.rows || []).flatMap((r) => {
+        // MMP 병합은 "있으면 좋은" 보조 기능이다 — 여기서 예상 못 한 모양의
+        // 데이터를 만나 뭔가 터지더라도, 이미 정상적으로 받아온 매체 데이터(d)
+        // 표시까지 같이 막으면 안 된다. try/catch 로 이 블록만 격리한다(실패 시
+        // MMP 열만 없이 정상 진행) — 바깥 catch 로 새면 전체가 emptyText 로
+        // 덮여 매체 데이터까지 안 보이는 회귀가 생긴다.
+        let mmpRows: ReportRow[] = []
+        if (mmpMerge) {
+          try {
+            mmpRows = (mmp.rows || []).flatMap((r) => {
               const raw = String(r.channel ?? "").toLowerCase()
               const hit = mmpMerge.map.find((e) => e.match.some((m) => m.toLowerCase() === raw))
               if (!hit) return []
@@ -113,7 +120,10 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
               mmpMetricDefs.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
               return [o]
             })
-          : []
+          } catch (e) {
+            console.error("MMP 병합 실패 — 매체 데이터는 정상 표시하고 MMP 열만 비웁니다:", e)
+          }
+        }
         const filteredRows = (d.rows || [])
           .filter((r) => (rowFilter ? rowFilter(r) : true))
           .map((r) => {
