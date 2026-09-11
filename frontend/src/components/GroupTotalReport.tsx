@@ -1,0 +1,199 @@
+// CPI/DA 카테고리 합계 — 사이드바 그룹 헤더(CPI/DA)를 눌렀을 때 그 그룹 하위
+// 매체 전부를 합산해서 보여준다. 매체마다 필드명이 달라서(spend vs cost 등)
+// lib/report 의 normalizeCommonRow 로 공통 지표(지출·클릭·노출)로 맞춘 뒤 더한다.
+import { useEffect, useMemo, useState } from "react"
+import { fetchReport, type ReportRow, type ReportSource } from "#/lib/api"
+import {
+  findSpendUnit, fmt, normalizeCommonRow, sortList, type MetricDef, type SortState,
+} from "#/lib/report"
+import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
+import { Card, KpiCards, SectionRow, StatusPill, TopBar } from "#/components/ui"
+import { SortableTable, type Column } from "#/components/SortableTable"
+import { DailyChart } from "#/components/DailyChart"
+
+export interface GroupMediaSpec {
+  source: ReportSource
+  label: string
+  icon: string
+  metricDefs: MetricDef[] // 이 매체 고유 지표 정의 — 지출 단위(원/달러)를 여기서 읽는다
+  rowFilter?: (r: ReportRow) => boolean
+}
+
+export interface GroupTotalConfig {
+  title: string
+  badge: "CPI" | "DA"
+  media: GroupMediaSpec[]
+  // true(DA): 매체 통화가 전부 같아서(원화) 지출을 하나로 더한 총합 KPI 를 보여준다.
+  // false(CPI): 달러/원이 섞여 있어 지출은 매체별 표에서만 각자 단위로 보여주고
+  // 상단 KPI 에서는 합산하지 않는다(다른 통화를 더하면 숫자가 의미 없어진다).
+  blendSpend: boolean
+}
+
+const CLICKS_IMPRESSIONS_DEFS: MetricDef[] = [
+  { key: "clicks", label: "클릭", unit: "건", color: "#BB240A", raw: true },
+  { key: "impressions", label: "노출", unit: "건", color: "#0EA5B7", raw: true },
+]
+
+export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
+  const { title, badge, media, blendSpend } = config
+  const { start, end } = useGlobalDateRange()
+
+  const [loading, setLoading] = useState(true)
+  const [perMedia, setPerMedia] = useState<{ spec: GroupMediaSpec; rows: ReportRow[]; ok: boolean }[]>([])
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null)
+  const [mediaSort, setMediaSort] = useState<SortState>({ key: "spend", dir: "desc" })
+
+  useEffect(() => {
+    let cancelled = false
+    async function load() {
+      const results = await Promise.allSettled(media.map((m) => fetchReport(m.source)))
+      if (cancelled) return
+      let latest: string | null = null
+      const next = results.map((result, idx) => {
+        const spec = media[idx]
+        if (result.status !== "fulfilled") return { spec, rows: [], ok: false }
+        const data = result.value
+        if (data.updatedAt && (!latest || data.updatedAt > latest)) latest = data.updatedAt
+        const rows = (data.rows || []).filter((r) => (spec.rowFilter ? spec.rowFilter(r) : true))
+        return { spec, rows, ok: true }
+      })
+      setPerMedia(next)
+      setUpdatedAt(latest)
+      setLoading(false)
+    }
+    load()
+    return () => { cancelled = true }
+    // eslint 없음 — media 는 라우트별 상수
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const filteredPerMedia = useMemo(
+    () => perMedia.map((m) => ({
+      ...m,
+      rows: m.rows.filter((r) => (!start || r.date >= start) && (!end || r.date <= end)),
+    })),
+    [perMedia, start, end],
+  )
+
+  const connectedCount = filteredPerMedia.filter((m) => m.ok).length
+  const disconnected = useMemo(() => filteredPerMedia.filter((m) => !m.ok), [filteredPerMedia])
+
+  const mediaList = useMemo(() => {
+    const list = filteredPerMedia.filter((m) => m.ok).map(({ spec, rows }) => {
+      const common = rows.map(normalizeCommonRow)
+      const totals = common.reduce(
+        (acc, r) => ({ spend: acc.spend + r.spend, clicks: acc.clicks + r.clicks, impressions: acc.impressions + r.impressions }),
+        { spend: 0, clicks: 0, impressions: 0 },
+      )
+      return {
+        label: spec.label,
+        icon: spec.icon,
+        spend: totals.spend,
+        spendUnit: findSpendUnit(spec.metricDefs),
+        clicks: totals.clicks,
+        impressions: totals.impressions,
+        ctr: totals.impressions ? (totals.clicks / totals.impressions) * 100 : 0,
+      }
+    })
+    return sortList(list, mediaSort)
+  }, [filteredPerMedia, mediaSort])
+
+  const combinedTotals = useMemo(() => {
+    const allCommon = filteredPerMedia.filter((m) => m.ok).flatMap((m) => m.rows.map(normalizeCommonRow))
+    return allCommon.reduce(
+      (acc, r) => ({ spend: acc.spend + r.spend, clicks: acc.clicks + r.clicks, impressions: acc.impressions + r.impressions }),
+      { spend: 0, clicks: 0, impressions: 0 },
+    )
+  }, [filteredPerMedia])
+
+  const dailyList = useMemo(() => {
+    const allCommon = filteredPerMedia.filter((m) => m.ok).flatMap((m) => m.rows.map(normalizeCommonRow))
+    const dates = [...new Set(allCommon.map((r) => r.date))].filter(Boolean).sort()
+    return dates.map((d) => {
+      const dayRows = allCommon.filter((r) => r.date === d)
+      return {
+        date: d,
+        clicks: dayRows.reduce((s, r) => s + r.clicks, 0),
+        impressions: dayRows.reduce((s, r) => s + r.impressions, 0),
+      }
+    })
+  }, [filteredPerMedia])
+
+  const kpiMetricDefs: MetricDef[] = blendSpend
+    ? [
+      { key: "spend", label: "지출", unit: findSpendUnit(media[0]?.metricDefs ?? []), color: "#322470", raw: true },
+      ...CLICKS_IMPRESSIONS_DEFS,
+    ]
+    : CLICKS_IMPRESSIONS_DEFS
+
+  const mediaColumns: Column<Record<string, any>>[] = [
+    { key: "label", label: "매체", sortable: false, render: (r) => <span>{r.icon} {r.label}</span> },
+    { key: "spend", label: "지출", render: (r) => `${fmt(r.spend)} ${r.spendUnit}` },
+    { key: "clicks", label: "클릭 (건)", render: (r) => fmt(r.clicks) },
+    { key: "impressions", label: "노출 (건)", render: (r) => fmt(r.impressions) },
+    { key: "ctr", label: "CTR (%)", render: (r) => r.ctr.toFixed(2) },
+  ]
+
+  const toggleSort = (key: string) => {
+    setMediaSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "desc" }))
+  }
+
+  return (
+    <section>
+      <TopBar
+        title={title}
+        badge={badge}
+        desc=""
+        right={!loading && connectedCount > 0 ? (
+          <StatusPill ok>
+            {`연동된 매체 ${connectedCount}/${media.length}개${updatedAt ? ` · 최신 갱신 ${new Date(updatedAt).toLocaleString("ko-KR")}` : ""}`}
+          </StatusPill>
+        ) : null}
+      />
+
+      <Card className="mb-4">
+        <GlobalDateRangeControl />
+      </Card>
+
+      <KpiCards metricDefs={kpiMetricDefs} totals={combinedTotals} />
+      {!blendSpend && (
+        <div className="mb-6 -mt-3 text-[11.5px] text-ink-faint">
+          ⓘ 매체별 통화가 달라(ASA는 달러, Google Ads는 원) 지출은 합산하지 않고 아래 표에서 매체별로 표시합니다.
+        </div>
+      )}
+
+      <SectionRow title="전체 일별 추이" hint="선택한 기간·연동된 매체 합산" />
+      <Card className="mb-6">
+        <DailyChart data={dailyList} metricDefs={CLICKS_IMPRESSIONS_DEFS} />
+      </Card>
+
+      <SectionRow title="매체별 요약" hint="선택한 기간 기준, 헤더 클릭으로 정렬" />
+      <Card className="mb-6 px-0 py-2">
+        <SortableTable
+          columns={mediaColumns}
+          rows={mediaList}
+          sort={mediaSort}
+          onSort={toggleSort}
+          rowKey={(r) => String(r.label)}
+        />
+      </Card>
+
+      {disconnected.length > 0 && (
+        <>
+          <SectionRow title="아직 연동되지 않은 매체" />
+          <Card className="mb-4">
+            <div className="flex flex-wrap gap-2">
+              {disconnected.map((m) => (
+                <span
+                  key={m.spec.label}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-3 py-1.5 text-[12px] font-semibold text-ink-faint dark:border-[#243352] dark:bg-[#0C1424]"
+                >
+                  {m.spec.icon} {m.spec.label}
+                </span>
+              ))}
+            </div>
+          </Card>
+        </>
+      )}
+    </section>
+  )
+}

@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppierRouteImport } from './routes/appier'
 import { Route as AsaRouteImport } from './routes/asa'
+import { Route as CpiTotalRouteImport } from './routes/cpi-total'
 import { Route as CriteoRouteImport } from './routes/criteo'
+import { Route as DaTotalRouteImport } from './routes/da-total'
 import { Route as GoogleAdsRouteImport } from './routes/google-ads'
 import { Route as InmobiRouteImport } from './routes/inmobi'
 import { Route as MetaInstallRouteImport } from './routes/meta-install'
@@ -38,9 +40,19 @@ const AsaRoute = AsaRouteImport.update({
   path: '/asa',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CpiTotalRoute = CpiTotalRouteImport.update({
+  id: '/cpi-total',
+  path: '/cpi-total',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CriteoRoute = CriteoRouteImport.update({
   id: '/criteo',
   path: '/criteo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DaTotalRoute = DaTotalRouteImport.update({
+  id: '/da-total',
+  path: '/da-total',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GoogleAdsRoute = GoogleAdsRouteImport.update({
@@ -93,7 +105,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/appier': typeof AppierRoute
   '/asa': typeof AsaRoute
+  '/cpi-total': typeof CpiTotalRoute
   '/criteo': typeof CriteoRoute
+  '/da-total': typeof DaTotalRoute
   '/google-ads': typeof GoogleAdsRoute
   '/inmobi': typeof InmobiRoute
   '/meta-install': typeof MetaInstallRoute
@@ -108,7 +122,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/appier': typeof AppierRoute
   '/asa': typeof AsaRoute
+  '/cpi-total': typeof CpiTotalRoute
   '/criteo': typeof CriteoRoute
+  '/da-total': typeof DaTotalRoute
   '/google-ads': typeof GoogleAdsRoute
   '/inmobi': typeof InmobiRoute
   '/meta-install': typeof MetaInstallRoute
@@ -124,7 +140,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/appier': typeof AppierRoute
   '/asa': typeof AsaRoute
+  '/cpi-total': typeof CpiTotalRoute
   '/criteo': typeof CriteoRoute
+  '/da-total': typeof DaTotalRoute
   '/google-ads': typeof GoogleAdsRoute
   '/inmobi': typeof InmobiRoute
   '/meta-install': typeof MetaInstallRoute
@@ -141,7 +159,9 @@ export interface FileRouteTypes {
     | '/'
     | '/appier'
     | '/asa'
+    | '/cpi-total'
     | '/criteo'
+    | '/da-total'
     | '/google-ads'
     | '/inmobi'
     | '/meta-install'
@@ -156,7 +176,9 @@ export interface FileRouteTypes {
     | '/'
     | '/appier'
     | '/asa'
+    | '/cpi-total'
     | '/criteo'
+    | '/da-total'
     | '/google-ads'
     | '/inmobi'
     | '/meta-install'
@@ -171,7 +193,9 @@ export interface FileRouteTypes {
     | '/'
     | '/appier'
     | '/asa'
+    | '/cpi-total'
     | '/criteo'
+    | '/da-total'
     | '/google-ads'
     | '/inmobi'
     | '/meta-install'
@@ -187,7 +211,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppierRoute: typeof AppierRoute
   AsaRoute: typeof AsaRoute
+  CpiTotalRoute: typeof CpiTotalRoute
   CriteoRoute: typeof CriteoRoute
+  DaTotalRoute: typeof DaTotalRoute
   GoogleAdsRoute: typeof GoogleAdsRoute
   InmobiRoute: typeof InmobiRoute
   MetaInstallRoute: typeof MetaInstallRoute
@@ -222,11 +248,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AsaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cpi-total': {
+      id: '/cpi-total'
+      path: '/cpi-total'
+      fullPath: '/cpi-total'
+      preLoaderRoute: typeof CpiTotalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/criteo': {
       id: '/criteo'
       path: '/criteo'
       fullPath: '/criteo'
       preLoaderRoute: typeof CriteoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/da-total': {
+      id: '/da-total'
+      path: '/da-total'
+      fullPath: '/da-total'
+      preLoaderRoute: typeof DaTotalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/google-ads': {
@@ -299,7 +339,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppierRoute: AppierRoute,
   AsaRoute: AsaRoute,
+  CpiTotalRoute: CpiTotalRoute,
   CriteoRoute: CriteoRoute,
+  DaTotalRoute: DaTotalRoute,
   GoogleAdsRoute: GoogleAdsRoute,
   InmobiRoute: InmobiRoute,
   MetaInstallRoute: MetaInstallRoute,

@@ -76,10 +76,12 @@ export function EmptyState({ icon, title, desc, badge }: { icon: string; title: 
 }
 
 export function TopBar({
-  title, badge, desc, right, logo, logoScale = 1,
+  title, badge, right, logo, logoScale = 1,
 }: {
   title: string
   badge?: "CPI" | "DA"
+  /* 더 이상 화면에 표시하지 않는다(연동 방식 안내 문구 제거 요청) — 라우트 설정에
+     남아 있어도 되지만, 여기서 렌더링만 안 한다. */
   desc: string
   right?: ReactNode
   /* 매체 브랜드 로고 이미지 경로. 있으면 제목 텍스트 대신 로고를 보여준다. */
@@ -108,7 +110,6 @@ export function TopBar({
             </span>
           )}
         </div>
-        <div className="mt-1 text-[13px] text-ink-sub dark:text-[#9EACC9]">{desc}</div>
       </div>
       {right}
     </div>

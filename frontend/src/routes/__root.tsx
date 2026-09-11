@@ -10,7 +10,7 @@ export const Route = createRootRoute({
   component: RootComponent,
 })
 
-const NAV: { group: string; groupBadge?: "CPI" | "DA"; items: { to: string; icon: string; label: string }[] }[] = [
+const NAV: { group: string; groupBadge?: "CPI" | "DA"; groupTo?: string; items: { to: string; icon: string; label: string }[] }[] = [
   {
     group: "현황",
     items: [{ to: "/", icon: "▤", label: "Summary" }],
@@ -18,6 +18,7 @@ const NAV: { group: string; groupBadge?: "CPI" | "DA"; items: { to: string; icon
   {
     group: "CPI",
     groupBadge: "CPI",
+    groupTo: "/cpi-total",
     items: [
       { to: "/asa", icon: "🍎", label: "ASA (Apple Search Ads)" },
       { to: "/google-ads", icon: "🔍", label: "Google Ads" },
@@ -26,6 +27,7 @@ const NAV: { group: string; groupBadge?: "CPI" | "DA"; items: { to: string; icon
   {
     group: "DA",
     groupBadge: "DA",
+    groupTo: "/da-total",
     items: [
       { to: "/meta-store", icon: "📘", label: "Meta(사람인스토어)" },
       { to: "/meta-install", icon: "📘", label: "Meta(Install)" },
@@ -98,9 +100,19 @@ function RootComponent() {
           {NAV.map((g) => (
             <div key={g.group} className="flex flex-row md:flex-col">
               {g.groupBadge ? (
-                <div className={cn("mx-2 mb-2 mt-4 hidden h-[34px] items-center rounded-[10px] bg-primary px-3.5 text-[12px] font-bold text-white md:flex", collapsed && "md:hidden")}>
-                  {g.group}
-                </div>
+                g.groupTo ? (
+                  <Link
+                    to={g.groupTo}
+                    className={cn("mx-2 mb-2 mt-4 hidden h-[34px] items-center rounded-[10px] bg-primary px-3.5 text-[12px] font-bold text-white hover:brightness-110 md:flex", collapsed && "md:hidden")}
+                    activeProps={{ className: "ring-2 ring-white/60" }}
+                  >
+                    {g.group}
+                  </Link>
+                ) : (
+                  <div className={cn("mx-2 mb-2 mt-4 hidden h-[34px] items-center rounded-[10px] bg-primary px-3.5 text-[12px] font-bold text-white md:flex", collapsed && "md:hidden")}>
+                    {g.group}
+                  </div>
+                )
               ) : (
                 <div className={cn("hidden px-3 pb-1.5 pt-3.5 text-[11px] font-semibold uppercase tracking-wider text-ink-faint md:block", collapsed && "md:hidden")}>
                   {g.group}

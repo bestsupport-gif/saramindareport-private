@@ -1,4 +1,6 @@
 // 매체 리포트 공통 로직 — 기존 index.html 의 비즈니스 로직을 그대로 이식
+import { normalizeDate } from "#/lib/api"
+
 export interface MetricDef {
   key: string
   label: string
@@ -62,6 +64,32 @@ export const COST_METRIC_DEFS: MetricDef[] = [
   { key: "action", label: "액션(전환)", unit: "건", color: "#0EA5B7", raw: true },
   { key: "cost", label: "비용", unit: "원", color: "#3E9A63", raw: true },
 ]
+
+// 매체마다 지출/클릭/노출 필드명이 다르다(spend vs cost, clicks vs click, impressions
+// vs impression). CPI/DA 카테고리 합계처럼 여러 매체를 한 번에 더할 때 공통 이름으로
+// 맞추는 용도 — Summary 페이지와 그룹 합계 페이지가 같이 쓴다.
+export interface CommonMetrics {
+  date: string
+  spend: number
+  clicks: number
+  impressions: number
+}
+
+export function normalizeCommonRow(row: Record<string, any>): CommonMetrics {
+  return {
+    date: normalizeDate(String(row.date ?? "")),
+    spend: Number(row.spend ?? row.cost ?? 0),
+    clicks: Number(row.clicks ?? row.click ?? 0),
+    impressions: Number(row.impressions ?? row.impression ?? 0),
+  }
+}
+
+// metricDefs 안에서 "지출" 개념의 필드(spend 또는 cost)를 찾아 그 단위(원/달러 등)를
+// 돌려준다. 매체별 통화가 다를 수 있어 그룹 합계 화면에서 매체별 지출을 표시할 때 쓴다.
+export function findSpendUnit(metricDefs: MetricDef[]): string {
+  const def = metricDefs.find((m) => m.key === "spend" || m.key === "cost")
+  return def?.unit ?? "원"
+}
 
 /* ---------- localStorage — 기존 대시보드와 동일한 키 유지 ---------- */
 export interface SavedView {
