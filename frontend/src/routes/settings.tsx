@@ -1,9 +1,79 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { useEffect, useState } from "react"
 import { Card, TopBar } from "#/components/ui"
+import { fetchSettings, saveAsaFxRate } from "#/lib/api"
 
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,
 })
+
+function AsaFxRateSetting() {
+  const [rate, setRate] = useState("")
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null)
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle")
+
+  useEffect(() => {
+    fetchSettings()
+      .then((s) => {
+        if (s.asaFxRate != null) setRate(String(s.asaFxRate))
+        setUpdatedAt(s.asaFxRateUpdatedAt)
+      })
+      .catch(() => {})
+  }, [])
+
+  const onSave = async () => {
+    const n = Number(rate)
+    if (!Number.isFinite(n) || n <= 0) {
+      setStatus("error")
+      return
+    }
+    setStatus("saving")
+    try {
+      const s = await saveAsaFxRate(n)
+      setUpdatedAt(s.asaFxRateUpdatedAt)
+      setStatus("saved")
+    } catch {
+      setStatus("error")
+    }
+  }
+
+  return (
+    <Card className="mt-4">
+      <div className="text-[13px] font-semibold">ASA 지출 원화 환산 — 이번 달 환율</div>
+      <div className="mt-1.5 text-[11.5px] leading-relaxed text-ink-faint">
+        매일 환율을 API로 조회하지 않고, 한 달에 한 번 정해지는 고정 환율값을 여기 입력하면
+        ASA 탭의 지출(USD) 합계에 곱해서 원화 환산액을 같이 보여줍니다. 비워두면 기존처럼
+        USD 금액만 표시됩니다(에러 없이 자연스럽게 생략).
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2.5">
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          inputMode="decimal"
+          value={rate}
+          onChange={(e) => { setRate(e.target.value); setStatus("idle") }}
+          placeholder="예: 1350.50"
+          className="w-[160px] rounded-lg border border-line bg-surface px-2.5 py-[7px] font-sans text-[12.5px] text-ink dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]"
+        />
+        <span className="text-[11.5px] text-ink-faint">원 / 1달러</span>
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={status === "saving"}
+          className="cursor-pointer rounded-lg border border-primary bg-primary-tint px-3.5 py-[7px] font-sans text-[12.5px] font-bold text-primary-dark disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#1C2B4A] dark:text-[#8AAEFF]"
+        >
+          저장
+        </button>
+        {status === "saved" && <span className="text-[11.5px] font-semibold text-good">저장됐습니다</span>}
+        {status === "error" && <span className="text-bad text-[11.5px] font-semibold">저장 실패 — 값을 확인해주세요</span>}
+      </div>
+      {updatedAt && (
+        <div className="mt-2 text-[11px] text-ink-faint">마지막 저장: {updatedAt}</div>
+      )}
+    </Card>
+  )
+}
 
 function SettingsPage() {
   return (
@@ -18,10 +88,6 @@ function SettingsPage() {
           <br />
           <b className="text-ink dark:text-[#E9EFFC]">ASA</b> — Apple Search Ads API 인증서/키
           <br />
-          <b className="text-ink dark:text-[#E9EFFC]">ASA 지출 원화 환산</b> — EXIM_AUTHKEY (한국수출입은행
-          Open API 인증키, koreaexim.go.kr 에서 무료 발급). 없으면 ASA 수집 자체는 정상 진행되고
-          "지출(원화 환산)" 열만 비어 보인다.
-          <br />
           <b className="text-ink dark:text-[#E9EFFC]">Google Ads</b> — Developer Token, OAuth Client ID/Secret, Refresh Token, Customer ID
           <br />
           <b className="text-ink dark:text-[#E9EFFC]">Criteo</b> — CRITEO_CLIENT_ID, CRITEO_CLIENT_SECRET
@@ -32,7 +98,7 @@ function SettingsPage() {
           GOOGLE_SHEETS_PRIVATE_KEY (구글 서비스 계정). 계정 키는 공용이지만, 이 계정을
           <b> 3개 스프레드시트 각각에</b> "뷰어"로 공유해야 한다 — Appier 시트(DA MMP 퍼널도
           같은 시트의 다른 탭이라 추가 공유 불필요), Inmobi 시트, 그리고 CPI MMP 퍼널이 읽는
-          CPI_Raw_Fin 시트는 서로 다른 스프레드시트다. (CPI 통합 탭의 매체 지표 자체는
+          CPI_Raw_Fin 시트는 서로 다른 스프레드시트다. (ASA/Google Ads 탭의 매체 지표 자체는
           ASA/Google Ads 시크릿만 있으면 되고, CPI_Raw_Fin 공유가 안 돼 있어도 정상 표시된다
           — MMP 퍼널 열만 비어 보인다.)
         </div>
@@ -40,6 +106,7 @@ function SettingsPage() {
           ⚠️ 이 값들은 GitHub 저장소의 "Secrets"(암호화 저장)에만 등록해서 사용합니다 — 대시보드 코드나 화면에는 절대 노출되지 않습니다.
         </div>
       </Card>
+      <AsaFxRateSetting />
     </section>
   )
 }

@@ -30,3 +30,26 @@ export async function fetchReport(source: ReportSource): Promise<ReportData> {
   data.rows = (data.rows || []).map((r) => ({ ...r, date: normalizeDate(String(r.date)) }))
   return data
 }
+
+// 마케터가 화면에서 직접 입력하는 값들(지금은 ASA 월 환율 하나). 값이 없으면
+// null — 호출부는 그 경우 자연스럽게 기존 표시(USD만)로 폴백해야 한다.
+export interface AppSettings {
+  asaFxRate: number | null
+  asaFxRateUpdatedAt: string | null
+}
+
+export async function fetchSettings(): Promise<AppSettings> {
+  const res = await fetch(`${API_BASE}/settings`, { cache: "no-store" })
+  if (!res.ok) throw new Error("failed to fetch settings")
+  return res.json()
+}
+
+export async function saveAsaFxRate(rate: number): Promise<AppSettings> {
+  const res = await fetch(`${API_BASE}/settings/asa-fx-rate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ rate }),
+  })
+  if (!res.ok) throw new Error("failed to save asa fx rate")
+  return res.json()
+}

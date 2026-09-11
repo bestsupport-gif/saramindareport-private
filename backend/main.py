@@ -85,6 +85,12 @@ _state_lock = threading.Lock()
 STATE_FILE = DATA_DIR / "ingest_state.json"
 _STATE_KEEP = ("last_run_at", "sources")
 
+# 화면에서 마케터가 직접 입력하는 값들(현재는 ASA 월 환율 하나뿐). ingest_state.json
+# 과 같은 자리(PVC/DATA_DIR)에 같은 방식으로 저장한다 — API 연동 없이 "이번 달
+# 한 번 정해지는 고정값을 수동으로 넣는" 용도라 별도 DB 를 새로 안 둔다.
+SETTINGS_FILE = DATA_DIR / "settings.json"
+_settings_lock = threading.Lock()
+
 app = FastAPI(title="saramindareport-backend")
 
 app.add_middleware(
@@ -137,6 +143,24 @@ def _load_state() -> None:
         print(f"[상태] 복원 — 마지막 수집 {_state['last_run_at'] or '없음'}", flush=True)
     except Exception as e:
         print(f"[상태] 복원 실패: {e}", flush=True)
+
+
+def _load_settings() -> dict:
+    if not SETTINGS_FILE.exists():
+        return {}
+    try:
+        with _settings_lock:
+            return json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
+    except Exception as e:
+        print(f"[설정] 읽기 실패: {e}", flush=True)
+        return {}
+
+
+def _save_settings(data: dict) -> None:
+    with _settings_lock:
+        tmp = SETTINGS_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(SETTINGS_FILE)
 
 
 # ---------------------------------------------------------------- 수집
@@ -277,7 +301,7 @@ def health():
     # BUILD_MARKER: 배포가 최신 커밋을 반영했는지 확인하는 용도. 커밋할 때마다
     # 사람이 직접 바꾼다(자동 계산 아님 — 이미지에 .git 이 없을 수도 있어서
     # 커밋 SHA 를 신뢰 못 함). 이 값이 바뀌어 보이면 배포가 이 커밋까지 온 것.
-    return {"status": "ok", "build": "2026-09-11-mmp-isolation-v6"}
+    return {"status": "ok", "build": "2026-09-11-asa-fixed-fxrate-v7"}
 
 
 def _read(source: str):
@@ -348,10 +372,7 @@ REQUIRED_ENV = {
     "rtbhouse":   ["RTBHOUSE_ID", "RTBHOUSE_PW", "RTBHOUSE_HASH"],
     "reward":     ["ADISON_ACCESS_TOKEN", "GREENP_ID", "PINCRUX_ID", "BUZZVIL_ID"],
     "criteo":     ["CRITEO_CLIENT_ID", "CRITEO_CLIENT_SECRET"],
-    # EXIM_AUTHKEY 는 지출(USD)의 원화 환산용(한국수출입은행 매매기준율) — 없으면
-    # ASA 수집 자체는 그대로 되고 원화 환산 열만 비어 보인다(REQUIRED_ENV 는 그
-    # 사실과 별개로 "이 스크립트가 읽는 환경변수" 전부를 나열하는 목록이다).
-    "asa":        ["ASA_CLIENT_ID", "ASA_KEY_ID", "ASA_PRIVATE_KEY", "EXIM_AUTHKEY"],
+    "asa":        ["ASA_CLIENT_ID", "ASA_KEY_ID", "ASA_PRIVATE_KEY"],
     "google-ads": ["GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_CLIENT_ID",
                    "GOOGLE_ADS_CLIENT_SECRET", "GOOGLE_ADS_REFRESH_TOKEN",
                    "GOOGLE_ADS_LOGIN_CUSTOMER_ID", "GOOGLE_ADS_CUSTOMER_IDS"],
@@ -394,3 +415,30 @@ def status():
         except Exception as e:
             files[source] = {"error": str(e)[:120]}
     return {"mode": "manual", **snapshot, "files": files}
+
+
+# ---------------------------------------------------------------- 설정
+# 마케터가 화면(연동 설정)에서 직접 입력하는 값. 지금은 ASA 월 환율 하나뿐이다 —
+# 한국수출입은행 API 로 날짜별 매매기준율을 자동 조회하는 방식을 시도했다가,
+# 인증키 발급/등록이 번거롭다는 이유로 취소되고 "그 달 고정 환율을 사람이
+# 직접 입력" 하는 훨씬 단순한 방식으로 바뀌었다.
+
+@app.get("/api/settings")
+def get_settings():
+    s = _load_settings()
+    return {"asaFxRate": s.get("asaFxRate"), "asaFxRateUpdatedAt": s.get("asaFxRateUpdatedAt")}
+
+
+class AsaFxRateRequest(BaseModel):
+    rate: float
+
+
+@app.post("/api/settings/asa-fx-rate")
+def set_asa_fx_rate(req: AsaFxRateRequest):
+    if not (req.rate > 0):
+        raise HTTPException(status_code=400, detail="rate must be a positive number")
+    s = _load_settings()
+    s["asaFxRate"] = req.rate
+    s["asaFxRateUpdatedAt"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    _save_settings(s)
+    return {"asaFxRate": s["asaFxRate"], "asaFxRateUpdatedAt": s["asaFxRateUpdatedAt"]}
