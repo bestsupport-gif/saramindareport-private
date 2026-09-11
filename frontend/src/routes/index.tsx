@@ -4,7 +4,7 @@ import { TopBar, Card, KpiCards, SectionRow, StatusPill } from "#/components/ui"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
 import { aggregateMetrics, fmtMetric, sortList, type MetricDef, type SortState } from "#/lib/report"
-import { useGlobalDateRange } from "#/lib/globalDateRange"
+import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { normalizeDate } from "#/lib/api"
 
 export const Route = createFileRoute("/")({
@@ -153,6 +153,10 @@ function SummaryPage() {
         }
       />
 
+      <Card className="mb-4">
+        <GlobalDateRangeControl />
+      </Card>
+
       <KpiCards metricDefs={SUMMARY_METRIC_DEFS} totals={grandTotals} />
 
       <SectionRow title="전체 일별 추이" hint="연동된 모든 매체 합산, 선택한 기간 기준" />
@@ -173,7 +177,7 @@ function SummaryPage() {
 
       {disconnectedMedia.length > 0 && (
         <>
-          <SectionRow title="아직 연동되지 않은 매체" hint="Secrets 등록 및 수집 실행이 필요합니다" />
+          <SectionRow title="아직 연동되지 않은 매체" />
           <Card className="mb-4">
             <div className="flex flex-wrap gap-2">
               {disconnectedMedia.map((m) => (

@@ -5,7 +5,7 @@ import {
   aggregateMetrics, fmtMetric, loadImageOverrides, loadSavedState, persistState,
   saveImageOverride, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
-import { useGlobalDateRange } from "#/lib/globalDateRange"
+import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, KpiCards, SectionRow, StatusPill, TopBar } from "#/components/ui"
 import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
@@ -184,10 +184,12 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
 
   return (
     <section>
-      <TopBar title={title} badge="DA" desc={desc} logo={logo} logoScale={logoScale} right={<StatusPill ok={status.ok}>{status.text}</StatusPill>} />
+      <TopBar title={title} badge="DA" desc={desc} logo={logo} logoScale={logoScale}
+        right={status.ok ? <StatusPill ok>{status.text}</StatusPill> : null} />
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-center gap-2.5">
+          <GlobalDateRangeControl />
           <CampaignMultiSelect allCampaigns={allCampaigns} selected={campaignFilters}
             onChange={(sel) => { setCampaignFilters(sel); persist(sel) }} />
           <SavedViews prefix={prefix} onApply={applyView}

@@ -2,8 +2,7 @@ import { useState } from "react"
 import { Link, Outlet, createRootRoute } from "@tanstack/react-router"
 import { cn } from "#/lib/utils"
 import { RefreshButton } from "#/components/RefreshButton"
-import { DateRange } from "#/components/filters"
-import { GlobalDateRangeProvider, useGlobalDateRange } from "#/lib/globalDateRange"
+import { GlobalDateRangeProvider } from "#/lib/globalDateRange"
 
 import "../styles.css"
 
@@ -134,34 +133,9 @@ function RootComponent() {
 
       <main className="min-w-0 flex-1 px-5 pb-[60px] pt-[26px] md:px-[34px]">
         <GlobalDateRangeProvider>
-          <GlobalDateBar />
           <Outlet />
         </GlobalDateRangeProvider>
       </main>
-    </div>
-  )
-}
-
-// 화면 우상단에 고정된 전역 기간 선택 — 여기서 한 번 설정하면 탭을 옮겨도
-// 그대로 유지된다(예전엔 탭마다 따로 골라야 했다).
-function GlobalDateBar() {
-  const { start, end, setRange } = useGlobalDateRange()
-  return (
-    <div className="mb-4 flex justify-end">
-      <div className="flex items-center gap-2.5 rounded-[14px] border border-line bg-surface px-3.5 py-2 shadow-[0_1px_2px_rgba(15,26,51,.04),0_8px_24px_rgba(15,26,51,.06)] dark:border-[#243352] dark:bg-[#141E33]">
-        <span className="text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint">기간</span>
-        <DateRange start={start} end={end} onChange={setRange} />
-        {(start || end) && (
-          <button
-            type="button"
-            onClick={() => setRange(null, null)}
-            title="전체 기간으로"
-            className="cursor-pointer rounded-md px-1.5 py-1 text-[11px] font-bold text-ink-faint hover:bg-bg hover:text-ink-sub dark:hover:bg-[#0C1424]"
-          >
-            ✕ 전체
-          </button>
-        )}
-      </div>
     </div>
   )
 }
