@@ -16,6 +16,7 @@ export const Route = createFileRoute("/inmobi")({
         desc: "구글시트(매일 아침 자동 누적) 연동 — OS별 성과",
         metricDefs: INMOBI_METRIC_DEFS,
         dimension: { key: "os", label: "OS" },
+        dimensionUi: "multiselect",
         emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
       }}
     />

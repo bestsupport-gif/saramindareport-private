@@ -15,6 +15,7 @@ export const Route = createFileRoute("/rtbhouse")({
         desc: "RTB House API 실시간 연동 — AOS/iOS 서브캠페인별 성과",
         metricDefs: RTBH_METRIC_DEFS,
         dimension: { key: "os", label: "OS" },
+        dimensionUi: "multiselect",
         emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 워크플로우 실행 필요)",
       }}
     />

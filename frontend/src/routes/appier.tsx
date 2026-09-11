@@ -16,6 +16,7 @@ export const Route = createFileRoute("/appier")({
         desc: "Gmail 리포트(Apps Script 자동 누적) 구글시트 연동 — signup_AOS/iOS·install_iOS 별 성과",
         metricDefs: APPIER_METRIC_DEFS,
         dimension: { key: "os", label: "OS" },
+        dimensionUi: "multiselect",
         emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
       }}
     />

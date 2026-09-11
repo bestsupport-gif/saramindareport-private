@@ -19,7 +19,8 @@ import { Route as GoogleAdsRouteImport } from './routes/google-ads'
 import { Route as InmobiRouteImport } from './routes/inmobi'
 import { Route as MetaInstallRouteImport } from './routes/meta-install'
 import { Route as MetaStoreRouteImport } from './routes/meta-store'
-import { Route as RewardRouteImport } from './routes/reward'
+import { Route as RcpaRouteImport } from './routes/rcpa'
+import { Route as RcpeRouteImport } from './routes/rcpe'
 import { Route as RtbhouseRouteImport } from './routes/rtbhouse'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TaboolaRouteImport } from './routes/taboola'
@@ -75,9 +76,14 @@ const MetaStoreRoute = MetaStoreRouteImport.update({
   path: '/meta-store',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RewardRoute = RewardRouteImport.update({
-  id: '/reward',
-  path: '/reward',
+const RcpaRoute = RcpaRouteImport.update({
+  id: '/rcpa',
+  path: '/rcpa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RcpeRoute = RcpeRouteImport.update({
+  id: '/rcpe',
+  path: '/rcpe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RtbhouseRoute = RtbhouseRouteImport.update({
@@ -112,7 +118,8 @@ export interface FileRoutesByFullPath {
   '/inmobi': typeof InmobiRoute
   '/meta-install': typeof MetaInstallRoute
   '/meta-store': typeof MetaStoreRoute
-  '/reward': typeof RewardRoute
+  '/rcpa': typeof RcpaRoute
+  '/rcpe': typeof RcpeRoute
   '/rtbhouse': typeof RtbhouseRoute
   '/settings': typeof SettingsRoute
   '/taboola': typeof TaboolaRoute
@@ -129,7 +136,8 @@ export interface FileRoutesByTo {
   '/inmobi': typeof InmobiRoute
   '/meta-install': typeof MetaInstallRoute
   '/meta-store': typeof MetaStoreRoute
-  '/reward': typeof RewardRoute
+  '/rcpa': typeof RcpaRoute
+  '/rcpe': typeof RcpeRoute
   '/rtbhouse': typeof RtbhouseRoute
   '/settings': typeof SettingsRoute
   '/taboola': typeof TaboolaRoute
@@ -147,7 +155,8 @@ export interface FileRoutesById {
   '/inmobi': typeof InmobiRoute
   '/meta-install': typeof MetaInstallRoute
   '/meta-store': typeof MetaStoreRoute
-  '/reward': typeof RewardRoute
+  '/rcpa': typeof RcpaRoute
+  '/rcpe': typeof RcpeRoute
   '/rtbhouse': typeof RtbhouseRoute
   '/settings': typeof SettingsRoute
   '/taboola': typeof TaboolaRoute
@@ -166,7 +175,8 @@ export interface FileRouteTypes {
     | '/inmobi'
     | '/meta-install'
     | '/meta-store'
-    | '/reward'
+    | '/rcpa'
+    | '/rcpe'
     | '/rtbhouse'
     | '/settings'
     | '/taboola'
@@ -183,7 +193,8 @@ export interface FileRouteTypes {
     | '/inmobi'
     | '/meta-install'
     | '/meta-store'
-    | '/reward'
+    | '/rcpa'
+    | '/rcpe'
     | '/rtbhouse'
     | '/settings'
     | '/taboola'
@@ -200,7 +211,8 @@ export interface FileRouteTypes {
     | '/inmobi'
     | '/meta-install'
     | '/meta-store'
-    | '/reward'
+    | '/rcpa'
+    | '/rcpe'
     | '/rtbhouse'
     | '/settings'
     | '/taboola'
@@ -218,7 +230,8 @@ export interface RootRouteChildren {
   InmobiRoute: typeof InmobiRoute
   MetaInstallRoute: typeof MetaInstallRoute
   MetaStoreRoute: typeof MetaStoreRoute
-  RewardRoute: typeof RewardRoute
+  RcpaRoute: typeof RcpaRoute
+  RcpeRoute: typeof RcpeRoute
   RtbhouseRoute: typeof RtbhouseRoute
   SettingsRoute: typeof SettingsRoute
   TaboolaRoute: typeof TaboolaRoute
@@ -297,11 +310,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MetaStoreRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/reward': {
-      id: '/reward'
-      path: '/reward'
-      fullPath: '/reward'
-      preLoaderRoute: typeof RewardRouteImport
+    '/rcpa': {
+      id: '/rcpa'
+      path: '/rcpa'
+      fullPath: '/rcpa'
+      preLoaderRoute: typeof RcpaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rcpe': {
+      id: '/rcpe'
+      path: '/rcpe'
+      fullPath: '/rcpe'
+      preLoaderRoute: typeof RcpeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rtbhouse': {
@@ -346,7 +366,8 @@ const rootRouteChildren: RootRouteChildren = {
   InmobiRoute: InmobiRoute,
   MetaInstallRoute: MetaInstallRoute,
   MetaStoreRoute: MetaStoreRoute,
-  RewardRoute: RewardRoute,
+  RcpaRoute: RcpaRoute,
+  RcpeRoute: RcpeRoute,
   RtbhouseRoute: RtbhouseRoute,
   SettingsRoute: SettingsRoute,
   TaboolaRoute: TaboolaRoute,

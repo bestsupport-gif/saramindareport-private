@@ -56,11 +56,13 @@ export function Chips({
 }
 
 export function CampaignMultiSelect({
-  allCampaigns, selected, onChange,
+  allCampaigns, selected, onChange, label: dimLabel = "캠페인",
 }: {
   allCampaigns: string[]
   selected: string[]
   onChange: (selected: string[]) => void
+  /* 차원 이름(예: "캠페인"/"OS"). 버튼 라벨·검색창 placeholder 에 쓰인다. */
+  label?: string
 }) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState("")
@@ -76,10 +78,10 @@ export function CampaignMultiSelect({
   }, [open])
 
   const label = !selected.length
-    ? "캠페인 전체"
+    ? `${dimLabel} 전체`
     : selected.length === 1
       ? selected[0]
-      : `캠페인 ${selected.length}개 선택됨`
+      : `${dimLabel} ${selected.length}개 선택됨`
   const filtered = allCampaigns.filter((c) => c.toLowerCase().includes(search.toLowerCase()))
 
   return (
@@ -96,7 +98,7 @@ export function CampaignMultiSelect({
           <input
             type="text"
             className="mb-2 w-full rounded-lg border border-line bg-bg px-2.5 py-1.5 font-sans text-[12px] text-ink dark:border-[#243352] dark:bg-[#0C1424] dark:text-[#E9EFFC]"
-            placeholder="캠페인 검색..."
+            placeholder={`${dimLabel} 검색...`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

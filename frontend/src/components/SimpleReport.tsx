@@ -161,7 +161,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         <div className="flex flex-wrap items-center gap-2.5">
           <GlobalDateRangeControl />
           {dimension && isMultiSelect && (
-            <CampaignMultiSelect allCampaigns={dimValues} selected={campaignFilters}
+            <CampaignMultiSelect allCampaigns={dimValues} selected={campaignFilters} label={dimension.label}
               onChange={(sel) => { setCampaignFilters(sel); persist(excluded, sel) }} />
           )}
           {dimension && !isMultiSelect && (
