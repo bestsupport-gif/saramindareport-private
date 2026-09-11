@@ -92,7 +92,7 @@ export function CampaignMultiSelect({
         {label}
       </button>
       {open && (
-        <div className="absolute left-0 top-[calc(100%+6px)] z-50 w-[280px] rounded-xl border border-line bg-surface p-2.5 shadow-[0_16px_40px_rgba(0,0,0,.14)] dark:border-[#243352] dark:bg-[#141E33]">
+        <div className="absolute left-0 top-[calc(100%+6px)] z-50 w-[min(280px,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-2.5 shadow-[0_16px_40px_rgba(0,0,0,.14)] dark:border-[#243352] dark:bg-[#141E33]">
           <input
             type="text"
             className="mb-2 w-full rounded-lg border border-line bg-bg px-2.5 py-1.5 font-sans text-[12px] text-ink dark:border-[#243352] dark:bg-[#0C1424] dark:text-[#E9EFFC]"

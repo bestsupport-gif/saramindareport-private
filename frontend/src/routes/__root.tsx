@@ -72,8 +72,8 @@ function RootComponent() {
           className={cn("mx-auto mb-3 mt-1 block h-[42px] w-auto", collapsed && "md:hidden")}
         />
         <div className={cn("flex flex-col items-start gap-[7px] px-2.5 pb-[18px]", collapsed && "md:hidden")}>
-          <div className="text-[16px] font-extrabold leading-tight">사람인 DA·CPI 리포트</div>
-          <div className="text-[11px] text-ink-faint">매체별 광고 성과 통합 대시보드</div>
+          <div className="text-[16px] font-extrabold leading-tight">DA·CPI 통합 대시보드</div>
+          <div className="text-[11px] text-ink-faint">매체별 광고 성과 리포트</div>
         </div>
         <div className={cn("flex gap-1.5 px-2.5 pb-3", collapsed && "md:flex-col")}>
           <button
@@ -143,7 +143,9 @@ function RootComponent() {
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 px-5 pb-[60px] pt-[26px] md:px-[34px]">
+      {/* overflow-x-hidden: 안전망 — 어떤 카드/표/문구든 실수로 넓어지면 페이지 전체가
+          가로로 스크롤되는 대신 여기서 잘린다("도표가 박스 밖을 침범하면 안 된다"). */}
+      <main className="min-w-0 flex-1 overflow-x-hidden px-5 pb-[60px] pt-[26px] md:px-[34px]">
         <GlobalDateRangeProvider>
           <Outlet />
         </GlobalDateRangeProvider>

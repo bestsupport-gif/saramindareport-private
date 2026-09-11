@@ -47,7 +47,10 @@ export function StatusPill({ ok, children }: { ok?: boolean; children: ReactNode
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-semibold",
+        // 좁은 화면에서 긴 상태 문구(예: "...·라이브 캠페인 N개 확인됨")가 화면 밖으로
+        // 넘쳐 페이지 전체에 가로 스크롤을 만들던 문제 — 한 줄 강제를 풀고 최대 너비를
+        // 줘서 필요하면 줄바꿈되게 한다.
+        "inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold",
         ok ? "bg-[#E7F7EE] text-good dark:bg-[#12321F] dark:text-[#4ADE80]" : "bg-bg text-ink-faint dark:bg-[#1C2B4A]",
       )}
     >

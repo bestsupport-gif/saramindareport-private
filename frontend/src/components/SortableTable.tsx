@@ -20,7 +20,11 @@ export function SortableTable<T extends Record<string, any>>({
   rowKey: (row: T, idx: number) => string
 }) {
   return (
-    <div className="overflow-x-auto">
+    // rounded-[20px]: Card(부모)와 같은 모서리 반경. 표가 카드보다 넓어서 가로
+    // 스크롤이 걸리면 sticky 첫 컬럼(아래 pl-5)이 스크롤 컨테이너 왼쪽 끝에
+    // 딱 붙는데, 이 div 자체에 모서리를 안 주면 각진 sticky 셀이 카드의 둥근
+    // 모서리 바깥으로 삐져나와 보인다. overflow-x-auto 와 함께 줘야 실제로 잘린다.
+    <div className="overflow-x-auto rounded-[20px]">
       <table className="w-full border-collapse text-[12.5px]">
         <thead>
           <tr>
