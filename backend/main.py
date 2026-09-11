@@ -348,7 +348,10 @@ REQUIRED_ENV = {
     "rtbhouse":   ["RTBHOUSE_ID", "RTBHOUSE_PW", "RTBHOUSE_HASH"],
     "reward":     ["ADISON_ACCESS_TOKEN", "GREENP_ID", "PINCRUX_ID", "BUZZVIL_ID"],
     "criteo":     ["CRITEO_CLIENT_ID", "CRITEO_CLIENT_SECRET"],
-    "asa":        ["ASA_CLIENT_ID", "ASA_KEY_ID", "ASA_PRIVATE_KEY"],
+    # EXIM_AUTHKEY 는 지출(USD)의 원화 환산용(한국수출입은행 매매기준율) — 없으면
+    # ASA 수집 자체는 그대로 되고 원화 환산 열만 비어 보인다(REQUIRED_ENV 는 그
+    # 사실과 별개로 "이 스크립트가 읽는 환경변수" 전부를 나열하는 목록이다).
+    "asa":        ["ASA_CLIENT_ID", "ASA_KEY_ID", "ASA_PRIVATE_KEY", "EXIM_AUTHKEY"],
     "google-ads": ["GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_CLIENT_ID",
                    "GOOGLE_ADS_CLIENT_SECRET", "GOOGLE_ADS_REFRESH_TOKEN",
                    "GOOGLE_ADS_LOGIN_CUSTOMER_ID", "GOOGLE_ADS_CUSTOMER_IDS"],

@@ -18,6 +18,10 @@ function SettingsPage() {
           <br />
           <b className="text-ink dark:text-[#E9EFFC]">ASA</b> — Apple Search Ads API 인증서/키
           <br />
+          <b className="text-ink dark:text-[#E9EFFC]">ASA 지출 원화 환산</b> — EXIM_AUTHKEY (한국수출입은행
+          Open API 인증키, koreaexim.go.kr 에서 무료 발급). 없으면 ASA 수집 자체는 정상 진행되고
+          "지출(원화 환산)" 열만 비어 보인다.
+          <br />
           <b className="text-ink dark:text-[#E9EFFC]">Google Ads</b> — Developer Token, OAuth Client ID/Secret, Refresh Token, Customer ID
           <br />
           <b className="text-ink dark:text-[#E9EFFC]">Criteo</b> — CRITEO_CLIENT_ID, CRITEO_CLIENT_SECRET

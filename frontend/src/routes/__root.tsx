@@ -39,7 +39,7 @@ const NAV: { group: string; groupBadge?: "CPI" | "DA"; groupTo?: string; items: 
       { to: "/taboola", icon: "📰", label: "Taboola" },
       { to: "/rcpa", icon: "💰", label: "rCPA" },
       { to: "/rcpe", icon: "🎁", label: "rCPE" },
-      { to: "/youtube-video", icon: "📺", label: "유튜브 동영상 캠페인" },
+      { to: "/youtube-video", icon: "📺", label: "rCPY" },
       { to: "/vvc", icon: "🔍", label: "VVC" },
     ],
   },

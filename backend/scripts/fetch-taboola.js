@@ -112,6 +112,9 @@ async function main() {
 
   // 소재 썸네일 이미지 수집: 캠페인 목록 → 각 캠페인의 소재(아이템) 목록에서 thumbnail_url 확보
   // 소재명(title) 기준으로 매칭합니다 (리포트 쪽에 소재 id가 없어서 이름으로 연결).
+  // 리포트 API 의 ad_name 과 소재 목록 API 의 title 표기가 앞뒤 공백만 다른
+  // 경우가 있어(관찰됨) 저장 전에 trim 한다 — 프론트(MediaReport)에서도
+  // 정확히 일치하는 키가 없으면 트림+소문자로 한 번 더 찾는 폴백이 있다.
   let creativeImages = {};
   try {
     const campaigns = await fetchCampaignList(token);
@@ -119,8 +122,9 @@ async function main() {
     for (const c of campaigns) {
       const items = await fetchCampaignItems(token, c.id);
       items.forEach((item) => {
-        if (item.title && item.thumbnail_url) {
-          creativeImages[item.title] = item.thumbnail_url;
+        const title = String(item.title || '').trim();
+        if (title && item.thumbnail_url) {
+          creativeImages[title] = item.thumbnail_url;
         }
       });
       await new Promise((r) => setTimeout(r, 200));
@@ -128,6 +132,19 @@ async function main() {
     console.log(`소재 이미지 확보: ${Object.keys(creativeImages).length}개`);
   } catch (e) {
     console.error('소재 이미지 조회 중 오류(전체는 계속 진행):', e.message);
+  }
+
+  // 진단용: 리포트에 등장하는 소재명 중 실제로 이미지가 매칭되는 비율을 로그로
+  // 남긴다 — "이미지 미리보기가 안 보인다" 는 리포트가 캠페인/소재 API 권한
+  // 문제인지, 이름 표기 불일치인지 pod 로그로 구분할 수 있게 하려는 목적.
+  {
+    const adNames = [...new Set(rows.map((r) => String(r.ad || '').trim()).filter(Boolean))];
+    const matched = adNames.filter((name) => creativeImages[name] != null).length;
+    console.log(`소재 이미지 매칭: 리포트 소재명 ${adNames.length}개 중 ${matched}개 일치`);
+    if (adNames.length && matched === 0) {
+      console.log('  일치 0건 — 샘플 비교:',
+        JSON.stringify({ 리포트_소재명_샘플: adNames.slice(0, 3), 이미지_API_제목_샘플: Object.keys(creativeImages).slice(0, 3) }));
+    }
   }
 
   const output = {

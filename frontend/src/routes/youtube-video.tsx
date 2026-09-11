@@ -10,7 +10,7 @@ export const Route = createFileRoute("/youtube-video")({
       config={{
         prefix: "ytVideo",
         source: "reward",
-        title: "유튜브 동영상 캠페인",
+        title: "rCPY",
         logo: "/logos/youtube.png",
         logoScale: 2 / 3,
         desc: "버즈빌 CPY 캠페인 (사람인_CPY_ALL 계열)",

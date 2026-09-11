@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { SimpleReport } from "#/components/SimpleReport"
-import type { MetricDef } from "#/lib/report"
+import { CPI_MMP_METRIC_DEFS, type MetricDef } from "#/lib/report"
 
 // 기존 index.html setupCampaignReport('gads') 지표 그대로.
 // 사람인SA + 사람인_UAC(WB) 두 계정을 합친 값 — MCC 에는 지표를 요청할 수 없어
@@ -27,6 +27,12 @@ export const Route = createFileRoute("/google-ads")({
         metricDefs: GADS_METRIC_DEFS,
         dimension: { key: "campaign", label: "캠페인" },
         dimensionUi: "multiselect",
+        // ⚠ CPI_Raw_Fin 시트의 Channel 값이 실제로 이 문자열들인지 확인 못 했다.
+        mmpMerge: {
+          map: [{ match: ["google ads", "googleads"], as: "google-ads" }],
+          source: "cpi-mmp",
+          metricDefs: CPI_MMP_METRIC_DEFS,
+        },
         emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
       }}
     />

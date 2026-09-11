@@ -168,6 +168,19 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     return { ...(data?.creativeImages || {}), ...loadImageOverrides(prefix) } // 직접 업로드한 이미지가 우선
   }, [data, prefix, overrideVersion])
 
+  // 소재명으로 매칭하는 소스(Taboola 등)는 리포트 쪽 ad_name 과 소재 목록 API
+  // 쪽 title 표기가 공백/대소문자만 다를 수 있어, 정확히 일치하는 키가 없으면
+  // 트림+소문자로 한 번 더 찾는다. 숫자 ad_id 로 매칭하는 Meta 는 원래 정확히
+  // 일치하니 이 폴백이 쓰일 일이 거의 없다.
+  const normalizedImageLookup = useMemo(() => {
+    const map = new Map<string, string>()
+    Object.entries(mergedImages).forEach(([k, v]) => {
+      const norm = k.trim().toLowerCase()
+      if (!map.has(norm)) map.set(norm, v)
+    })
+    return map
+  }, [mergedImages])
+
   const creativeList = useMemo(() => {
     const creativeRows = filtered.filter((r) => {
       if (creativeExcluded.has(String(r.campaign))) return false
@@ -289,7 +302,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
               sortable: false,
               render: (r) => {
                 const adKey = String(r.adId || r.ad)
-                const img = mergedImages[adKey]
+                const img = mergedImages[adKey] ?? normalizedImageLookup.get(adKey.trim().toLowerCase())
                 return (
                   <span className="inline-flex items-center gap-1.5">
                     <span
