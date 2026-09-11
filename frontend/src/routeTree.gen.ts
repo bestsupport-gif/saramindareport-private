@@ -25,6 +25,7 @@ import { Route as RcpeRouteImport } from './routes/rcpe'
 import { Route as RtbhouseRouteImport } from './routes/rtbhouse'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TaboolaRouteImport } from './routes/taboola'
+import { Route as VvcRouteImport } from './routes/vvc'
 import { Route as YoutubeVideoRouteImport } from './routes/youtube-video'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +108,11 @@ const TaboolaRoute = TaboolaRouteImport.update({
   path: '/taboola',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VvcRoute = VvcRouteImport.update({
+  id: '/vvc',
+  path: '/vvc',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const YoutubeVideoRoute = YoutubeVideoRouteImport.update({
   id: '/youtube-video',
   path: '/youtube-video',
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/rtbhouse': typeof RtbhouseRoute
   '/settings': typeof SettingsRoute
   '/taboola': typeof TaboolaRoute
+  '/vvc': typeof VvcRoute
   '/youtube-video': typeof YoutubeVideoRoute
 }
 export interface FileRoutesByTo {
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/rtbhouse': typeof RtbhouseRoute
   '/settings': typeof SettingsRoute
   '/taboola': typeof TaboolaRoute
+  '/vvc': typeof VvcRoute
   '/youtube-video': typeof YoutubeVideoRoute
 }
 export interface FileRoutesById {
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/rtbhouse': typeof RtbhouseRoute
   '/settings': typeof SettingsRoute
   '/taboola': typeof TaboolaRoute
+  '/vvc': typeof VvcRoute
   '/youtube-video': typeof YoutubeVideoRoute
 }
 export interface FileRouteTypes {
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/rtbhouse'
     | '/settings'
     | '/taboola'
+    | '/vvc'
     | '/youtube-video'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/rtbhouse'
     | '/settings'
     | '/taboola'
+    | '/vvc'
     | '/youtube-video'
   id:
     | '__root__'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/rtbhouse'
     | '/settings'
     | '/taboola'
+    | '/vvc'
     | '/youtube-video'
   fileRoutesById: FileRoutesById
 }
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   RtbhouseRoute: typeof RtbhouseRoute
   SettingsRoute: typeof SettingsRoute
   TaboolaRoute: typeof TaboolaRoute
+  VvcRoute: typeof VvcRoute
   YoutubeVideoRoute: typeof YoutubeVideoRoute
 }
 
@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TaboolaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vvc': {
+      id: '/vvc'
+      path: '/vvc'
+      fullPath: '/vvc'
+      preLoaderRoute: typeof VvcRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/youtube-video': {
       id: '/youtube-video'
       path: '/youtube-video'
@@ -392,6 +412,7 @@ const rootRouteChildren: RootRouteChildren = {
   RtbhouseRoute: RtbhouseRoute,
   SettingsRoute: SettingsRoute,
   TaboolaRoute: TaboolaRoute,
+  VvcRoute: VvcRoute,
   YoutubeVideoRoute: YoutubeVideoRoute,
 }
 export const routeTree = rootRouteImport
