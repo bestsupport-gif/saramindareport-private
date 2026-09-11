@@ -11,6 +11,8 @@ import { Card, KpiCards, SectionRow, StatusPill, TopBar } from "#/components/ui"
 import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
+import { ExportXlsxButton } from "#/components/ExportXlsxButton"
+import { toExportRows } from "#/lib/exportXlsx"
 
 /* 이미 다른 탭이 수집해 정상 동작 중인 소스 여러 개를 한 화면에 합칠 때 쓴다
    (CPI 통합 = ASA + Google Ads). 각 소스를 공통 필드명으로 맞추고 channel 값을
@@ -241,6 +243,13 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
               else if (excludedKey) (v as any)[excludedKey] = [...excluded]
               return v
             }} />
+          <ExportXlsxButton
+            filename={`${prefix}_${new Date().toISOString().slice(0, 10)}.xlsx`}
+            sheets={[
+              ...(dimension ? [{ name: `${dimension.label}별 성과`, rows: toExportRows(dimList, dimension, effectiveMetricDefs) }] : []),
+              { name: "일별 성과", rows: toExportRows(dailyList, { key: "date", label: "날짜" }, effectiveMetricDefs) },
+            ]}
+          />
         </div>
       </Card>
 

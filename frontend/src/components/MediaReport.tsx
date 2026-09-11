@@ -10,6 +10,8 @@ import { Card, KpiCards, SectionRow, StatusPill, TopBar } from "#/components/ui"
 import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
+import { ExportXlsxButton } from "#/components/ExportXlsxButton"
+import { toExportRows } from "#/lib/exportXlsx"
 
 // 소재 이미지 미리보기 툴팁 — 커서에 더 가깝게(6px), 이미지는 기존(660px) 대비 3배(1980px).
 // 실제 이미지 크기를 미리 알 수 없으므로(로드 전) 고정 크기를 가정해 겹침을 계산하지
@@ -181,6 +183,8 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     return map
   }, [mergedImages])
 
+  const MMP_TOTAL_AD_KEY = "MMP(에어브릿지) 합계 · 소재 단위 아님"
+
   const creativeList = useMemo(() => {
     const creativeRows = filtered.filter((r) => {
       if (creativeExcluded.has(String(r.campaign))) return false
@@ -194,9 +198,19 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       if (!map.has(key)) map.set(key, { ad: key, adId: String(r.adId || ""), rows: [] })
       map.get(key)!.rows.push(r)
     })
-    const list = Array.from(map.values()).map(({ ad, adId, rows: rs }) => ({ ad, adId, ...aggregateMetrics(rs, metricDefs) }))
+    const list = Array.from(map.values()).map(({ ad, adId, rows: rs }) => ({ ad, adId, ...aggregateMetrics(rs, effectiveMetricDefs) }))
+    // MMP 퍼널은 소재 단위 귀속이 없다(어떤 소재가 얼마나 기여했는지 알 방법이
+    // 없음) — 그렇다고 표에서 아예 빼면 "소재별 성과"에서 MMP 를 볼 수 없으니,
+    // 기간 전체 합계를 캠페인 필터와 무관하게 별도의 한 행으로 더한다(이름으로
+    // 소재가 아님을 명시). 날짜 범위(cStart/cEnd)만 이 섹션 기준을 따른다.
+    if (mmpMerge) {
+      const mmpInRange = mmpFiltered.filter((r) => (!cStart || r.date >= cStart) && (!cEnd || r.date <= cEnd))
+      if (mmpInRange.length) {
+        list.push({ ad: MMP_TOTAL_AD_KEY, adId: "", ...aggregateMetrics(mmpInRange, effectiveMetricDefs) })
+      }
+    }
     return sortList(list, creativeSort)
-  }, [filtered, creativeExcluded, cStart, cEnd, metricDefs, creativeSort])
+  }, [filtered, creativeExcluded, cStart, cEnd, effectiveMetricDefs, creativeSort, mmpMerge, mmpFiltered])
 
   const uploadInputRef = useRef<HTMLInputElement>(null)
   const uploadTargetRef = useRef<string | null>(null)
@@ -260,6 +274,14 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
             onChange={(sel) => { setCampaignFilters(sel); persist(sel) }} />
           <SavedViews prefix={prefix} onApply={applyView}
             buildView={(name) => ({ name, start: null, end: null, campaignFilters })} />
+          <ExportXlsxButton
+            filename={`${prefix}_${new Date().toISOString().slice(0, 10)}.xlsx`}
+            sheets={[
+              { name: "캠페인별 성과", rows: toExportRows(campaignList, { key: "campaign", label: "캠페인" }, metricDefs) },
+              { name: "소재별 성과", rows: toExportRows(creativeList, { key: "ad", label: "소재" }, effectiveMetricDefs) },
+              { name: "일별 성과", rows: toExportRows(dailyList, { key: "date", label: "날짜" }, effectiveMetricDefs) },
+            ]}
+          />
         </div>
       </Card>
 
@@ -327,7 +349,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                 )
               },
             },
-            ...metricColumns,
+            ...extendedMetricColumns,
           ]}
           rows={creativeList}
           sort={creativeSort}

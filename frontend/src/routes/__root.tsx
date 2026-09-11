@@ -13,7 +13,7 @@ export const Route = createRootRoute({
 const NAV: { group: string; groupBadge?: "CPI" | "DA"; groupTo?: string; items: { to: string; icon: string; label: string }[] }[] = [
   {
     group: "현황",
-    items: [{ to: "/", icon: "▤", label: "Summary" }],
+    items: [{ to: "/", icon: "📊", label: "Summary" }],
   },
   {
     group: "CPI",
@@ -22,7 +22,6 @@ const NAV: { group: string; groupBadge?: "CPI" | "DA"; groupTo?: string; items: 
     items: [
       { to: "/asa", icon: "🍎", label: "ASA (Apple Search Ads)" },
       { to: "/google-ads", icon: "🔍", label: "Google Ads" },
-      { to: "/cpi-integrated", icon: "📊", label: "CPI 통합" },
     ],
   },
   {

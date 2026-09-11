@@ -89,8 +89,8 @@ export const MMP_FUNNEL_METRIC_DEFS: MetricDef[] = [
 
 // CPI MMP(에어브릿지) 퍼널 지표 — fetch-cpi-mmp.js 가 만드는 필드명과 1:1.
 // DA MMP 와는 다른 스프레드시트(CPI_Raw_Fin)라 지표 구성이 다르다(SKAN/구매/
-// 운세상담 지표 없음). ASA/Google Ads 탭의 매체 지표(COST_METRIC_DEFS 와 무관한
-// 자체 정의, cpi-integrated.tsx 참고) 뒤에 이어 붙여 CPI 통합 탭에서 쓴다.
+// 운세상담 지표 없음). ASA/Google Ads 탭(asa.tsx/google-ads.tsx)이 자기 매체
+// 지표 뒤에 이어 붙여 mmpMerge 로 쓴다 — 별도 "CPI 통합" 탭은 없앴다.
 export const CPI_MMP_METRIC_DEFS: MetricDef[] = [
   { key: "totalOpens", label: "Total Opens(App)", unit: "건", color: "#E4609B", raw: true },
   { key: "uniqueUsers", label: "Unique 유저 수(App)", unit: "건", color: "#8B5CF6", raw: true },
