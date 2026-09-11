@@ -19,7 +19,7 @@ export const Route = createFileRoute("/inmobi")({
         dimensionUi: "multiselect",
         // ⚠ MMP_DA 시트의 Channel 값이 실제로 "inmobi"인지 확인 못 했다 — 다르면
         // 이 값만 고치면 된다.
-        mmpMerge: { channel: "inmobi" },
+        mmpMerge: { map: [{ match: ["inmobi"], as: "inmobi" }] },
         emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
       }}
     />

@@ -43,7 +43,6 @@ const MEDIA_SOURCES: { source: string; label: string; icon: string }[] = [
   { source: "inmobi", label: "Inmobi", icon: "📲" },
   { source: "asa", label: "ASA", icon: "🍎" },
   { source: "google-ads", label: "Google Ads", icon: "🔍" },
-  { source: "cpi-integrated", label: "CPI 통합", icon: "📊" },
 ]
 
 function normalizeRow(row: Record<string, any>): NormalizedRow {

@@ -42,10 +42,10 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", BASE_DIR / "data"))
 # 실패 사유(스크립트 stdout/stderr 마지막 줄)를 /api/ingest-status 에 그대로
 # 보여줘도 안전한 매체만 여기 넣는다. Meta 처럼 access_token 을 URL 에 붙이는
 # 매체는 에러 문구에 토큰이 섞일 수 있어 넣지 않는다(REQUIRED_ENV 옆 주석 참고).
-# Appier/Inmobi/CPI 통합/DA MMP 는 구글 서비스 계정 OAuth 실패만 나오므로(응답
+# Appier/Inmobi/CPI MMP/DA MMP 는 구글 서비스 계정 OAuth 실패만 나오므로(응답
 # 본문은 구글의 일반적인 OAuth 에러이지 우리 비밀키 값이 아니다) 노출해도 된다 —
 # 마케터가 kubectl 없이도 원인을 볼 수 있게 하려고 추가했다.
-SAFE_TO_SHOW_OUTPUT = {"appier", "inmobi", "cpi-integrated", "da-mmp"}
+SAFE_TO_SHOW_OUTPUT = {"appier", "inmobi", "cpi-mmp", "da-mmp"}
 
 # 스크립트가 결과를 쓰는 위치. 스크립트를 수정하지 않으므로 이쪽이 알고 있어야 한다.
 #   fetch-meta/taboola/rtbhouse/reward → __dirname/../backend/data
@@ -54,13 +54,13 @@ _LEGACY_OUT = SCRIPT_DIR.parent / "backend" / "data"
 
 # source 키 → (스크립트 파일명, 그 스크립트가 쓰는 산출물 경로)
 # "지금 갱신"은 이 순서대로 하나씩 돈다(11개 순차 실행, 병렬 아님). Appier/Inmobi/
-# CPI 통합/DA MMP 를 맨 앞에 둔 이유: 뒤쪽(특히 로그인 방식이라 느리고 가끔 걸리는
+# CPI MMP/DA MMP 를 맨 앞에 둔 이유: 뒤쪽(특히 로그인 방식이라 느리고 가끔 걸리는
 # RTBHouse)이 오래 걸리면 그것 때문에 이들 차례가 한참 뒤로 밀려 "영원히
 # 수집 중"으로 보이는 문제가 있었다 — 디버깅 중인 매체를 먼저 돌려 빨리 확인한다.
 SCRIPTS = {
     "appier":         ("fetch-appier.js",         SCRIPT_DIR / "appier.json"),
     "inmobi":         ("fetch-inmobi.js",         SCRIPT_DIR / "inmobi.json"),
-    "cpi-integrated": ("fetch-cpi-integrated.js", SCRIPT_DIR / "cpi-integrated.json"),
+    "cpi-mmp":        ("fetch-cpi-mmp.js",        SCRIPT_DIR / "cpi-mmp.json"),
     "da-mmp":         ("fetch-da-mmp.js",         SCRIPT_DIR / "da-mmp.json"),
     "meta":           ("fetch-meta.js",           _LEGACY_OUT / "meta.json"),
     "taboola":        ("fetch-taboola.js",        _LEGACY_OUT / "taboola.json"),
@@ -356,7 +356,7 @@ REQUIRED_ENV = {
     "inmobi":     ["GOOGLE_SHEETS_CLIENT_EMAIL", "GOOGLE_SHEETS_PRIVATE_KEY"],
     # Appier/Inmobi 와 같은 구글 서비스 계정을 재사용한다 — 단, 이 스프레드시트
     # (CPI_Raw_Fin)에도 별도로 뷰어 공유가 필요하다(계정 자체는 공유 안 해도 됨).
-    "cpi-integrated": ["GOOGLE_SHEETS_CLIENT_EMAIL", "GOOGLE_SHEETS_PRIVATE_KEY"],
+    "cpi-mmp":        ["GOOGLE_SHEETS_CLIENT_EMAIL", "GOOGLE_SHEETS_PRIVATE_KEY"],
     # Appier 와 같은 스프레드시트(이미 공유돼 있어야 함)의 다른 탭을 읽는다.
     "da-mmp":         ["GOOGLE_SHEETS_CLIENT_EMAIL", "GOOGLE_SHEETS_PRIVATE_KEY"],
 }

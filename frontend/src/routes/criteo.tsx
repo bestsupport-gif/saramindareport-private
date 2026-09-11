@@ -25,7 +25,7 @@ export const Route = createFileRoute("/criteo")({
         dimensionUi: "multiselect",
         // ⚠ MMP_DA 시트의 Channel 값이 실제로 "criteo"인지 확인 못 했다(라이브
         // 시트를 직접 열어보지 못한 상태에서 추가) — 다르면 이 값만 고치면 된다.
-        mmpMerge: { channel: "criteo" },
+        mmpMerge: { map: [{ match: ["criteo"], as: "criteo" }] },
         emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
       }}
     />

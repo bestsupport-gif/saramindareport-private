@@ -12,9 +12,18 @@ import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
 
+/* 이미 다른 탭이 수집해 정상 동작 중인 소스 여러 개를 한 화면에 합칠 때 쓴다
+   (CPI 통합 = ASA + Google Ads). 각 소스를 공통 필드명으로 맞추고 channel 값을
+   붙인다 — 새로 어디서 안 가져오고 기존 탭 데이터를 그대로 재사용하는 것이 핵심. */
+export interface MultiSourceSpec {
+  source: ReportSource
+  channel: string
+  normalize?: (r: ReportRow) => ReportRow
+}
+
 export interface SimpleReportConfig {
   prefix: string
-  source: ReportSource
+  source: ReportSource | MultiSourceSpec[]
   title: string
   badge?: "CPI" | "DA"
   desc: string
@@ -30,10 +39,19 @@ export interface SimpleReportConfig {
   rowFilter?: (r: ReportRow) => boolean
   statusPrefix?: string
   emptyText: string
-  /* DA MMP(에어브릿지) 퍼널 지표를 이 매체의 channel 값으로 골라 같이 보여준다
-     (fetch-da-mmp.js 참고). 매체 자체 수집이 비어 있어도 MMP 쪽만 있으면 화면에
-     나온다 — "아직 수집된 데이터가 없습니다" 는 매체 소스 기준으로만 판단한다. */
-  mmpMerge?: { channel: string }
+  /* MMP(에어브릿지) 퍼널 지표를 map 에 매칭되는 channel 값으로 골라 같이
+     보여준다(기본 소스 fetch-da-mmp.js, CPI 통합은 fetch-cpi-mmp.js). 매치된
+     행은 channel 필드를 map 항목의 as 값으로 다시 써서 저장한다 — dimension
+     이 "channel"인 탭(CPI 통합)에서 매체 쪽이 쓰는 표시용 라벨("ASA")과
+     MMP 시트의 원문 값("asa")이 다를 수 있어, 같은 차원 행으로 합치려면
+     라벨을 통일해야 한다(안 그러면 표에 별도 행으로 갈라져 보인다). 매체
+     자체 수집이 비어 있어도 MMP 쪽만 있으면 화면에 나온다 — "아직 수집된
+     데이터가 없습니다" 는 매체 소스 기준으로만 판단한다. */
+  mmpMerge?: {
+    map: { match: string[]; as: string }[]
+    source?: ReportSource
+    metricDefs?: MetricDef[]
+  }
 }
 
 export function SimpleReport({ config }: { config: SimpleReportConfig }) {
@@ -42,9 +60,10 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     rowFilter, statusPrefix, emptyText, mmpMerge,
   } = config
   const isMultiSelect = dimensionUi === "multiselect"
+  const mmpMetricDefs = mmpMerge?.metricDefs ?? MMP_FUNNEL_METRIC_DEFS
   const effectiveMetricDefs = useMemo(
-    () => (mmpMerge ? [...metricDefs, ...MMP_FUNNEL_METRIC_DEFS] : metricDefs),
-    [metricDefs, mmpMerge],
+    () => (mmpMerge ? [...metricDefs, ...mmpMetricDefs] : metricDefs),
+    [metricDefs, mmpMerge, mmpMetricDefs],
   )
   const { start, end } = useGlobalDateRange() // 기간은 화면 우상단에서 전역으로 고른다
 
@@ -60,22 +79,38 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
 
   useEffect(() => {
     let cancelled = false
+    // 여러 소스를 합칠 때(CPI 통합 = ASA+Google Ads)도 각 소스는 이미 다른 탭이
+    // 쓰고 있는 fetchReport 그대로 재사용한다 — 새로 어디서 안 가져온다.
+    const primaryPromise: Promise<{ updatedAt: string; rows: ReportRow[] }> = Array.isArray(source)
+      ? Promise.all(
+          source.map((s) =>
+            fetchReport(s.source).then((d) => ({
+              updatedAt: d.updatedAt,
+              rows: (d.rows || []).map((r) => ({ ...(s.normalize ? s.normalize(r) : r), channel: s.channel })),
+            })),
+          ),
+        ).then((results) => ({
+          updatedAt: results.map((r) => r.updatedAt).sort().pop() || "",
+          rows: results.flatMap((r) => r.rows),
+        }))
+      : fetchReport(source)
     // MMP 는 "있으면 좋은" 보조 소스다 — 아직 안 돌았거나 실패해도 매체 자체
     // 데이터 표시를 막으면 안 되므로 실패를 삼키고 빈 배열로 취급한다.
     const mmpPromise = mmpMerge
-      ? fetchReport("da-mmp").catch(() => ({ updatedAt: "", rows: [] as ReportRow[] }))
+      ? fetchReport(mmpMerge.source ?? "da-mmp").catch(() => ({ updatedAt: "", rows: [] as ReportRow[] }))
       : Promise.resolve({ updatedAt: "", rows: [] as ReportRow[] })
-    Promise.all([fetchReport(source), mmpPromise])
+    Promise.all([primaryPromise, mmpPromise])
       .then(([d, mmp]) => {
         if (cancelled) return
-        const mmpRows = mmpMerge
-          ? (mmp.rows || [])
-              .filter((r) => String(r.channel ?? "").toLowerCase() === mmpMerge.channel.toLowerCase())
-              .map((r) => {
-                const o: ReportRow = { ...r }
-                MMP_FUNNEL_METRIC_DEFS.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
-                return o
-              })
+        const mmpRows: ReportRow[] = mmpMerge
+          ? (mmp.rows || []).flatMap((r) => {
+              const raw = String(r.channel ?? "").toLowerCase()
+              const hit = mmpMerge.map.find((e) => e.match.some((m) => m.toLowerCase() === raw))
+              if (!hit) return []
+              const o: ReportRow = { ...r, channel: hit.as }
+              mmpMetricDefs.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
+              return [o]
+            })
           : []
         const filteredRows = (d.rows || [])
           .filter((r) => (rowFilter ? rowFilter(r) : true))

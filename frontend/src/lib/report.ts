@@ -87,6 +87,23 @@ export const MMP_FUNNEL_METRIC_DEFS: MetricDef[] = [
   { key: "purchaseAmount", label: "구매액(App+Web)", unit: "원", color: "#4338CA", raw: true },
 ]
 
+// CPI MMP(에어브릿지) 퍼널 지표 — fetch-cpi-mmp.js 가 만드는 필드명과 1:1.
+// DA MMP 와는 다른 스프레드시트(CPI_Raw_Fin)라 지표 구성이 다르다(SKAN/구매/
+// 운세상담 지표 없음). ASA/Google Ads 탭의 매체 지표(COST_METRIC_DEFS 와 무관한
+// 자체 정의, cpi-integrated.tsx 참고) 뒤에 이어 붙여 CPI 통합 탭에서 쓴다.
+export const CPI_MMP_METRIC_DEFS: MetricDef[] = [
+  { key: "totalOpens", label: "Total Opens(App)", unit: "건", color: "#E4609B", raw: true },
+  { key: "uniqueUsers", label: "Unique 유저 수(App)", unit: "건", color: "#8B5CF6", raw: true },
+  { key: "installsApp", label: "Installs(App)", unit: "건", color: "#F59E0B", raw: true },
+  { key: "login", label: "로그인(App)", unit: "건", color: "#10B981", raw: true },
+  { key: "signup", label: "회원가입(App)", unit: "건", color: "#3B82F6", raw: true },
+  { key: "applyCompleted", label: "지원완료(App)", unit: "건", color: "#EC4899", raw: true },
+  { key: "resumeReg", label: "이력서등록(App)", unit: "건", color: "#14B8A6", raw: true },
+  { key: "onboardingCompleted", label: "온보딩완료(App+Web)", unit: "건", color: "#6366F1", raw: true },
+  { key: "uninstalls", label: "삭제(App)", unit: "건", color: "#EF4444", raw: true },
+  { key: "signDelete", label: "회원탈퇴(App)", unit: "건", color: "#64748B", raw: true },
+]
+
 // 매체마다 지출/클릭/노출 필드명이 다르다(spend vs cost, clicks vs click, impressions
 // vs impression). CPI/DA 카테고리 합계처럼 여러 매체를 한 번에 더할 때 공통 이름으로
 // 맞추는 용도 — Summary 페이지와 그룹 합계 페이지가 같이 쓴다.
