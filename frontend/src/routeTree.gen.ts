@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppierRouteImport } from './routes/appier'
 import { Route as AsaRouteImport } from './routes/asa'
+import { Route as CpiIntegratedRouteImport } from './routes/cpi-integrated'
 import { Route as CpiTotalRouteImport } from './routes/cpi-total'
 import { Route as CriteoRouteImport } from './routes/criteo'
 import { Route as DaTotalRouteImport } from './routes/da-total'
@@ -39,6 +40,11 @@ const AppierRoute = AppierRouteImport.update({
 const AsaRoute = AsaRouteImport.update({
   id: '/asa',
   path: '/asa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CpiIntegratedRoute = CpiIntegratedRouteImport.update({
+  id: '/cpi-integrated',
+  path: '/cpi-integrated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CpiTotalRoute = CpiTotalRouteImport.update({
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/appier': typeof AppierRoute
   '/asa': typeof AsaRoute
+  '/cpi-integrated': typeof CpiIntegratedRoute
   '/cpi-total': typeof CpiTotalRoute
   '/criteo': typeof CriteoRoute
   '/da-total': typeof DaTotalRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/appier': typeof AppierRoute
   '/asa': typeof AsaRoute
+  '/cpi-integrated': typeof CpiIntegratedRoute
   '/cpi-total': typeof CpiTotalRoute
   '/criteo': typeof CriteoRoute
   '/da-total': typeof DaTotalRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/appier': typeof AppierRoute
   '/asa': typeof AsaRoute
+  '/cpi-integrated': typeof CpiIntegratedRoute
   '/cpi-total': typeof CpiTotalRoute
   '/criteo': typeof CriteoRoute
   '/da-total': typeof DaTotalRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
     | '/'
     | '/appier'
     | '/asa'
+    | '/cpi-integrated'
     | '/cpi-total'
     | '/criteo'
     | '/da-total'
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/'
     | '/appier'
     | '/asa'
+    | '/cpi-integrated'
     | '/cpi-total'
     | '/criteo'
     | '/da-total'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/'
     | '/appier'
     | '/asa'
+    | '/cpi-integrated'
     | '/cpi-total'
     | '/criteo'
     | '/da-total'
@@ -223,6 +235,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppierRoute: typeof AppierRoute
   AsaRoute: typeof AsaRoute
+  CpiIntegratedRoute: typeof CpiIntegratedRoute
   CpiTotalRoute: typeof CpiTotalRoute
   CriteoRoute: typeof CriteoRoute
   DaTotalRoute: typeof DaTotalRoute
@@ -259,6 +272,13 @@ declare module '@tanstack/react-router' {
       path: '/asa'
       fullPath: '/asa'
       preLoaderRoute: typeof AsaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cpi-integrated': {
+      id: '/cpi-integrated'
+      path: '/cpi-integrated'
+      fullPath: '/cpi-integrated'
+      preLoaderRoute: typeof CpiIntegratedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cpi-total': {
@@ -359,6 +379,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppierRoute: AppierRoute,
   AsaRoute: AsaRoute,
+  CpiIntegratedRoute: CpiIntegratedRoute,
   CpiTotalRoute: CpiTotalRoute,
   CriteoRoute: CriteoRoute,
   DaTotalRoute: DaTotalRoute,

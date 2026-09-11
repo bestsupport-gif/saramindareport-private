@@ -20,7 +20,14 @@ function SettingsPage() {
           <br />
           <b className="text-ink dark:text-[#E9EFFC]">Google Ads</b> — Developer Token, OAuth Client ID/Secret, Refresh Token, Customer ID
           <br />
-          <b className="text-ink dark:text-[#E9EFFC]">리워드 7개 매체</b> — 각 매체별 로그인 정보 (Apps Script 스크립트 속성값과 동일)
+          <b className="text-ink dark:text-[#E9EFFC]">Criteo</b> — CRITEO_CLIENT_ID, CRITEO_CLIENT_SECRET
+          <br />
+          <b className="text-ink dark:text-[#E9EFFC]">리워드 5개 매체</b> — 각 매체별 로그인 정보 (Apps Script 스크립트 속성값과 동일)
+          <br />
+          <b className="text-ink dark:text-[#E9EFFC]">Appier · Inmobi · CPI 통합</b> — GOOGLE_SHEETS_CLIENT_EMAIL,
+          GOOGLE_SHEETS_PRIVATE_KEY (구글 서비스 계정). 계정 키는 공용이지만, 이 계정을
+          <b> 3개 스프레드시트 각각에</b> "뷰어"로 공유해야 한다 — Appier 시트, Inmobi
+          시트, 그리고 CPI 통합이 읽는 CPI_Raw_Fin 시트는 서로 다른 스프레드시트다.
         </div>
         <div className="mt-3.5 text-[11.5px] leading-relaxed text-bad">
           ⚠️ 이 값들은 GitHub 저장소의 "Secrets"(암호화 저장)에만 등록해서 사용합니다 — 대시보드 코드나 화면에는 절대 노출되지 않습니다.

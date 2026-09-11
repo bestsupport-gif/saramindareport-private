@@ -22,6 +22,7 @@ const NAV: { group: string; groupBadge?: "CPI" | "DA"; groupTo?: string; items: 
     items: [
       { to: "/asa", icon: "🍎", label: "ASA (Apple Search Ads)" },
       { to: "/google-ads", icon: "🔍", label: "Google Ads" },
+      { to: "/cpi-integrated", icon: "📊", label: "CPI 통합" },
     ],
   },
   {
