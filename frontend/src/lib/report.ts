@@ -85,6 +85,8 @@ export const MMP_FUNNEL_METRIC_DEFS: MetricDef[] = [
   { key: "fortuneCounselTry", label: "운세상담시도(App+Web)", unit: "건", color: "#059669", raw: true },
   { key: "purchaseCompleted", label: "구매완료(App+Web)", unit: "건", color: "#DB2777", raw: true },
   { key: "purchaseAmount", label: "구매액(App+Web)", unit: "원", color: "#4338CA", raw: true },
+  // MMP_사람인스토어 CSV 전용 지표 — DA 쪽(MMP_DA) 행에는 없어 0으로 채워진다.
+  { key: "storeProductView", label: "Store 상품 조회", unit: "건", color: "#0D9488", raw: true },
 ]
 
 // CPI MMP(에어브릿지) 퍼널 지표 — fetch-cpi-mmp.js 가 만드는 필드명과 1:1.

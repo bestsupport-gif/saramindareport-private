@@ -33,6 +33,8 @@ export const Route = createFileRoute("/google-ads")({
           source: "cpi-mmp",
           metricDefs: CPI_MMP_METRIC_DEFS,
         },
+        // 그룹은 매체 자체 수집엔 없고 MMP 병합 데이터(cpi-mmp)에만 있다.
+        extraDimensions: [{ key: "adGroup", label: "그룹" }],
         emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
       }}
     />

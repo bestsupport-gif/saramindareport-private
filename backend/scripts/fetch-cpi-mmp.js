@@ -1,133 +1,103 @@
-// scripts/fetch-cpi-mmp.js (구 fetch-cpi-integrated.js)
-// "CPI 통합" 탭의 MMP(에어브릿지) 퍼널 지표만 담당한다. 매체 지표(지출/노출/
-// 클릭/설치)는 이미 정상 동작 중인 ASA/Google Ads 탭 데이터를 그대로 재사용하고
-// (그쪽에서 다시 안 가져온다 — CPI_Raw_Fin 시트가 아직 서비스 계정 공유가 안 돼
-// 있어서 media 지표까지 이 시트에서 읽으려 하면 전부 0으로 나오는 문제가 있었다),
-// 여기서는 MMP 퍼널 지표 행만 골라 채널별로 붙여 쓸 수 있게 저장한다.
-// fetch-da-mmp.js 와 같은 원칙 — Airbridge 호출/환율/Apps Script 로직은
-// 재구현하지 않고 이미 계산된 결과만 읽는다.
+// scripts/fetch-cpi-mmp.js
+// "CPI 통합"(ASA/Google Ads) 탭의 MMP(에어브릿지) 퍼널 지표. 예전엔 구글시트
+// (CPI_Raw_Fin, Apps Script 가 미리 계산해 둔 탭)를 읽었는데, 그 시트가 아직
+// 서비스계정 공유가 안 돼 있어서 계속 비어 있었다 — 그런데 애초에 에어브릿지
+// 쉐어링크는 구글시트 공유 권한과 무관한 "그냥 공개 CSV 엔드포인트"라(Apps
+// Script 도 인증 없이 바로 받는다), 구글시트를 거칠 필요가 아예 없었다.
+// 그래서 이 스크립트는 이제 구글시트를 전혀 안 거치고 에어브릿지 CSV 를
+// 직접 받아 파싱한다 — GOOGLE_SHEETS_* 시크릿이 필요 없다.
 //
-// 필요 환경변수: GOOGLE_SHEETS_CLIENT_EMAIL, GOOGLE_SHEETS_PRIVATE_KEY
-//   (scripts/lib/google-sheets.js 참고 — 서비스 계정을 이 스프레드시트에도
-//   별도로 뷰어 공유해야 한다 — Appier/Inmobi 시트와는 다른 시트다. 공유가
-//   안 되어 있으면 이 스크립트만 실패하고 ASA/Google Ads 탭의 매체 지표는
-//   영향받지 않는다 — MMP 열만 비어 보인다)
-//
-// 탭은 gid 가 아니라 이름("CPI_Raw_Fin")으로 찾는다 — Appier 사고(Apps Script에
-// 적힌 gid 가 탭 재생성으로 바뀌어 못 찾았던 일) 이후로 이 레포는 gid 를 신뢰하지 않는다.
-//
-// 헤더가 1행이 아니라 5행부터 시작하고(그 위는 안내 문구), A열은 빈 스페이서라
-// 실제 데이터는 B열부터 시작한다 — 행/열 번호를 하드코딩하지 않고, 헤더 문자열을
-// 찾아서 그 행을 헤더로 쓰고 각 헤더 텍스트로 열 위치를 알아낸다.
-//
-// 행은 "매체 지표 행"(Imps./Click/Install/Spent 만 채워짐)과 "MMP 퍼널 행"
-// (Total Opens ~ sign_delete 만 채워짐)이 섞인 UNION 이다 — 매체 지표 행은
-// ASA/Google Ads 탭이 이미 갖고 있으므로 버리고, MMP 퍼널 행만 저장한다.
+// ⚠ CSV 의 정확한 헤더 이름은 라이브로 확인 못 했다(이 세션은 이 URL 에
+// 접근할 수 없음) — CPI_Raw_Fin 탭에서 봤던 헤더 이름으로 최선 추정해
+// 매칭한다. 다르면 실행 로그(전체 헤더 목록을 찍음)를 보고 CANDIDATES 만
+// 고치면 된다.
 
 const fs = require('fs');
 const path = require('path');
-const { fetchSheetValuesByTitlePattern, parseDateKey } = require('./lib/google-sheets');
+const { fetchAirbridgeCsv, findField } = require('./lib/airbridge');
 
-const SPREADSHEET_ID = '1QybrmW7T8oOhl8E_7P-VQNICmF1KTq5B_J3wtndFSAY';
-const TAB_NAME_PATTERN = /^CPI_Raw_Fin$/i;
+const SHARE_URL = 'https://report.airbridge.io/v2/64991f835fdf4c3f9bdc72cc0f97ee.csv?language=ko';
 const OUTPUT_PATH = path.join(__dirname, 'cpi-mmp.json');
+const DAYS_BACK = 35;
 
-// 헤더 텍스트(시트에 보이는 그대로) → 산출 JSON 필드명. Month/Week 는 Event Date
-// 로 충분히 대체되므로 읽지 않는다.
-const HEADER_MAP = {
-  'Event Date': 'date',
-  'Channel': 'channel',
-  'Campaign': 'campaign',
-  'Ad Group': 'adGroup',
-  'Term': 'term',
-  'Imps.': 'impression',
-  'Click': 'click',
-  'Install': 'install',
-  'Spent': 'spend',
-  'Total Opens(App)': 'totalOpens',
-  'Unique 유저 수(App)': 'uniqueUsers',
-  'Installs(App)': 'installsApp',
-  '로그인(App)': 'login',
-  '회원가입(App)': 'signup',
-  'apply_completed(App)': 'applyCompleted',
-  'resume_reg(App)': 'resumeReg',
-  'onboarding_completed(App+Web)': 'onboardingCompleted',
-  'Uninstalls(App)': 'uninstalls',
-  'sign_delete 유저 수(App)': 'signDelete',
+// 산출 필드명 → 후보 헤더 이름들(우선순위 순). CPI_Raw_Fin 탭 헤더를 1순위로,
+// 에어브릿지가 흔히 쓰는 이름들을 폴백으로 넣었다.
+const FIELD_CANDIDATES = {
+  date: ['Event Date', 'date', 'Date'],
+  channel: ['Channel', 'Media Source', 'channel'],
+  campaign: ['Campaign', 'campaign'],
+  adGroup: ['Ad Group', 'ad group', 'adgroup'],
+  term: ['Term', 'term', 'Keyword', 'keyword'],
+  totalOpens: ['Total Opens(App)', 'Total Opens'],
+  uniqueUsers: ['Unique 유저 수(App)', 'Unique Users(App)', 'Unique Users'],
+  installsApp: ['Installs(App)', 'Install(App)', 'Installs'],
+  login: ['로그인(App)', 'Sign In(App)', 'Login(App)'],
+  signup: ['회원가입(App)', 'Sign Up(App)', 'Signup(App)'],
+  applyCompleted: ['apply_completed(App)', 'apply_completed'],
+  resumeReg: ['resume_reg(App)', 'resume_reg'],
+  onboardingCompleted: ['onboarding_completed(App+Web)', 'onboarding_completed'],
+  uninstalls: ['Uninstalls(App)', 'Uninstall(App)', 'Uninstalls'],
+  signDelete: ['sign_delete 유저 수(App)', 'sign_delete(App)', 'sign_delete'],
 };
-const TEXT_FIELDS = ['channel', 'campaign', 'adGroup', 'term'];
-const MEDIA_NUMERIC_FIELDS = ['impression', 'click', 'install', 'spend'];
-const MMP_NUMERIC_FIELDS = [
-  'totalOpens', 'uniqueUsers', 'installsApp', 'login', 'signup', 'applyCompleted',
-  'resumeReg', 'onboardingCompleted', 'uninstalls', 'signDelete',
-];
 
-function norm(cell) {
-  return String(cell ?? '').trim();
+function ymd(d) {
+  return d.toISOString().slice(0, 10);
 }
 
-function num(cell) {
-  const n = Number(String(cell ?? '').replace(/,/g, '').trim());
+function num(v) {
+  const n = Number(String(v ?? '').replace(/,/g, '').trim());
   return Number.isFinite(n) ? n : 0;
 }
 
-// 헤더 행을 찾는다: "Event Date"·"Channel" 헤더가 같은 행에 둘 다 있는 첫 행.
-function findHeaderRow(values) {
-  for (let i = 0; i < values.length; i++) {
-    const row = values[i] || [];
-    const cells = row.map(norm);
-    if (cells.includes('Event Date') && cells.includes('Channel')) return i;
-  }
-  return -1;
-}
-
-function parseSheet(values) {
-  const headerRowIdx = findHeaderRow(values);
-  if (headerRowIdx < 0) {
-    throw new Error('헤더 행("Event Date"/"Channel")을 찾지 못했습니다 — 시트 구조가 바뀌었을 수 있습니다.');
-  }
-  const headerRow = values[headerRowIdx].map(norm);
-  const colIndex = {};
-  headerRow.forEach((label, j) => {
-    const field = HEADER_MAP[label];
-    if (field) colIndex[field] = j;
-  });
-  if (colIndex.date == null || colIndex.channel == null) {
-    throw new Error('필수 헤더(Event Date/Channel) 열을 찾지 못했습니다.');
-  }
-
-  const rows = [];
-  let mediaRowSkipped = 0;
-  for (let i = headerRowIdx + 1; i < values.length; i++) {
-    const raw = values[i] || [];
-    const date = parseDateKey(raw[colIndex.date]);
-    if (!date) continue; // 빈 행/안내 문구 등은 자연히 걸러진다
-
-    // 매체 지표 열이 하나라도 비어있지 않으면 "매체 지표 행"이다 — ASA/Google
-    // Ads 탭이 이미 이 값을 갖고 있으므로 버린다(이중 집계 방지, 그리고 이
-    // 시트가 media 지표의 출처가 되지 않게 한다).
-    const isMediaRow = MEDIA_NUMERIC_FIELDS.some((f) => colIndex[f] != null && norm(raw[colIndex[f]]) !== '');
-    if (isMediaRow) { mediaRowSkipped++; continue; }
-
-    const row = { date };
-    TEXT_FIELDS.forEach((f) => { if (colIndex[f] != null) row[f] = norm(raw[colIndex[f]]); });
-    MMP_NUMERIC_FIELDS.forEach((f) => { if (colIndex[f] != null) row[f] = num(raw[colIndex[f]]); });
-    rows.push(row);
-  }
-  return { rows, mediaRowSkipped };
+function parseDateLoose(v) {
+  const raw = String(v ?? '').trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
+  const digits = raw.replace(/[-./]/g, '');
+  if (/^\d{8}$/.test(digits)) return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
+  return null;
 }
 
 async function main() {
-  const { allTitles, matchedTitles, results } = await fetchSheetValuesByTitlePattern(SPREADSHEET_ID, TAB_NAME_PATTERN, 'A:V');
-  console.log(`전체 탭 ${allTitles.length}개(${allTitles.join(', ')}) 중 "CPI_Raw_Fin" 탭 ${matchedTitles.length}개 일치`);
-  if (!matchedTitles.length) {
-    throw new Error(`"CPI_Raw_Fin" 탭을 찾지 못했습니다. 실제 탭 이름 목록: ${allTitles.join(', ')}`);
+  const end = new Date();
+  const start = new Date();
+  start.setDate(start.getDate() - DAYS_BACK);
+
+  const { header, records } = await fetchAirbridgeCsv(SHARE_URL, ymd(start), ymd(end));
+  console.log(`CPI MMP CSV 헤더(${header.length}개): ${header.join(' | ')}`);
+  console.log(`원본 행 ${records.length}개`);
+
+  const col = {};
+  Object.entries(FIELD_CANDIDATES).forEach(([field, candidates]) => {
+    col[field] = findField(header, candidates);
+  });
+  const missingRequired = ['date', 'channel'].filter((f) => !col[f]);
+  if (missingRequired.length) {
+    throw new Error(
+      `필수 컬럼을 못 찾았습니다(${missingRequired.join(', ')}). 실제 헤더: ${header.join(' | ')}`
+    );
+  }
+  const missingOptional = Object.keys(FIELD_CANDIDATES).filter((f) => !col[f] && !missingRequired.includes(f));
+  if (missingOptional.length) {
+    console.log(`매칭 못 한 선택 컬럼(0으로 채움): ${missingOptional.join(', ')}`);
   }
 
-  const parsed = results.map(({ values }) => parseSheet(values));
-  const rows = parsed.flatMap((p) => p.rows);
-  const mediaRowSkipped = parsed.reduce((s, p) => s + p.mediaRowSkipped, 0);
-  console.log(`MMP 퍼널 행 ${rows.length}개, 매체 지표 행(제외) ${mediaRowSkipped}개`);
+  const rows = [];
+  records.forEach((rec) => {
+    const date = parseDateLoose(rec[col.date]);
+    if (!date) return;
+    const row = {
+      date,
+      channel: String(rec[col.channel] ?? '').trim(),
+      campaign: col.campaign ? String(rec[col.campaign] ?? '').trim() : '',
+      adGroup: col.adGroup ? String(rec[col.adGroup] ?? '').trim() : '',
+      term: col.term ? String(rec[col.term] ?? '').trim() : '',
+    };
+    ['totalOpens', 'uniqueUsers', 'installsApp', 'login', 'signup', 'applyCompleted',
+      'resumeReg', 'onboardingCompleted', 'uninstalls', 'signDelete'].forEach((f) => {
+      row[f] = col[f] ? num(rec[col[f]]) : 0;
+    });
+    rows.push(row);
+  });
 
   const channels = [...new Set(rows.map((r) => r.channel))].sort();
   console.log(`channel 값 목록: ${channels.join(', ') || '(없음)'}`);

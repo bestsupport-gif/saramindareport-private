@@ -1,149 +1,188 @@
 // scripts/fetch-da-mmp.js
-// DA 매체(Meta/Criteo/Appier/Inmobi/RTBH) 탭에 MMP(에어브릿지) 퍼널 지표를 얹어
-// 보여주기 위한 소스. Appier 시트와 같은 스프레드시트 안에 있는 "최종 RAW" 탭 —
-// 별도 Apps Script 프로젝트(MMP.gs)가 에어브릿지 쉐어링크 2개(MMP_사람인스토어,
-// MMP_DA)를 매일 받아 적재하고, 거기에 기존 매체 성과("Media All")까지 합쳐
-// 만드는 탭이다. 에어브릿지 호출·환율·중복 제거 필터링(버즈스크린/인모비 등)은
-// 전부 Apps Script 쪽 책임이라 여기서는 재구현하지 않고 결과만 읽는다.
+// DA 매체(Meta/Criteo/Appier/Inmobi/RTBH) 탭에 얹는 MMP(에어브릿지) 퍼널 지표.
+// 예전엔 구글시트(Appier 시트 안의 "최종 RAW" 탭)를 읽었는데, 애초에 에어브릿지
+// 쉐어링크는 구글시트 공유 권한과 무관한 "그냥 공개 CSV 엔드포인트"라(Apps
+// Script 도 인증 없이 바로 받는다) 구글시트를 거칠 필요가 없었다 — 그래서 이제
+// 두 에어브릿지 CSV(MMP_사람인스토어/MMP_DA)를 백엔드가 직접 받아 합친다.
 //
-// 필요 환경변수: GOOGLE_SHEETS_CLIENT_EMAIL, GOOGLE_SHEETS_PRIVATE_KEY
-//   (Appier/Inmobi/CPI 통합과 같은 서비스 계정 — 이 스프레드시트는 Appier 작업
-//   때 이미 공유되어 있어야 한다)
+// 예외: MMP_DA 쪽 필터링 규칙 중 "인모비 인덱스 매칭"만은 그 화이트리스트
+// 자체가 구글시트(MMP_INDEX 탭)에만 있어서, 이 하나만 구글시트를 계속 읽는다
+// (GOOGLE_SHEETS_CLIENT_EMAIL/PRIVATE_KEY 여전히 필요 — Appier 시트와 같은
+// 스프레드시트의 다른 탭이라 이미 공유돼 있을 가능성이 높다). 나머지 두
+// 필터 규칙(버즈스크린 제외, Term 2502 제외)은 코드로 재구현했다.
 //
-// ⚠ 이 탭의 정확한 이름을 몰라서(요청 시점에 실시간으로 시트를 열어볼 수 없었다)
-// gid 힌트(319222265, Appier 작업 때 얼핏 본 값)를 1순위로 쓰고, 없으면 이름에
-// "raw"가 들어간 탭을 찾는다 — 실제로는 gid 도 이름도 다를 수 있어 실패하면
-// /api/ingest-status 에 전체 탭 목록이 그대로 찍힌다(Appier gid 불일치 사고와
-// 같은 실패 모드를 같은 방식으로 진단 가능하게 해둔 것).
-//
-// ⚠ 이 탭은 "매체 지표가 채워진 행"과 "MMP 퍼널 지표가 채워진 행"이 섞인 UNION
-// 이다(같은 행에 둘 다 채워지진 않음). Meta/Criteo/Appier/Inmobi/RTBH 는 이미
-// 각자의 API/시트에서 매체 지표(Imps/Click/Action/Spent)를 수집하고 있으므로,
-// 여기서는 그 매체 지표 행은 버리고 MMP 퍼널 지표 행만 골라 저장한다 — 안 그러면
-// 프론트에서 두 소스를 합칠 때 노출/클릭/지출이 이중 집계된다.
-//
-// ⚠ Channel 값이 각 탭의 소스 채널명과 정확히 같은 문자열인지 확인 못 했다
-// (예: Meta 는 "meta"가 아니라 "buzzscreen"으로 적재될 수 있다는 힌트가 있었다 —
-// 요청 본문의 제외 규칙 설명 "channel=buzzscreen이면서 campaign=signup_AOS" 참고).
-// frontend 라우트의 mmpMerge.channel 값이 실제와 다르면 그 채널만 골라 고치면 된다.
+// ⚠ CSV 의 정확한 헤더 이름·MMP_INDEX 탭의 정확한 콘캣 형식은 라이브로 확인
+// 못 했다 — 예전에 봤던 계산된 탭(RAW/MMP_DA/MMP_사람인스토어) 헤더 이름으로
+// 최선 추정해 매칭한다. 다르면 실행 로그를 보고 후보 배열만 고치면 된다.
 
 const fs = require('fs');
 const path = require('path');
-const { fetchSheetValuesByGidOrTitlePattern, parseDateKey } = require('./lib/google-sheets');
+const { fetchAirbridgeCsv, findField } = require('./lib/airbridge');
+const { fetchSheetValuesByTitlePattern } = require('./lib/google-sheets');
 
-const SPREADSHEET_ID = '1_n-fH4uUlnJ5Ru0I0-pkRSiaAqXPq93l6YAOC3l3H_Q';
-const GID_HINT = 319222265;
-const TAB_NAME_PATTERN = /raw/i;
+const MMP_STORE_URL = 'https://report.airbridge.io/v2/e24569e44e0547c580fc76f2ed1345.csv?language=ko';
+const MMP_DA_URL = 'https://report.airbridge.io/v2/73be897f2c374136bd0ef41befe3b4.csv?language=ko';
 const OUTPUT_PATH = path.join(__dirname, 'da-mmp.json');
+const DAYS_BACK = 35;
 
-const HEADER_MAP = {
-  'Date': 'date',
-  'Channel': 'channel',
-  'Media': 'media',
-  'DA': 'da',
-  'Objective': 'objective',
-  'OS': 'os',
-  'Campaign': 'campaign',
-  'Creative': 'creative',
-  'Imps.': 'impression',
-  'Click': 'click',
-  'Action': 'action',
-  'Spent': 'spend',
-  'Total Opens(App+Web)': 'totalOpens',
-  'Unique 유저 수(App)': 'uniqueUsers',
-  'Install(+SKAN)': 'install',
-  '로그인(App+Web)': 'login',
-  '회원가입(+SKAN)': 'signup',
-  'apply_completed(App+Web)': 'applyCompleted',
-  'resume_reg유저 수(+SKAN)': 'resumeReg',
-  'onboarding_completed(App+Web)': 'onboardingCompleted',
-  'Uninstalls(App)': 'uninstalls',
-  'sign_delete 유저 수(App)': 'signDelete',
-  'SKAN dedup Install': 'skanDedupInstall',
-  'SKAN 이력서등록': 'skanResumeReg',
-  'SKAN 간편프로필': 'skanEasyProfile',
-  'fortune_counsel_try(App+Web)': 'fortuneCounselTry',
-  '구매 완료(App+Web)': 'purchaseCompleted',
-  '구매액(App+Web)': 'purchaseAmount',
+// Appier 시트와 같은 스프레드시트 — MMP_INDEX 탭이 그 안에 있다고 가정.
+const INDEX_SPREADSHEET_ID = '1_n-fH4uUlnJ5Ru0I0-pkRSiaAqXPq93l6YAOC3l3H_Q';
+const INDEX_TAB_PATTERN = /MMP_INDEX/i;
+
+const TEXT_CANDIDATES = {
+  date: ['Event Date', 'date', 'Date'],
+  channel: ['Channel', 'Media Source', 'channel'],
+  campaign: ['Campaign', 'campaign'],
+  adGroup: ['Ad Group', 'ad group', 'adgroup'],
+  term: ['Term', 'term', 'Keyword'],
 };
-const TEXT_FIELDS = ['channel', 'media', 'da', 'objective', 'os', 'campaign', 'creative'];
-const MEDIA_NUMERIC_FIELDS = ['impression', 'click', 'action', 'spend'];
-const MMP_NUMERIC_FIELDS = [
-  'totalOpens', 'uniqueUsers', 'install', 'login', 'signup', 'applyCompleted', 'resumeReg',
-  'onboardingCompleted', 'uninstalls', 'signDelete', 'skanDedupInstall', 'skanResumeReg',
-  'skanEasyProfile', 'fortuneCounselTry', 'purchaseCompleted', 'purchaseAmount',
-];
+// DA MMP(16지표) — MMP_FUNNEL_METRIC_DEFS(프론트) 필드명과 1:1.
+const DA_METRIC_CANDIDATES = {
+  totalOpens: ['Total Opens(App+Web)', 'Total Opens'],
+  uniqueUsers: ['Unique 유저 수(App)', 'Unique Users(App)'],
+  install: ['Install(+SKAN)', 'Install'],
+  login: ['로그인(App+Web)', 'Login(App+Web)'],
+  signup: ['회원가입(+SKAN)', 'Signup(+SKAN)'],
+  applyCompleted: ['apply_completed(App+Web)', 'apply_completed'],
+  resumeReg: ['resume_reg유저 수(+SKAN)', 'resume_reg(+SKAN)', 'resume_reg'],
+  onboardingCompleted: ['onboarding_completed(App+Web)', 'onboarding_completed'],
+  uninstalls: ['Uninstalls(App)', 'Uninstalls'],
+  signDelete: ['sign_delete 유저 수(App)', 'sign_delete'],
+  skanDedupInstall: ['SKAN dedup Install'],
+  skanResumeReg: ['SKAN 이력서등록'],
+  skanEasyProfile: ['SKAN 간편프로필'],
+  fortuneCounselTry: ['fortune_counsel_try(App+Web)', 'fortune_counsel_try'],
+  purchaseCompleted: ['구매 완료(App+Web)', '구매완료(App+Web)'],
+  purchaseAmount: ['구매액(App+Web)'],
+};
+// MMP_사람인스토어(3지표) — Store_Product_View 는 DA 쪽에 없는 신규 필드.
+const STORE_METRIC_CANDIDATES = {
+  storeProductView: ['Store_Product_View', 'Store Product View'],
+  purchaseCompleted: ['구매 완료', '구매완료'],
+  purchaseAmount: ['구매액'],
+};
+const ALL_METRIC_FIELDS = [...new Set([...Object.keys(DA_METRIC_CANDIDATES), ...Object.keys(STORE_METRIC_CANDIDATES)])];
 
-function norm(cell) {
-  return String(cell ?? '').trim();
+function ymd(d) {
+  return d.toISOString().slice(0, 10);
 }
-function num(cell) {
-  const n = Number(String(cell ?? '').replace(/,/g, '').trim());
+function num(v) {
+  const n = Number(String(v ?? '').replace(/,/g, '').trim());
   return Number.isFinite(n) ? n : 0;
 }
-
-// "Channel"·"Spent" 헤더가 같이 있는 첫 행을 헤더 행으로 본다. 행 번호를
-// 하드코딩하지 않는다(이 시트는 헤더 위에 안내문이 몇 줄 더 있을 수 있다는
-// 요청 설명 — Month/Week 등 열 수도 CPI_Raw_Fin 과 다를 수 있어 텍스트로 찾는다).
-function findHeaderRow(values) {
-  for (let i = 0; i < values.length; i++) {
-    const cells = (values[i] || []).map(norm);
-    if (cells.includes('Channel') && cells.includes('Spent')) return i;
-  }
-  return -1;
+function parseDateLoose(v) {
+  const raw = String(v ?? '').trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
+  const digits = raw.replace(/[-./]/g, '');
+  if (/^\d{8}$/.test(digits)) return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
+  return null;
 }
 
-function parseSheet(values) {
-  const headerRowIdx = findHeaderRow(values);
-  if (headerRowIdx < 0) {
-    throw new Error('헤더 행("Channel"/"Spent")을 찾지 못했습니다 — 시트 구조가 예상과 다를 수 있습니다.');
-  }
-  const headerRow = values[headerRowIdx].map(norm);
-  const colIndex = {};
-  headerRow.forEach((label, j) => {
-    const field = HEADER_MAP[label];
-    if (field) colIndex[field] = j;
+function resolveColumns(header, candidateMap) {
+  const col = {};
+  Object.entries(candidateMap).forEach(([field, candidates]) => {
+    col[field] = findField(header, candidates);
   });
-  if (colIndex.date == null || colIndex.channel == null) {
-    throw new Error('필수 헤더(Date/Channel) 열을 찾지 못했습니다.');
-  }
+  return col;
+}
 
+async function parseCsvSource(shareUrl, metricCandidates, from, to, label) {
+  const { header, records } = await fetchAirbridgeCsv(shareUrl, from, to);
+  console.log(`[${label}] 헤더(${header.length}개): ${header.join(' | ')}`);
+  console.log(`[${label}] 원본 행 ${records.length}개`);
+  const textCol = resolveColumns(header, TEXT_CANDIDATES);
+  const metricCol = resolveColumns(header, metricCandidates);
+  if (!textCol.date || !textCol.channel) {
+    throw new Error(`[${label}] 필수 컬럼(Event Date/Channel)을 못 찾았습니다. 실제 헤더: ${header.join(' | ')}`);
+  }
   const rows = [];
-  let mediaRowSkipped = 0;
-  for (let i = headerRowIdx + 1; i < values.length; i++) {
-    const raw = values[i] || [];
-    const date = parseDateKey(raw[colIndex.date]);
-    if (!date) continue;
-
-    // 매체 지표 열이 하나라도 비어있지 않으면 "매체 지표 행"이다 — 각 매체
-    // 탭이 이미 자기 API/시트로 이 값을 따로 수집하고 있으므로 여기서는
-        // MMP 퍼널 지표 행만 쓰고 매체 지표 행은 버린다(이중 집계 방지).
-    const isMediaRow = MEDIA_NUMERIC_FIELDS.some((f) => colIndex[f] != null && norm(raw[colIndex[f]]) !== '');
-    if (isMediaRow) { mediaRowSkipped++; continue; }
-
-    const row = { date };
-    TEXT_FIELDS.forEach((f) => { if (colIndex[f] != null) row[f] = norm(raw[colIndex[f]]); });
-    MMP_NUMERIC_FIELDS.forEach((f) => { if (colIndex[f] != null) row[f] = num(raw[colIndex[f]]); });
+  records.forEach((rec) => {
+    const date = parseDateLoose(rec[textCol.date]);
+    if (!date) return;
+    const row = { date, channel: String(rec[textCol.channel] ?? '').trim() };
+    if (textCol.campaign) row.campaign = String(rec[textCol.campaign] ?? '').trim();
+    if (textCol.adGroup) row.adGroup = String(rec[textCol.adGroup] ?? '').trim();
+    if (textCol.term) row.term = String(rec[textCol.term] ?? '').trim();
+    ALL_METRIC_FIELDS.forEach((f) => { row[f] = 0; });
+    Object.entries(metricCol).forEach(([field, colName]) => {
+      if (colName) row[field] = num(rec[colName]);
+    });
     rows.push(row);
+  });
+  return rows;
+}
+
+// MMP_INDEX!I7:I100 — inmobi 화이트리스트(channel+campaign+term 이어붙인 값).
+// 이 탭이 없거나 못 읽으면(공유 안 됨 등) "필터 불가"로 보고 인모비 텀 매칭
+// 행은 전부 제외한다(화이트리스트 없이 무분별하게 다 통과시키는 것보다 안전).
+async function fetchInmobiIndexSet() {
+  try {
+    const { matchedTitles, results, allTitles } = await fetchSheetValuesByTitlePattern(
+      INDEX_SPREADSHEET_ID, INDEX_TAB_PATTERN, 'A:I',
+    );
+    if (!matchedTitles.length) {
+      console.log(`[MMP_INDEX] 탭을 못 찾음(전체 탭: ${allTitles.join(', ')}) — 인모비 term 매칭 행은 전부 제외`);
+      return null;
+    }
+    const values = results[0].values;
+    // I 열 = 인덱스 8(0-based), 7행부터(인덱스 6) — 안내 문구/헤더가 그 위에 있다고 가정.
+    const set = new Set();
+    for (let i = 6; i < values.length; i++) {
+      const v = String((values[i] || [])[8] ?? '').trim();
+      if (v) set.add(v);
+    }
+    console.log(`[MMP_INDEX] 화이트리스트 ${set.size}개 로드`);
+    return set;
+  } catch (e) {
+    console.error(`[MMP_INDEX] 조회 실패 — 인모비 term 매칭 행은 전부 제외: ${e.message}`);
+    return null;
   }
-  return { rows, mediaRowSkipped };
+}
+
+// MMP_DA 전용 3개 필터 규칙.
+function applyDaFilters(rows, inmobiIndexSet) {
+  let excludedBuzz = 0;
+  let excludedTerm = 0;
+  let excludedInmobi = 0;
+  const kept = rows.filter((r) => {
+    if (r.channel.toLowerCase() === 'buzzscreen' && r.campaign === 'signup_AOS') {
+      excludedBuzz++; return false;
+    }
+    if (r.term && r.term.includes('2502')) {
+      excludedTerm++; return false;
+    }
+    if (r.channel.toLowerCase() === 'inmobi' && r.term) {
+      const key = `${r.channel}${r.campaign}${r.term}`;
+      const ok = inmobiIndexSet ? inmobiIndexSet.has(key) : false;
+      if (!ok) { excludedInmobi++; return false; }
+    }
+    return true;
+  });
+  console.log(`[MMP_DA 필터] 버즈스크린/signup_AOS 제외 ${excludedBuzz}건, Term 2502 포함 제외 ${excludedTerm}건, 인모비 미매칭 제외 ${excludedInmobi}건`);
+  return kept;
 }
 
 async function main() {
-  const { title, allTitles, values } = await fetchSheetValuesByGidOrTitlePattern(
-    SPREADSHEET_ID, GID_HINT, TAB_NAME_PATTERN, 'A:AZ',
-  );
-  console.log(`탭 "${title}" 사용 (전체 탭 ${allTitles.length}개: ${allTitles.join(', ')})`);
+  const end = new Date();
+  const start = new Date();
+  start.setDate(start.getDate() - DAYS_BACK);
+  const from = ymd(start);
+  const to = ymd(end);
 
-  const { rows, mediaRowSkipped } = parseSheet(values);
-  console.log(`MMP 퍼널 행 ${rows.length}개, 매체 지표 행(제외) ${mediaRowSkipped}개`);
+  const storeRows = await parseCsvSource(MMP_STORE_URL, STORE_METRIC_CANDIDATES, from, to, 'MMP_사람인스토어');
+  let daRows = await parseCsvSource(MMP_DA_URL, DA_METRIC_CANDIDATES, from, to, 'MMP_DA');
 
+  const needsInmobiFilter = daRows.some((r) => r.channel.toLowerCase() === 'inmobi' && r.term);
+  const inmobiIndexSet = needsInmobiFilter ? await fetchInmobiIndexSet() : new Set();
+  daRows = applyDaFilters(daRows, inmobiIndexSet);
+
+  const rows = [...storeRows, ...daRows];
   const channels = [...new Set(rows.map((r) => r.channel))].sort();
   console.log(`channel 값 목록: ${channels.join(', ') || '(없음)'}`);
 
   const output = { updatedAt: new Date().toISOString(), rows };
   fs.writeFileSync(OUTPUT_PATH, JSON.stringify(output, null, 2), 'utf-8');
-  console.log(`완료: ${rows.length}행 저장 (${OUTPUT_PATH})`);
+  console.log(`완료: 총 ${rows.length}행 저장(스토어 ${storeRows.length} + DA ${daRows.length}) (${OUTPUT_PATH})`);
 }
 
 main().catch((e) => {

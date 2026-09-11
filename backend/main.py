@@ -301,7 +301,7 @@ def health():
     # BUILD_MARKER: 배포가 최신 커밋을 반영했는지 확인하는 용도. 커밋할 때마다
     # 사람이 직접 바꾼다(자동 계산 아님 — 이미지에 .git 이 없을 수도 있어서
     # 커밋 SHA 를 신뢰 못 함). 이 값이 바뀌어 보이면 배포가 이 커밋까지 온 것.
-    return {"status": "ok", "build": "2026-09-11-asa-fixed-fxrate-v7"}
+    return {"status": "ok", "build": "2026-09-11-mmp-direct-csv-v8"}
 
 
 def _read(source: str):
@@ -378,10 +378,12 @@ REQUIRED_ENV = {
                    "GOOGLE_ADS_LOGIN_CUSTOMER_ID", "GOOGLE_ADS_CUSTOMER_IDS"],
     "appier":     ["GOOGLE_SHEETS_CLIENT_EMAIL", "GOOGLE_SHEETS_PRIVATE_KEY"],
     "inmobi":     ["GOOGLE_SHEETS_CLIENT_EMAIL", "GOOGLE_SHEETS_PRIVATE_KEY"],
-    # Appier/Inmobi 와 같은 구글 서비스 계정을 재사용한다 — 단, 이 스프레드시트
-    # (CPI_Raw_Fin)에도 별도로 뷰어 공유가 필요하다(계정 자체는 공유 안 해도 됨).
-    "cpi-mmp":        ["GOOGLE_SHEETS_CLIENT_EMAIL", "GOOGLE_SHEETS_PRIVATE_KEY"],
-    # Appier 와 같은 스프레드시트(이미 공유돼 있어야 함)의 다른 탭을 읽는다.
+    # 에어브릿지 쉐어링크는 구글시트 공유 권한과 무관한 공개 CSV 라 시크릿이
+    # 필요 없다(빈 목록 — env-check 는 항상 ok 로 본다).
+    "cpi-mmp":        [],
+    # MMP_사람인스토어/MMP_DA 두 CSV 는 cpi-mmp 와 같은 이유로 시크릿이 필요
+    # 없지만, MMP_DA 필터링 규칙 중 인모비 화이트리스트(MMP_INDEX 탭)만은
+    # 여전히 구글시트를 읽는다 — Appier 시트와 같은 계정을 재사용한다.
     "da-mmp":         ["GOOGLE_SHEETS_CLIENT_EMAIL", "GOOGLE_SHEETS_PRIVATE_KEY"],
 }
 

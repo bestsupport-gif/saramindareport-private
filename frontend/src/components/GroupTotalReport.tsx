@@ -7,9 +7,10 @@ import {
   findSpendUnit, fmt, normalizeCommonRow, sortList, type MetricDef, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { Card, KpiCards, SectionRow, StatusPill, TopBar } from "#/components/ui"
+import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
+import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 
 export interface GroupMediaSpec {
   source: ReportSource
@@ -151,7 +152,22 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
       />
 
       <Card className="mb-4">
-        <GlobalDateRangeControl />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <GlobalDateRangeControl />
+          <ExportXlsxButton
+            filename={`${badge.toLowerCase()}-total_${new Date().toISOString().slice(0, 10)}.xlsx`}
+            sheets={[
+              {
+                name: "매체별 요약",
+                rows: mediaList.map((r) => ({
+                  매체: r.label, 지출: r.spend, "지출 단위": r.spendUnit,
+                  클릭: r.clicks, 노출: r.impressions, "CTR(%)": Number(r.ctr.toFixed(2)),
+                })),
+              },
+              { name: "전체 일별 추이", rows: dailyList.map((r) => ({ 날짜: r.date, 클릭: r.clicks, 노출: r.impressions })) },
+            ]}
+          />
+        </div>
       </Card>
 
       <KpiCards metricDefs={kpiMetricDefs} totals={combinedTotals} />
@@ -161,26 +177,27 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
         </div>
       )}
 
-      <SectionRow title="전체 일별 추이" hint="선택한 기간·연동된 매체 합산" />
-      <Card className="mb-6">
-        <DailyChart data={dailyList} metricDefs={CLICKS_IMPRESSIONS_DEFS} />
-      </Card>
+      <CollapsibleSection title="전체 일별 추이" hint="선택한 기간·연동된 매체 합산">
+        <Card>
+          <DailyChart data={dailyList} metricDefs={CLICKS_IMPRESSIONS_DEFS} />
+        </Card>
+      </CollapsibleSection>
 
-      <SectionRow title="매체별 요약" hint="선택한 기간 기준, 헤더 클릭으로 정렬" />
-      <Card className="mb-6 px-0 py-2">
-        <SortableTable
-          columns={mediaColumns}
-          rows={mediaList}
-          sort={mediaSort}
-          onSort={toggleSort}
-          rowKey={(r) => String(r.label)}
-        />
-      </Card>
+      <CollapsibleSection title="매체별 요약" hint="선택한 기간 기준, 헤더 클릭으로 정렬">
+        <Card className="px-0 py-2">
+          <SortableTable
+            columns={mediaColumns}
+            rows={mediaList}
+            sort={mediaSort}
+            onSort={toggleSort}
+            rowKey={(r) => String(r.label)}
+          />
+        </Card>
+      </CollapsibleSection>
 
       {disconnected.length > 0 && (
-        <>
-          <SectionRow title="아직 연동되지 않은 매체" />
-          <Card className="mb-4">
+        <CollapsibleSection title="아직 연동되지 않은 매체">
+          <Card>
             <div className="flex flex-wrap gap-2">
               {disconnected.map((m) => (
                 <span
@@ -192,7 +209,7 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
               ))}
             </div>
           </Card>
-        </>
+        </CollapsibleSection>
       )}
     </section>
   )

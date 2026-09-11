@@ -51,6 +51,12 @@ function AsaPage() {
           source: "cpi-mmp",
           metricDefs: CPI_MMP_METRIC_DEFS,
         },
+        // 그룹/키워드는 매체 자체 수집엔 없고 MMP 병합 데이터(cpi-mmp)에만
+        // 있다 — 그 값이 있는 행이 없으면 섹션 자체가 자동으로 안 나온다.
+        extraDimensions: [
+          { key: "adGroup", label: "그룹" },
+          { key: "term", label: "키워드" },
+        ],
         emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
       }}
     />

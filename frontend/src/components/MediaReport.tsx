@@ -6,7 +6,7 @@ import {
   saveImageOverride, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { Card, KpiCards, SectionRow, StatusPill, TopBar } from "#/components/ui"
+import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
 import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
@@ -295,89 +295,92 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
 
       <KpiCards metricDefs={effectiveMetricDefs} totals={totals} />
 
-      <SectionRow title="캠페인별 성과" hint="선택한 기간·캠페인 기준, 헤더 클릭으로 정렬" />
-      <Card className="mb-6 px-0 py-2">
-        <SortableTable
-          columns={[{ key: "campaign", label: "캠페인", sortable: false }, ...metricColumns]}
-          rows={campaignList}
-          sort={campaignSort}
-          onSort={toggleSort(campaignSort, setCampaignSort)}
-          rowKey={(r) => String(r.campaign)}
-        />
-      </Card>
+      <CollapsibleSection title="캠페인별 성과" hint="선택한 기간·캠페인 기준, 헤더 클릭으로 정렬">
+        <Card className="px-0 py-2">
+          <SortableTable
+            columns={[{ key: "campaign", label: "캠페인", sortable: false }, ...metricColumns]}
+            rows={campaignList}
+            sort={campaignSort}
+            onSort={toggleSort(campaignSort, setCampaignSort)}
+            rowKey={(r) => String(r.campaign)}
+          />
+        </Card>
+      </CollapsibleSection>
 
-      <SectionRow title="소재별 성과" hint="아래에서 특정 캠페인·날짜만 골라 볼 수 있어요" />
-      <Card className="mb-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="min-w-[66px] text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint">Campaign</span>
-          <Chips items={creativeCampaigns} excluded={creativeExcluded}
-            onToggle={(c) => {
-              const next = new Set(creativeExcluded)
-              if (next.has(c)) next.delete(c); else next.add(c)
-              setCreativeExcluded(next)
-            }} />
-        </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-3">
-          <span className="min-w-[66px] text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint">Date</span>
-          <DateRange start={cStart} end={cEnd} min={creativeDates[0]} max={creativeDates[creativeDates.length - 1]}
-            onChange={(s, e) => { setCreativeStart(s); setCreativeEnd(e) }} />
-        </div>
-      </Card>
-      <Card className="mb-6 px-0 py-2">
-        <SortableTable
-          columns={[
-            {
-              key: "ad",
-              label: "소재",
-              sortable: false,
-              render: (r) => {
-                const adKey = String(r.adId || r.ad)
-                const img = mergedImages[adKey] ?? normalizedImageLookup.get(adKey.trim().toLowerCase())
-                return (
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className={img ? "cursor-help border-b border-dashed border-ink-faint" : undefined}
-                      onMouseEnter={img ? (e) => setTooltip({ url: img, x: e.clientX, y: e.clientY }) : undefined}
-                      onMouseMove={img ? (e) => setTooltip((t) => (t ? { ...t, x: e.clientX, y: e.clientY } : t)) : undefined}
-                      onMouseLeave={img ? () => setTooltip(null) : undefined}
-                    >
-                      {String(r.ad)}
+      <CollapsibleSection title="소재별 성과" hint="아래에서 특정 캠페인·날짜만 골라 볼 수 있어요">
+        <Card>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="min-w-[66px] text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint">Campaign</span>
+            <Chips items={creativeCampaigns} excluded={creativeExcluded}
+              onToggle={(c) => {
+                const next = new Set(creativeExcluded)
+                if (next.has(c)) next.delete(c); else next.add(c)
+                setCreativeExcluded(next)
+              }} />
+          </div>
+          <div className="mt-2.5 flex flex-wrap items-center gap-3">
+            <span className="min-w-[66px] text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint">Date</span>
+            <DateRange start={cStart} end={cEnd} min={creativeDates[0]} max={creativeDates[creativeDates.length - 1]}
+              onChange={(s, e) => { setCreativeStart(s); setCreativeEnd(e) }} />
+          </div>
+        </Card>
+        <Card className="px-0 py-2">
+          <SortableTable
+            columns={[
+              {
+                key: "ad",
+                label: "소재",
+                sortable: false,
+                render: (r) => {
+                  const adKey = String(r.adId || r.ad)
+                  const img = mergedImages[adKey] ?? normalizedImageLookup.get(adKey.trim().toLowerCase())
+                  return (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        className={img ? "cursor-help border-b border-dashed border-ink-faint" : undefined}
+                        onMouseEnter={img ? (e) => setTooltip({ url: img, x: e.clientX, y: e.clientY }) : undefined}
+                        onMouseMove={img ? (e) => setTooltip((t) => (t ? { ...t, x: e.clientX, y: e.clientY } : t)) : undefined}
+                        onMouseLeave={img ? () => setTooltip(null) : undefined}
+                      >
+                        {String(r.ad)}
+                      </span>
+                      {prefix !== "metaStore" && prefix !== "metaInstall" && (
+                        <button
+                          type="button"
+                          title="이미지 직접 등록/교체"
+                          className="cursor-pointer rounded p-0.5 text-[12px] opacity-40 hover:bg-bg hover:opacity-100"
+                          onClick={() => { uploadTargetRef.current = adKey; uploadInputRef.current?.click() }}
+                        >
+                          🖼️
+                        </button>
+                      )}
                     </span>
-                                                                        {prefix !== "metaStore" && prefix !== "metaInstall" && (
-                    <button
-                      type="button"
-                      title="이미지 직접 등록/교체"
-                      className="cursor-pointer rounded p-0.5 text-[12px] opacity-40 hover:bg-bg hover:opacity-100"
-                      onClick={() => { uploadTargetRef.current = adKey; uploadInputRef.current?.click() }}
-                    >
-                      🖼️
-                    </button>
-                                  )}
-                  </span>
-                )
+                  )
+                },
               },
-            },
-            ...extendedMetricColumns,
-          ]}
-          rows={creativeList}
-          sort={creativeSort}
-          onSort={toggleSort(creativeSort, setCreativeSort)}
-          rowKey={(r) => String(r.ad)}
-        />
-      </Card>
+              ...extendedMetricColumns,
+            ]}
+            rows={creativeList}
+            sort={creativeSort}
+            onSort={toggleSort(creativeSort, setCreativeSort)}
+            rowKey={(r) => String(r.ad)}
+          />
+        </Card>
+      </CollapsibleSection>
 
-      <SectionRow title="일별 성과"
-        hint={mmpMerge ? "선택한 기간 기준 (MMP 퍼널은 캠페인 선택과 무관하게 기간 전체 합계)" : "선택한 기간·캠페인 기준"} />
-      <Card className="mb-4">
-        <DailyChart data={dailyList} metricDefs={effectiveMetricDefs} />
-      </Card>
-      <Card className="px-0 py-2">
-        <SortableTable
-          columns={[{ key: "date", label: "날짜" }, ...extendedMetricColumns]}
-          rows={dailyList}
-          rowKey={(r) => String(r.date)}
-        />
-      </Card>
+      <CollapsibleSection title="일별 성과"
+        hint={mmpMerge ? "선택한 기간 기준 (MMP 퍼널은 캠페인 선택과 무관하게 기간 전체 합계)" : "선택한 기간·캠페인 기준"}>
+        <Card>
+          <DailyChart data={dailyList} metricDefs={effectiveMetricDefs} />
+        </Card>
+        <Card className="px-0 py-2">
+          <SortableTable
+            columns={[{ key: "date", label: "날짜" }, ...extendedMetricColumns]}
+            rows={dailyList}
+            rowKey={(r) => String(r.date)}
+          />
+        </Card>
+      </CollapsibleSection>
 
       <input ref={uploadInputRef} type="file" accept="image/*" className="hidden"
         onChange={(e) => { onUploadFile(e.target.files?.[0] ?? null); e.target.value = "" }} />

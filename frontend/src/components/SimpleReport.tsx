@@ -7,7 +7,7 @@ import {
   type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { Card, KpiCards, SectionRow, StatusPill, TopBar } from "#/components/ui"
+import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
 import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
@@ -54,12 +54,17 @@ export interface SimpleReportConfig {
     source?: ReportSource
     metricDefs?: MetricDef[]
   }
+  /* 주 dimension 외에 추가로 보여줄 차원 섹션(그룹별/키워드별 등) — ASA·Google
+     Ads 의 adGroup/term 처럼 MMP 병합 데이터에만 있는 필드를 다룰 때 쓴다.
+     그 필드 값이 있는 행이 하나도 없으면(그 매체엔 해당 없음) 섹션 자체를
+     안 만든다. */
+  extraDimensions?: { key: string; label: string }[]
 }
 
 export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const {
     prefix, source, title, badge, desc, logo, logoScale, metricDefs, dimension, dimensionUi,
-    rowFilter, statusPrefix, emptyText, mmpMerge,
+    rowFilter, statusPrefix, emptyText, mmpMerge, extraDimensions,
   } = config
   const isMultiSelect = dimensionUi === "multiselect"
   const mmpMetricDefs = mmpMerge?.metricDefs ?? MMP_FUNNEL_METRIC_DEFS
@@ -206,6 +211,24 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     return sortList(list, dailySort)
   }, [filtered, effectiveMetricDefs, dailySort])
 
+  const [extraSorts, setExtraSorts] = useState<Record<string, SortState>>({})
+  const extraDimLists = useMemo(() => {
+    return (extraDimensions ?? [])
+      .map((ed) => {
+        const rowsWithVal = filtered.filter((r) => String(r[ed.key] ?? "").trim() !== "")
+        const map = new Map<string, ReportRow[]>()
+        rowsWithVal.forEach((r) => {
+          const v = String(r[ed.key])
+          if (!map.has(v)) map.set(v, [])
+          map.get(v)!.push(r)
+        })
+        const sort = extraSorts[ed.key] ?? { key: "date", dir: "desc" as const }
+        const list = Array.from(map.entries()).map(([v, rs]) => ({ [ed.key]: v, ...aggregateMetrics(rs, effectiveMetricDefs) }))
+        return { dim: ed, list: sortList(list, sort), sort }
+      })
+      .filter((x) => x.list.length > 0) // 이 매체 데이터엔 해당 차원이 없으면 섹션 자체를 스킵
+  }, [filtered, extraDimensions, effectiveMetricDefs, extraSorts])
+
   const chartData = useMemo(() => dailyList.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), [dailyList])
 
   const toggleSort = (sort: SortState, set: (s: SortState) => void) => (key: string) => {
@@ -257,6 +280,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
             filename={`${prefix}_${new Date().toISOString().slice(0, 10)}.xlsx`}
             sheets={[
               ...(dimension ? [{ name: `${dimension.label}별 성과`, rows: toExportRows(dimList, dimension, effectiveMetricDefs) }] : []),
+              ...extraDimLists.map(({ dim, list }) => ({ name: `${dim.label}별 성과`, rows: toExportRows(list, dim, effectiveMetricDefs) })),
               { name: "일별 성과", rows: toExportRows(dailyList, { key: "date", label: "날짜" }, effectiveMetricDefs) },
             ]}
           />
@@ -266,9 +290,8 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       <KpiCards metricDefs={effectiveMetricDefs} totals={totals} />
 
       {dimension && (
-        <>
-          <SectionRow title={`${dimension.label}별 성과`} hint={`선택한 기간·${dimension.label} 기준, 헤더 클릭으로 정렬`} />
-          <Card className="mb-6 px-0 py-2">
+        <CollapsibleSection title={`${dimension.label}별 성과`} hint={`선택한 기간·${dimension.label} 기준, 헤더 클릭으로 정렬`}>
+          <Card className="px-0 py-2">
             <SortableTable
               columns={[{ key: dimension.key, label: dimension.label }, ...metricColumns]}
               rows={dimList}
@@ -277,22 +300,37 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
               rowKey={(r) => String(r[dimension.key])}
             />
           </Card>
-        </>
+        </CollapsibleSection>
       )}
 
-      <SectionRow title="일별 성과" hint={dimension ? `선택한 기간·${dimension.label} 기준` : "선택한 기간 기준, 헤더 클릭으로 정렬"} />
-      <Card className="mb-4">
-        <DailyChart data={chartData} metricDefs={effectiveMetricDefs} />
-      </Card>
-      <Card className="px-0 py-2">
-        <SortableTable
-          columns={[{ key: "date", label: "날짜" }, ...metricColumns]}
-          rows={dailyList}
-          sort={dailySort}
-          onSort={toggleSort(dailySort, setDailySort)}
-          rowKey={(r) => String(r.date)}
-        />
-      </Card>
+      {extraDimLists.map(({ dim, list, sort }) => (
+        <CollapsibleSection key={dim.key} title={`${dim.label}별 성과`} hint={`선택한 기간·${dim.label} 기준, 헤더 클릭으로 정렬`}>
+          <Card className="px-0 py-2">
+            <SortableTable
+              columns={[{ key: dim.key, label: dim.label }, ...metricColumns]}
+              rows={list}
+              sort={sort}
+              onSort={toggleSort(sort, (s) => setExtraSorts((prev) => ({ ...prev, [dim.key]: s })))}
+              rowKey={(r) => String(r[dim.key])}
+            />
+          </Card>
+        </CollapsibleSection>
+      ))}
+
+      <CollapsibleSection title="일별 성과" hint={dimension ? `선택한 기간·${dimension.label} 기준` : "선택한 기간 기준, 헤더 클릭으로 정렬"}>
+        <Card>
+          <DailyChart data={chartData} metricDefs={effectiveMetricDefs} />
+        </Card>
+        <Card className="px-0 py-2">
+          <SortableTable
+            columns={[{ key: "date", label: "날짜" }, ...metricColumns]}
+            rows={dailyList}
+            sort={dailySort}
+            onSort={toggleSort(dailySort, setDailySort)}
+            rowKey={(r) => String(r.date)}
+          />
+        </Card>
+      </CollapsibleSection>
     </section>
   )
 }
