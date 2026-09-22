@@ -62,3 +62,15 @@ components:
       httpGet: { path: /healthz, port: http }
       initialDelaySeconds: 15
       periodSeconds: 30
+
+# ── ALB 타깃그룹 절약용 "껍데기" 인증 ──────────────────────────────
+# ALB 한 대당 타깃그룹(트래픽을 보낼 파드 묶음) 한도가 100 인데 이미 꽉 차서
+# 새 앱이 주소를 못 받는다(AWS 가 증설을 안 해 준다). auth 를 켜면 ALB 는
+# auth Pod 한 곳만 바라보고 /api·/ 분배는 클러스터 안에서 nginx 가 하므로
+# 타깃그룹이 2개 → 1개로 줄어든다. 없는 컴포넌트(backend/frontend) 쪽 규칙은
+# 차트가 알아서 빼므로 skipPaths 는 모든 앱에서 같은 두 줄을 쓴다.
+# skipPaths 가 모든 경로를 인증 없이 통과시켜 **로그인 화면은 뜨지 않는다** —
+# 앱 동작은 지금과 같다. (사내 Google 로그인을 걸려면 skipPaths 를 비운다)
+auth:
+  enabled: true
+  skipPaths: ["^/api", "^/"]
