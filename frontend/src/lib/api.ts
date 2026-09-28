@@ -53,3 +53,32 @@ export async function saveAsaFxRate(rate: number): Promise<AppSettings> {
   if (!res.ok) throw new Error("failed to save asa fx rate")
   return res.json()
 }
+
+// Appier/Inmobi — 구글시트/에어브릿지 자동 연동 대신 마케터가 매체 리포트
+// 엑셀을 직접 올리는 방식. 백엔드가 DATA_DIR/{source}.json 에 다른 매체와
+// 같은 모양으로 저장하므로, 업로드 후엔 fetchReport(source) 로 똑같이 읽힌다.
+export type UploadableSource = "appier" | "inmobi"
+
+export interface UploadResult {
+  ok: boolean
+  rows: number
+  droppedByDate: number
+  droppedByChannel: number
+}
+
+export async function uploadReport(source: UploadableSource, file: File): Promise<UploadResult> {
+  const form = new FormData()
+  form.append("file", file)
+  const res = await fetch(`${API_BASE}/upload/${source}`, { method: "POST", body: form })
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`
+    try {
+      const body = await res.json()
+      if (body?.detail) detail = body.detail
+    } catch {
+      // 응답이 JSON 이 아니면(프록시 에러 페이지 등) 상태코드만 쓴다
+    }
+    throw new Error(detail)
+  }
+  return res.json()
+}

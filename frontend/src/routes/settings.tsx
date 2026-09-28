@@ -94,14 +94,18 @@ function SettingsPage() {
           <br />
           <b className="text-ink dark:text-[#E9EFFC]">리워드 5개 매체</b> — 각 매체별 로그인 정보 (Apps Script 스크립트 속성값과 동일)
           <br />
-          <b className="text-ink dark:text-[#E9EFFC]">Appier · Inmobi</b> — GOOGLE_SHEETS_CLIENT_EMAIL,
-          GOOGLE_SHEETS_PRIVATE_KEY (구글 서비스 계정). 이 계정을 각 시트에 "뷰어"로 공유해야
-          한다 — Appier 시트, Inmobi 시트는 서로 다른 스프레드시트다.
+          <b className="text-ink dark:text-[#E9EFFC]">Appier · Inmobi</b> — 시크릿 불필요. 구글시트/
+          에어브릿지 자동 연동을 계속 시도했지만 문제가 반복돼, 각 탭 화면의 "엑셀 업로드"
+          버튼으로 매체 콘솔에서 내려받은 리포트(.xlsx)를 직접 올리는 방식으로 바꿨다. 업로드한
+          값은 서버(PVC)에 저장되어 다음에 다시 들어와도 그대로 보인다 — 다시 올리기 전까진
+          마지막 업로드본이 유지된다.
           <br />
-          <b className="text-ink dark:text-[#E9EFFC]">CPI·DA MMP(에어브릿지) 퍼널</b> — 시크릿 불필요.
-          에어브릿지 쉐어링크는 구글시트 공유 권한과 무관한 공개 CSV 엔드포인트라 백엔드가
-          바로 받아온다. 단 DA MMP 의 인모비 필터링 규칙 하나(MMP_INDEX 화이트리스트)만은
-          여전히 구글시트를 읽어서, Appier 와 같은 GOOGLE_SHEETS_* 시크릿을 재사용한다.
+          <b className="text-ink dark:text-[#E9EFFC]">CPI·DA MMP(에어브릿지) 퍼널</b> — 기본적으로 시크릿
+          불필요. 에어브릿지 쉐어링크는 구글시트 공유 권한과 무관한 공개 CSV 엔드포인트라 백엔드가
+          바로 받아온다. 단 DA MMP 의 인모비 필터링 규칙 하나(MMP_INDEX 화이트리스트)만은 여전히
+          구글시트를 읽으므로 GOOGLE_SHEETS_CLIENT_EMAIL, GOOGLE_SHEETS_PRIVATE_KEY(구글 서비스
+          계정)가 필요하다 — 이 계정을 MMP_INDEX 탭이 있는 스프레드시트에 "뷰어"로 공유해야
+          한다. Appier·Inmobi 탭 자체와는 이제 무관하다.
         </div>
         <div className="mt-3.5 text-[11.5px] leading-relaxed text-bad">
           ⚠️ 이 값들은 GitHub 저장소의 "Secrets"(암호화 저장)에만 등록해서 사용합니다 — 대시보드 코드나 화면에는 절대 노출되지 않습니다.

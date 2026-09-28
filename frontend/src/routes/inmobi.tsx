@@ -13,14 +13,18 @@ export const Route = createFileRoute("/inmobi")({
         title: "Inmobi",
         badge: "DA",
         logo: "/logos/inmobi.png",
-        desc: "구글시트(매일 아침 자동 누적) 연동 — OS별 성과",
+        desc: "매체 리포트 엑셀 업로드 — OS별 성과",
         metricDefs: INMOBI_METRIC_DEFS,
         dimension: { key: "os", label: "OS" },
         dimensionUi: "multiselect",
         // ⚠ MMP_DA 시트의 Channel 값이 실제로 "inmobi"인지 확인 못 했다 — 다르면
         // 이 값만 고치면 된다.
         mmpMerge: { map: [{ match: ["inmobi"], as: "inmobi" }] },
-        emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
+        // 구글시트 연동(연월별 RAW 탭)을 계속 시도했지만 문제가 반복돼 엑셀
+        // 업로드로 대체했다 — 아래 버튼으로 올리면 그 즉시 반영되고, PVC 에
+        // 저장돼 새로고침해도 유지된다.
+        uploadSource: "inmobi",
+        emptyText: "⚠ 아직 업로드된 데이터가 없습니다 — 위 \"엑셀 업로드\" 버튼으로 리포트를 올려주세요",
       }}
     />
   ),

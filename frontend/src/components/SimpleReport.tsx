@@ -12,7 +12,9 @@ import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
+import { ExcelUploadButton } from "#/components/ExcelUploadButton"
 import { toExportRows } from "#/lib/exportXlsx"
+import type { UploadableSource } from "#/lib/api"
 
 /* 이미 다른 탭이 수집해 정상 동작 중인 소스 여러 개를 한 화면에 합칠 때 쓴다
    (CPI 통합 = ASA + Google Ads). 각 소스를 공통 필드명으로 맞추고 channel 값을
@@ -59,12 +61,16 @@ export interface SimpleReportConfig {
      그 필드 값이 있는 행이 하나도 없으면(그 매체엔 해당 없음) 섹션 자체를
      안 만든다. */
   extraDimensions?: { key: string; label: string }[]
+  /* Appier/Inmobi 전용 — 구글시트/에어브릿지 자동 연동 대신 마케터가 매체
+     리포트 엑셀을 직접 올리는 탭에 설정한다. 있으면 필터 Card 줄에 업로드
+     버튼이 추가된다(POST /api/upload/{source}). */
+  uploadSource?: UploadableSource
 }
 
 export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const {
     prefix, source, title, badge, desc, logo, logoScale, metricDefs, dimension, dimensionUi,
-    rowFilter, statusPrefix, emptyText, mmpMerge, extraDimensions,
+    rowFilter, statusPrefix, emptyText, mmpMerge, extraDimensions, uploadSource,
   } = config
   const isMultiSelect = dimensionUi === "multiselect"
   const mmpMetricDefs = mmpMerge?.metricDefs ?? MMP_FUNNEL_METRIC_DEFS
@@ -284,6 +290,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
               { name: "일별 성과", rows: toExportRows(dailyList, { key: "date", label: "날짜" }, effectiveMetricDefs) },
             ]}
           />
+          {uploadSource && <ExcelUploadButton source={uploadSource} />}
         </div>
       </Card>
 

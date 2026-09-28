@@ -22,15 +22,19 @@
 복사해 넣는다(시딩). 없으면 첫 배포와 PVC 재생성 직후 화면이 비기 때문이다.
 """
 
+import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+import openpyxl
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -42,10 +46,10 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", BASE_DIR / "data"))
 # 실패 사유(스크립트 stdout/stderr 마지막 줄)를 /api/ingest-status 에 그대로
 # 보여줘도 안전한 매체만 여기 넣는다. Meta 처럼 access_token 을 URL 에 붙이는
 # 매체는 에러 문구에 토큰이 섞일 수 있어 넣지 않는다(REQUIRED_ENV 옆 주석 참고).
-# Appier/Inmobi/CPI MMP/DA MMP 는 구글 서비스 계정 OAuth 실패만 나오므로(응답
-# 본문은 구글의 일반적인 OAuth 에러이지 우리 비밀키 값이 아니다) 노출해도 된다 —
-# 마케터가 kubectl 없이도 원인을 볼 수 있게 하려고 추가했다.
-SAFE_TO_SHOW_OUTPUT = {"appier", "inmobi", "cpi-mmp", "da-mmp"}
+# CPI MMP/DA MMP 는 구글 서비스 계정 OAuth 실패만 나오므로(응답 본문은 구글의
+# 일반적인 OAuth 에러이지 우리 비밀키 값이 아니다) 노출해도 된다 — 마케터가
+# kubectl 없이도 원인을 볼 수 있게 하려고 추가했다.
+SAFE_TO_SHOW_OUTPUT = {"cpi-mmp", "da-mmp"}
 
 # 스크립트가 결과를 쓰는 위치. 스크립트를 수정하지 않으므로 이쪽이 알고 있어야 한다.
 #   fetch-meta/taboola/rtbhouse/reward → __dirname/../backend/data
@@ -53,13 +57,17 @@ SAFE_TO_SHOW_OUTPUT = {"appier", "inmobi", "cpi-mmp", "da-mmp"}
 _LEGACY_OUT = SCRIPT_DIR.parent / "backend" / "data"
 
 # source 키 → (스크립트 파일명, 그 스크립트가 쓰는 산출물 경로)
-# "지금 갱신"은 이 순서대로 하나씩 돈다(11개 순차 실행, 병렬 아님). Appier/Inmobi/
-# CPI MMP/DA MMP 를 맨 앞에 둔 이유: 뒤쪽(특히 로그인 방식이라 느리고 가끔 걸리는
-# RTBHouse)이 오래 걸리면 그것 때문에 이들 차례가 한참 뒤로 밀려 "영원히
-# 수집 중"으로 보이는 문제가 있었다 — 디버깅 중인 매체를 먼저 돌려 빨리 확인한다.
+# "지금 갱신"은 이 순서대로 하나씩 돈다(순차 실행, 병렬 아님). CPI MMP/DA MMP 를
+# 맨 앞에 둔 이유: 뒤쪽(특히 로그인 방식이라 느리고 가끔 걸리는 RTBHouse)이
+# 오래 걸리면 그것 때문에 이들 차례가 한참 뒤로 밀려 "영원히 수집 중"으로 보이는
+# 문제가 있었다 — 디버깅 중인 매체를 먼저 돌려 빨리 확인한다.
+#
+# Appier/Inmobi 는 여기 없다 — 구글시트/에어브릿지 자동 연동을 계속 시도했지만
+# (탭 공유·헤더 포맷 등) 문제가 반복돼, 마케터가 리포트 엑셀을 직접 올리는
+# /api/upload/{source} 방식으로 바꿨다(아래 UPLOAD_SOURCES). "지금 갱신"
+# 순회 대상이 아니라서 SCRIPTS 에는 안 들어가지만, /api/reports 로 읽는 건
+# 똑같이 필요해서 SOURCES 에는 별도로 합친다.
 SCRIPTS = {
-    "appier":         ("fetch-appier.js",         SCRIPT_DIR / "appier.json"),
-    "inmobi":         ("fetch-inmobi.js",         SCRIPT_DIR / "inmobi.json"),
     "cpi-mmp":        ("fetch-cpi-mmp.js",        SCRIPT_DIR / "cpi-mmp.json"),
     "da-mmp":         ("fetch-da-mmp.js",         SCRIPT_DIR / "da-mmp.json"),
     "meta":           ("fetch-meta.js",           _LEGACY_OUT / "meta.json"),
@@ -70,7 +78,8 @@ SCRIPTS = {
     "asa":            ("fetch-asa.js",            SCRIPT_DIR / "asa.json"),
     "google-ads":     ("fetch-google-ads.js",     SCRIPT_DIR / "google-ads.json"),
 }
-SOURCES = set(SCRIPTS)
+UPLOAD_SOURCES = {"appier", "inmobi"}
+SOURCES = set(SCRIPTS) | UPLOAD_SOURCES
 
 # 수집은 요청이 올 때만 돈다. 한 번에 한 회차만 돌게 막는다(_state["running"]).
 INGEST_TIMEOUT_SEC = int(os.getenv("INGEST_TIMEOUT_SEC", "1800"))
@@ -320,7 +329,7 @@ def health():
     # BUILD_MARKER: 배포가 최신 커밋을 반영했는지 확인하는 용도. 커밋할 때마다
     # 사람이 직접 바꾼다(자동 계산 아님 — 이미지에 .git 이 없을 수도 있어서
     # 커밋 SHA 를 신뢰 못 함). 이 값이 바뀌어 보이면 배포가 이 커밋까지 온 것.
-    return {"status": "ok", "build": "2026-09-11-mmp-direct-csv-v8"}
+    return {"status": "ok", "build": "2026-09-28-appier-inmobi-excel-upload-v9"}
 
 
 def _read(source: str):
@@ -395,8 +404,9 @@ REQUIRED_ENV = {
     "google-ads": ["GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_CLIENT_ID",
                    "GOOGLE_ADS_CLIENT_SECRET", "GOOGLE_ADS_REFRESH_TOKEN",
                    "GOOGLE_ADS_LOGIN_CUSTOMER_ID", "GOOGLE_ADS_CUSTOMER_IDS"],
-    "appier":     ["GOOGLE_SHEETS_CLIENT_EMAIL", "GOOGLE_SHEETS_PRIVATE_KEY"],
-    "inmobi":     ["GOOGLE_SHEETS_CLIENT_EMAIL", "GOOGLE_SHEETS_PRIVATE_KEY"],
+    # Appier/Inmobi 는 더 이상 여기 없다 — 엑셀 업로드 방식이라 시크릿이 필요
+    # 없다(REQUIRED_ENV 는 SCRIPTS 에 있는 매체만 의미가 있고, env-check 는
+    # 이 dict 를 그대로 순회한다).
     # 에어브릿지 쉐어링크는 구글시트 공유 권한과 무관한 공개 CSV 라 시크릿이
     # 필요 없다(빈 목록 — env-check 는 항상 ok 로 본다).
     "cpi-mmp":        [],
@@ -463,3 +473,170 @@ def set_asa_fx_rate(req: AsaFxRateRequest):
     s["asaFxRateUpdatedAt"] = time.strftime("%Y-%m-%d %H:%M:%S")
     _save_settings(s)
     return {"asaFxRate": s["asaFxRate"], "asaFxRateUpdatedAt": s["asaFxRateUpdatedAt"]}
+
+
+# ---------------------------------------------------------------- 엑셀 업로드 (Appier/Inmobi)
+# Appier/Inmobi 는 구글시트(Apps Script 자동 누적)와 에어브릿지 CSV 직접 호출을
+# 둘 다 시도했는데 계속 문제가 있었다(탭 공유, gid/이름 불일치, 연월별 탭 구조
+# 등). 대신 마케터가 매체 콘솔에서 내려받은 리포트 엑셀을 직접 올리는 방식으로
+# 단순화한다 — 원본 파일이 곧 데이터라 "구글시트에 안 쌓인다"는 실패 모드
+# 자체가 사라진다.
+#
+# 업로드된 데이터는 DATA_DIR/{source}.json 에 다른 매체와 완전히 같은 모양으로
+# 저장한다 — 프론트가 fetchReport("appier"/"inmobi") 로 읽는 경로(/api/reports/
+# {source})는 그대로이므로 SimpleReport/mmpMerge 등 기존 렌더링 로직을 전혀
+# 안 건드린다. 새로고침해도 마지막 업로드본이 계속 보이는 이유는 이 파일이
+# PVC 에 남기 때문이다(다른 매체가 "지금 갱신"으로 PVC 에 저장하는 것과 동일).
+
+# 산출 필드명 → 헤더 후보(우선순위 순, 소문자 비교). 정확히 안 맞아도 되게
+# 흔한 변형을 최대한 넣었다 — 실제 업로드 파일 없이 만든 목록이라, 다 안
+# 맞으면 400 응답에 실제 헤더 전체를 돌려주니 그걸 보고 후보만 추가하면 된다.
+UPLOAD_FIELD_CANDIDATES = {
+    "date": ["event date", "date", "일자", "날짜"],
+    "channel": ["channel", "media source", "매체"],
+    "os": ["os", "platform", "운영체제"],
+    "cost": ["cost", "spend", "비용", "지출"],
+    "impression": ["impression", "impressions", "노출"],
+    "click": ["click", "clicks", "클릭"],
+    "action": ["action", "install", "installs", "conversion", "conversions", "전환", "설치"],
+}
+_UPLOAD_DATE_RE = re.compile(r"^(\d{4})[-./]?(\d{2})[-./]?(\d{2})")
+
+
+def _find_upload_col(header_map: dict, candidates: list) -> int | None:
+    for c in candidates:
+        idx = header_map.get(c.strip().lower())
+        if idx is not None:
+            return idx
+    return None
+
+
+def _parse_upload_date(v) -> str | None:
+    if v is None:
+        return None
+    if isinstance(v, datetime):
+        return v.strftime("%Y-%m-%d")
+    if hasattr(v, "isoformat") and not isinstance(v, str):  # datetime.date
+        return v.isoformat()
+    s = str(v).strip()
+    if not s:
+        return None
+    m = _UPLOAD_DATE_RE.match(s)
+    if not m:
+        return None
+    return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+
+
+def _parse_upload_number(v) -> float:
+    if v is None:
+        return 0.0
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = str(v).replace(",", "").strip()
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
+
+@app.post("/api/upload/{source}")
+async def upload_report(source: str, file: UploadFile = File(...)):
+    if source not in UPLOAD_SOURCES:
+        raise HTTPException(status_code=404, detail=f"unknown upload source: {source}")
+
+    content = await file.read()
+    if len(content) > 20 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="파일이 너무 큽니다(20MB 초과)")
+
+    try:
+        wb = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"엑셀 파일을 열 수 없습니다: {type(e).__name__}: {e}")
+
+    try:
+        ws = wb.worksheets[0]
+        rows_iter = ws.iter_rows(values_only=True)
+        header_row = next(rows_iter, None)
+        if not header_row:
+            raise HTTPException(status_code=400, detail="빈 파일입니다(헤더 행이 없습니다)")
+
+        header_map: dict[str, int] = {}
+        actual_headers = []
+        for i, h in enumerate(header_row):
+            if h is None:
+                continue
+            name = str(h).strip()
+            actual_headers.append(name)
+            header_map.setdefault(name.lower(), i)
+
+        col = {f: _find_upload_col(header_map, cands) for f, cands in UPLOAD_FIELD_CANDIDATES.items()}
+        missing_required = [f for f in ("date", "os") if col[f] is None]
+        if missing_required:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"필수 컬럼을 못 찾았습니다({', '.join(missing_required)}). "
+                    f"실제 헤더({len(actual_headers)}개): {' | '.join(actual_headers)}"
+                ),
+            )
+
+        def cell(row, field):
+            idx = col[field]
+            return row[idx] if idx is not None and idx < len(row) else None
+
+        rows = []
+        dropped_by_date = 0
+        dropped_by_channel = 0
+        for row in rows_iter:
+            if row is None or all(v is None for v in row):
+                continue
+            date = _parse_upload_date(cell(row, "date"))
+            if not date:
+                dropped_by_date += 1
+                continue
+            channel_val = str(cell(row, "channel") or "").strip().lower()
+            if channel_val and source not in channel_val:
+                dropped_by_channel += 1
+                continue
+            os_val = str(cell(row, "os") or "").strip()
+            if not os_val:
+                continue
+            rows.append({
+                "date": date,
+                "os": os_val,
+                "cost": _parse_upload_number(cell(row, "cost")),
+                "impression": _parse_upload_number(cell(row, "impression")),
+                "click": _parse_upload_number(cell(row, "click")),
+                "action": _parse_upload_number(cell(row, "action")),
+            })
+    finally:
+        wb.close()
+
+    if not rows:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"파싱된 행이 0개입니다(날짜 인식 실패 {dropped_by_date}건, "
+                f"채널 불일치 제외 {dropped_by_channel}건). "
+                f"실제 헤더({len(actual_headers)}개): {' | '.join(actual_headers)}"
+            ),
+        )
+
+    now = datetime.now(timezone.utc)
+    output = {"updatedAt": now.strftime("%Y-%m-%dT%H:%M:%S.") + f"{now.microsecond // 1000:03d}Z", "rows": rows}
+    tmp = DATA_DIR / f".{source}.json.tmp"
+    tmp.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(DATA_DIR / f"{source}.json")
+
+    detail = f"ok ({len(rows)}행, 엑셀 업로드: {file.filename or '이름없음'})"
+    if dropped_by_date or dropped_by_channel:
+        detail += f" — 제외: 날짜인식실패 {dropped_by_date}건, 채널불일치 {dropped_by_channel}건"
+    with _state_lock:
+        _state["sources"][source] = {
+            "status": detail,
+            "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "took": "0초",
+        }
+    _save_state()
+
+    return {"ok": True, "rows": len(rows), "droppedByDate": dropped_by_date, "droppedByChannel": dropped_by_channel}
