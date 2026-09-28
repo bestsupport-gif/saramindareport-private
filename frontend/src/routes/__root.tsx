@@ -73,7 +73,7 @@ function RootComponent() {
           alt="Saramin"
           className={cn("mx-auto mb-3 mt-1 block h-[42px] w-auto", collapsed && "md:hidden")}
         />
-        <div className={cn("flex flex-col items-start gap-[7px] px-2.5 pb-[18px]", collapsed && "md:hidden")}>
+        <div className={cn("flex flex-col items-center gap-[7px] px-2.5 pb-[18px] text-center", collapsed && "md:hidden")}>
           <div className="text-[16px] font-extrabold leading-tight">DA·CPI 통합 대시보드</div>
           <div className="text-[11px] text-ink-faint">매체별 광고 성과 리포트</div>
         </div>

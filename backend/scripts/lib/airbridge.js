@@ -69,14 +69,19 @@ function findField(header, candidates) {
 async function fetchAirbridgeCsv(shareUrl, from, to) {
   const sep = shareUrl.includes('?') ? '&' : '?';
   const url = `${shareUrl}${sep}from=${from}&to=${to}&rowNo=20000`;
+  console.log(`[에어브릿지] 요청: ${url}`);
   const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }).catch((e) => {
     throw new Error(`에어브릿지 CSV 요청 실패(네트워크/타임아웃): ${e.message}`);
   });
+  const text = await res.text();
+  // 상태코드는 성공/실패 관계없이 항상 찍는다 — 실패 시엔 아래에서 throw 로
+  // 다시 한번 표면화되지만, main.py 의 SAFE_TO_SHOW_OUTPUT 경로가 stdout 전체를
+  // 파드 로그로 흘려보내므로 200 인데 본문이 예상과 다른 경우(HTML 에러 페이지,
+  // 빈 CSV 등)도 여기서 바로 눈에 보여야 한다.
+  console.log(`[에어브릿지] 응답 HTTP ${res.status}, 본문 ${text.length}자, 첫 200자: ${JSON.stringify(text.slice(0, 200))}`);
   if (!res.ok) {
-    const text = await res.text().catch(() => '');
     throw new Error(`에어브릿지 CSV 실패: HTTP ${res.status} ${text.slice(0, 200)}`);
   }
-  const text = await res.text();
   const rows = parseCsv(text);
   if (!rows.length) return { header: [], records: [] };
   const header = rows[0].map((h) => stripLeadingQuote(h.trim()));

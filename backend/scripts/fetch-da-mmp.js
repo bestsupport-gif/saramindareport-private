@@ -96,9 +96,10 @@ async function parseCsvSource(shareUrl, metricCandidates, from, to, label) {
     throw new Error(`[${label}] 필수 컬럼(Event Date/Channel)을 못 찾았습니다. 실제 헤더: ${header.join(' | ')}`);
   }
   const rows = [];
+  let droppedByDate = 0;
   records.forEach((rec) => {
     const date = parseDateLoose(rec[textCol.date]);
-    if (!date) return;
+    if (!date) { droppedByDate++; return; }
     const row = { date, channel: String(rec[textCol.channel] ?? '').trim() };
     if (textCol.campaign) row.campaign = String(rec[textCol.campaign] ?? '').trim();
     if (textCol.adGroup) row.adGroup = String(rec[textCol.adGroup] ?? '').trim();
@@ -109,6 +110,9 @@ async function parseCsvSource(shareUrl, metricCandidates, from, to, label) {
     });
     rows.push(row);
   });
+  if (droppedByDate > 0) {
+    console.log(`[${label}] 날짜 파싱 실패로 제외된 행: ${droppedByDate}개 (컬럼 "${textCol.date}" 값 형식이 예상과 다를 수 있음)`);
+  }
   return rows;
 }
 

@@ -82,9 +82,10 @@ async function main() {
   }
 
   const rows = [];
+  let droppedByDate = 0;
   records.forEach((rec) => {
     const date = parseDateLoose(rec[col.date]);
-    if (!date) return;
+    if (!date) { droppedByDate++; return; }
     const row = {
       date,
       channel: String(rec[col.channel] ?? '').trim(),
@@ -99,6 +100,9 @@ async function main() {
     rows.push(row);
   });
 
+  if (droppedByDate > 0) {
+    console.log(`날짜 파싱 실패로 제외된 행: ${droppedByDate}개 (컬럼 "${col.date}" 값 형식이 예상과 다를 수 있음)`);
+  }
   const channels = [...new Set(rows.map((r) => r.channel))].sort();
   console.log(`channel 값 목록: ${channels.join(', ') || '(없음)'}`);
 

@@ -199,6 +199,20 @@ def _collect_one(source: str) -> bool:
         lines = [ln.strip() for ln in text.strip().splitlines() if ln.strip()]
         return lines[0][:320] if lines else ""
 
+    def _tail_lines(text: str | None, n: int = 6, limit: int = 700) -> str:
+        # cpi-mmp/da-mmp 는 실패해도 예외를 안 던질 수 있다(0행으로 끝나는 경우
+        # 등) — 그럴 땐 단일 에러 메시지가 없으므로 _tail() 대신 이쪽으로
+        # 마지막 몇 줄(헤더 목록·매칭 실패 컬럼·channel 목록·완료 행수 등 진단
+        # 정보가 순서대로 찍힌다)을 묶어 보여준다. kubectl 없이 화면에서 바로
+        # 원인을 좁힐 수 있게 하려는 용도라 SAFE_TO_SHOW_OUTPUT 에서만 쓴다.
+        if not text:
+            return ""
+        lines = [ln.strip() for ln in text.strip().splitlines() if ln.strip()]
+        if not lines:
+            return ""
+        joined = " | ".join(lines[-n:])
+        return joined[:limit]
+
     print(f"[수집] {source} 시작 — node scripts/{script}", flush=True)
     try:
         result = subprocess.run(
@@ -224,12 +238,12 @@ def _collect_one(source: str) -> bool:
         return _finish(f"오류: {type(e).__name__}: {e}")
 
     if rc != 0:
-        detail = _tail(result.stderr) or _tail(result.stdout) if source in SAFE_TO_SHOW_OUTPUT else ""
+        detail = _tail(result.stderr) or _tail_lines(result.stdout) if source in SAFE_TO_SHOW_OUTPUT else ""
         return _finish(f"exit {rc}" + (f" — {detail}" if detail else ""))
     if not out_path.exists():
         # exit 0 인데 파일이 없으면 스크립트가 조용히 건너뛴 경우다
         # (예: 해당 매체 시크릿 미등록 → 스킵).
-        detail = _tail(result.stdout) if source in SAFE_TO_SHOW_OUTPUT else ""
+        detail = _tail_lines(result.stdout) if source in SAFE_TO_SHOW_OUTPUT else ""
         return _finish("산출물 없음" + (f" — {detail}" if detail else ""))
 
     # 여기서만 PVC 를 건드린다. 검증에 통과한 회차만 교체한다.
@@ -238,8 +252,13 @@ def _collect_one(source: str) -> bool:
     except Exception as e:
         return _finish(f"산출물 파싱 실패: {e}")
     if rows == 0:
-        # 0행으로 덮으면 화면이 빈다. 이전 파일을 지키고 실패로 남긴다.
-        return _finish("0행 — 교체하지 않음")
+        # 0행으로 덮으면 화면이 빈다. 이전 파일을 지키고 실패로 남긴다. 이 경로는
+        # 스크립트가 예외 없이 끝났다는 뜻이라(else 였다면 rc != 0 에서 걸림)
+        # 에러 메시지가 없다 — CSV 응답은 왔지만 컬럼 매칭/날짜 파싱/필터에서
+        # 전부 걸러졌을 가능성이 커서, 원인 추적엔 마지막 진단 로그 몇 줄이
+        # 단일 에러 줄보다 유용하다.
+        detail = _tail_lines(result.stdout) if source in SAFE_TO_SHOW_OUTPUT else ""
+        return _finish("0행 — 교체하지 않음" + (f" — {detail}" if detail else ""))
 
     try:
         tmp = DATA_DIR / f".{source}.json.tmp"
