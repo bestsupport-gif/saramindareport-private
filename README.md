@@ -26,7 +26,7 @@ deploy/
   values.yaml      # wisebirds-ax/argocd-app-chart override (persistence 켜짐)
 _legacy/
   frontend-index.html # 2026-09 까지 서빙하던 마케터 정적 HTML (참고용, 서빙 안 함)
-.github/workflows/ # sync-secrets.yml + 전환 기간 동안만 남기는 fetch-*.yml
+.github/workflows/ # sync-secrets.yml 하나뿐 (옛 fetch-*.yml 은 파드 수집 전환 완료로 삭제)
 ```
 
 규칙은 `CLAUDE.md` 참고.

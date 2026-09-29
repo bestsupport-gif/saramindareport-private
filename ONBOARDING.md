@@ -86,10 +86,12 @@ DATA_DIR=$(pwd)/data uvicorn main:app --reload --port 8000
 
 `main`에 push하면 CodeBuild가 이미지를 빌드하고 ArgoCD가 배포해. 광고주가 보는 화면이라 검증 없이 `main`에 넣지 마.
 
-## 지금 진행 중인 상태 (2026-08-28 기준)
+## 지금 상태 (2026-09-29 기준)
 
-- 위 변경은 브랜치 `feat/ingest-in-pod`에 있고 **아직 `main`에 머지되지 않았어.** 라이브는 여전히 옛 구조야.
-- 검증 기간이라 `fetch-*.yml` 5개는 **일부러 남겨뒀어**(경로만 맞춰둠). 파드 수집이 잘 도는 걸 확인한 뒤 삭제할 거야. 그때 `CLAUDE.md`도 같이 추가돼.
+- 파드 수집 구조는 `main`에 머지돼 라이브로 돌았고, `CLAUDE.md`도 추가됐어.
+- 전환 기간용 `fetch-*.yml` 5개는 **삭제됐어** — 수집은 파드 안에서만 돌고, GitHub Actions 는 `sync-secrets.yml` 하나만 남아.
+- **2026-09-28 배포 종료** — 미사용 앱 정리(ALB 타깃그룹 확보)로 `argocd-managed` 토픽을 뗐어. 파드·주소는 내려갔고 코드는 그대로야. 다시 쓰려면 토픽만 다시 붙이면 되는데, PVC 데이터는 사라졌으니 첫 기동은 `backend/data/` 씨앗으로 시작해.
+- 재배포 전에 볼 것: `K8S_ASA_TEAM_ID` 가 시크릿에 없어(코드 `fetch-asa.js` 는 `ASA_TEAM_ID` 를 읽어). 옛 이름 `ASA_TEAM_ID` 는 있으니 `K8S_` 붙여 하나 더 등록하고 Sync secrets 를 돌려야 ASA 수집이 돼.
 - 미검증: 컨테이너 실제 빌드, `BACKEND_ORIGIN`의 실제 Service 이름, **파드에서 나가는 IP로 ID/PW 매체 4종 로그인이 되는지**.
 - 알려진 별건: `fetch-google-ads.js`가 조회 대상 계정에 MCC(`9599810992`)를 쓰고 있어서 데이터가 안 나와. 사람인SA(`1525016776`) 또는 사람인_UAC(`4171436321`)여야 맞아. 이건 스크립트 작성자가 고칠 항목이야.
 
