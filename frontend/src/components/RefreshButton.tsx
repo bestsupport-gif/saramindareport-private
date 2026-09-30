@@ -2,7 +2,7 @@
 // 마케터가 GitHub Actions 관리 화면에 안 들어가도 수집을 돌릴 수 있게 하는 버튼이다.
 import { useEffect, useRef, useState } from "react"
 import { cn } from "#/lib/utils"
-import { LoadingOrbModal } from "#/components/LoadingOrbModal"
+import { WorkingBadge } from "#/components/WorkingBadge"
 
 const POLL_MS = 5000
 
@@ -120,7 +120,7 @@ export function RefreshButton({ className }: { className?: string }) {
   const sourceNames = Object.keys(sources)
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <LoadingOrbModal open={phase === "running"} />
+      <WorkingBadge open={phase === "running"} />
       <div className="flex gap-1.5">
         <button
           type="button"
