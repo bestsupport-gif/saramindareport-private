@@ -6,6 +6,7 @@
 // 아래 포인트 생성/그리기 로직은 그 핸드오프의 알고리즘을 그대로 포팅한 것이다
 // (의존성 없는 Option B). 외부 npm 패키지는 쓰지 않는다.
 import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 
 interface OrbPoint {
   x: number
@@ -71,8 +72,11 @@ function drawOrb(canvas: HTMLCanvasElement, pts: OrbPoint[], now: number, speed:
     const py = ORB_SIZE / 2 + y * R
     const d = (z + 1) / 2
     const tw = 0.6 + 0.4 * Math.sin(t * 5 * p.sp + p.ph)
+    // 가장 밝은 점(카메라 쪽으로 가장 가까운 d=1, 반짝임 최고조 tw=1)은
+    // 정확히 불투명 순백(rgba(255,255,255,1))이 되도록 계수를 맞췄다
+    // (0.12 + 0.88*1)*1 = 1. 어둡고 멀리 있는 점은 여전히 옅게 반짝인다.
     ctx.fillStyle = dark
-      ? `rgba(235,235,235,${(0.12 + 0.8 * d) * tw})`
+      ? `rgba(255,255,255,${(0.12 + 0.88 * d) * tw})`
       : `rgba(40,40,40,${(0.15 + 0.75 * d) * tw})`
     ctx.beginPath()
     ctx.arc(px, py, (0.5 + d * 1.1) * ORB_SCALE, 0, Math.PI * 2)
@@ -133,16 +137,14 @@ export function WorkingBadge({ open, speed = 1, dark = true }: { open: boolean; 
 
   if (!open) return null
 
-  return (
-    // pointer-events-none — 배경(차트·표)의 클릭/hover 를 전혀 막지 않는다.
-    // 배경을 딤 처리하지도 않는다 — pill 하나만 화면 중앙에 떠 있는다.
-    // z-index 는 CSS 가 허용하는 최댓값(2147483647) — 차트 라이브러리(recharts)
-    // 툴팁처럼 이 프로젝트가 직접 정하지 않는 z-index 를 쓰는 외부 요소와
-    // 겹쳐도 절대 뒤로 밀리지 않게 한다. fixed 라 뷰포트 기준으로 뜨는데,
-    // 혹시라도 나중에 조상 요소에 transform/filter 등 stacking context 를
-    // 새로 만드는 속성이 붙으면 이 값만으로는 못 이길 수 있다 — 그래서 이
-    // 컴포넌트는 항상 트리 최상위(RefreshButton, 사이드바)에서만 렌더링해야
-    // 한다는 전제를 유지한다(어떤 카드/차트 안에도 넣지 않음).
+  // document.body 에 React Portal 로 직접 렌더링한다 — z-index 값만으로는
+  // 못 이기는 경우가 있었다(표의 sticky 헤더 등 일부 요소가 자체 stacking
+  // context/컴포지팅 레이어로 승격되면, 조상 트리 안에 있는 한 아무리 큰
+  // z-index 를 줘도 그 요소보다 아래로 그려질 수 있다). 포탈로 앱 트리
+  // 바깥, body 의 마지막 자식으로 꺼내면 그런 조상 stacking context 자체를
+  // 안 타므로 이 문제가 구조적으로 사라진다. z-index 는 그래도 최댓값을
+  // 유지한다(body 직속 형제 중에 또 뭔가 큰 값을 쓰더라도 이긴다).
+  return createPortal(
     <div
       className="pointer-events-none fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
       style={{ zIndex: 2147483647 }}
@@ -170,7 +172,7 @@ export function WorkingBadge({ open, speed = 1, dark = true }: { open: boolean; 
           style={{
             fontSize: 24,
             fontWeight: 600,
-            color: "#9A9A9A",
+            color: "#FFFFFF",
             letterSpacing: "-0.01em",
             minWidth: 142,
             display: "inline-block",
@@ -179,6 +181,7 @@ export function WorkingBadge({ open, speed = 1, dark = true }: { open: boolean; 
           Working{dots}
         </span>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
