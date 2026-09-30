@@ -15,7 +15,8 @@ interface OrbPoint {
   sp: number // per-point speed multiplier
 }
 
-const ORB_SIZE = 48
+const ORB_SIZE = 64
+const ORB_SCALE = ORB_SIZE / 48 // 지오메트리(반지름 등)는 원래 48px 기준으로 맞춰진 값이라 비례 확대
 const N_POINTS = 46
 
 // 구 표면에 46개 점을 고르게(피보나치 격자) 뿌린다 — 위상(ph)·속도(sp)는
@@ -65,7 +66,7 @@ function drawOrb(canvas: HTMLCanvasElement, pts: OrbPoint[], now: number, speed:
     const y2 = y * cb - z * sb
     z = y * sb + z * cb
     y = y2
-    const R = 17 * breathe
+    const R = 17 * ORB_SCALE * breathe
     const px = ORB_SIZE / 2 + x * R
     const py = ORB_SIZE / 2 + y * R
     const d = (z + 1) / 2
@@ -74,7 +75,7 @@ function drawOrb(canvas: HTMLCanvasElement, pts: OrbPoint[], now: number, speed:
       ? `rgba(235,235,235,${(0.12 + 0.8 * d) * tw})`
       : `rgba(40,40,40,${(0.15 + 0.75 * d) * tw})`
     ctx.beginPath()
-    ctx.arc(px, py, 0.5 + d * 1.1, 0, Math.PI * 2)
+    ctx.arc(px, py, (0.5 + d * 1.1) * ORB_SCALE, 0, Math.PI * 2)
     ctx.fill()
   }
 }
@@ -142,10 +143,10 @@ export function WorkingBadge({ open, speed = 1, dark = true }: { open: boolean; 
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 14,
-          padding: "10px 28px 10px 14px",
+          gap: 19,
+          padding: "13px 37px 13px 19px",
           borderRadius: 999,
-          background: "#1D1D1D",
+          background: "rgba(29,29,29,0.85)",
           border: "1px solid #262626",
         }}
       >
@@ -157,11 +158,11 @@ export function WorkingBadge({ open, speed = 1, dark = true }: { open: boolean; 
         />
         <span
           style={{
-            fontSize: 20,
+            fontSize: 24,
             fontWeight: 600,
             color: "#9A9A9A",
             letterSpacing: "-0.01em",
-            minWidth: 118,
+            minWidth: 142,
             display: "inline-block",
           }}
         >
