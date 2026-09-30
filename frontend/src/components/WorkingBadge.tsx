@@ -136,7 +136,17 @@ export function WorkingBadge({ open, speed = 1, dark = true }: { open: boolean; 
   return (
     // pointer-events-none — 배경(차트·표)의 클릭/hover 를 전혀 막지 않는다.
     // 배경을 딤 처리하지도 않는다 — pill 하나만 화면 중앙에 떠 있는다.
-    <div className="pointer-events-none fixed left-1/2 top-1/2 z-[1000] -translate-x-1/2 -translate-y-1/2">
+    // z-index 는 CSS 가 허용하는 최댓값(2147483647) — 차트 라이브러리(recharts)
+    // 툴팁처럼 이 프로젝트가 직접 정하지 않는 z-index 를 쓰는 외부 요소와
+    // 겹쳐도 절대 뒤로 밀리지 않게 한다. fixed 라 뷰포트 기준으로 뜨는데,
+    // 혹시라도 나중에 조상 요소에 transform/filter 등 stacking context 를
+    // 새로 만드는 속성이 붙으면 이 값만으로는 못 이길 수 있다 — 그래서 이
+    // 컴포넌트는 항상 트리 최상위(RefreshButton, 사이드바)에서만 렌더링해야
+    // 한다는 전제를 유지한다(어떤 카드/차트 안에도 넣지 않음).
+    <div
+      className="pointer-events-none fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+      style={{ zIndex: 2147483647 }}
+    >
       <div
         role="status"
         aria-live="polite"
