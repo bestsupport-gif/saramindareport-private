@@ -3,6 +3,7 @@
 // 이후 새로고침해도 그 값이 계속 보인다(구글시트/에어브릿지 자동 연동을
 // 대체한다 — settings.tsx 안내 참고).
 import { useRef, useState, type ChangeEvent } from "react"
+import { Upload } from "lucide-react"
 import { uploadReport, type UploadableSource } from "#/lib/api"
 import { cn } from "#/lib/utils"
 
@@ -43,12 +44,13 @@ export function ExcelUploadButton({ source }: { source: UploadableSource }) {
           disabled={phase === "uploading"}
           title="매체 콘솔에서 내려받은 리포트 엑셀(.xlsx)을 올리면 이 탭 데이터로 반영됩니다"
           className={cn(
-            "cursor-pointer rounded-lg border border-line bg-surface px-3.5 py-[7px] font-sans text-[12.5px] font-bold text-ink hover:border-primary dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]",
+            "inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-[7px] font-sans text-[12.5px] font-bold text-ink hover:border-primary dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]",
             phase === "uploading" && "cursor-default opacity-50",
             phase === "error" && "border-bad text-bad",
           )}
         >
-          ⇪ {label}
+          <Upload size={13} strokeWidth={2.25} />
+          {label}
         </button>
       </div>
       {errorDetail && (

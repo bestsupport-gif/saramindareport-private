@@ -1,5 +1,6 @@
 // 필터바 조각: 기간 선택 / 캠페인 멀티선택 / 칩 토글 / 저장된 뷰
 import { useEffect, useRef, useState } from "react"
+import { X } from "lucide-react"
 import { cn } from "#/lib/utils"
 import { fetchSavedViews, saveSavedViews } from "#/lib/api"
 import { type SavedView } from "#/lib/report"
@@ -210,10 +211,10 @@ export function SavedViews({
             >
               {v.name}
               <span
-                className="font-extrabold opacity-50 hover:text-bad hover:opacity-100"
+                className="inline-flex opacity-50 hover:text-bad hover:opacity-100"
                 onClick={(e) => { e.stopPropagation(); remove(i) }}
               >
-                ✕
+                <X size={12} strokeWidth={2.5} />
               </span>
             </span>
           ))

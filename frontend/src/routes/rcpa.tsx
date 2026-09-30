@@ -17,7 +17,7 @@ export const Route = createFileRoute("/rcpa")({
         dimension: { key: "network", label: "매체" },
         dimensionUi: "multiselect",
         rowFilter: (r) => r.network === "Buzzvil" && /cpa/i.test(String(r.os ?? "")),
-        emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 워크플로우 실행 필요)",
+        emptyText: "※ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 워크플로우 실행 필요)",
       }}
     />
   ),

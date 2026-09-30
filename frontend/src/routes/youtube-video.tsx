@@ -18,7 +18,7 @@ export const Route = createFileRoute("/youtube-video")({
         // 버즈빌 CPY(유튜브 동영상 구독형) 캠페인만 이 탭에서 다룸
         rowFilter: (r) => r.network === "Buzzvil_CPY",
         statusPrefix: "버즈빌 CPY · ",
-        emptyText: "⚠ 버즈빌 CPY 데이터가 아직 없습니다 (리워드매체 워크플로우 재실행 필요)",
+        emptyText: "※ 버즈빌 CPY 데이터가 아직 없습니다 (리워드매체 워크플로우 재실행 필요)",
       }}
     />
   ),

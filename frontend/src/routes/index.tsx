@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { useEffect, useMemo, useState } from "react"
+import {
+  Apple, Facebook, Gamepad2, Gift, Monitor, Newspaper, Search, Smartphone, Target, type LucideIcon,
+} from "lucide-react"
 import { TopBar, Card, KpiCards, SectionRow, StatusPill } from "#/components/ui"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
@@ -33,17 +36,18 @@ const MEDIA_TABLE_METRIC_DEFS: MetricDef[] = [
 ]
 
 // 대시보드에 실제로 연결된 매체 소스 목록 (백엔드 /api/reports/{source} 기준)
-// 사이드바 네비게이션과 같은 아이콘을 써서 어느 탭에 대응하는지 한눈에 보이게 한다.
-const MEDIA_SOURCES: { source: string; label: string; icon: string }[] = [
-  { source: "meta", label: "Meta", icon: "📘" },
-  { source: "taboola", label: "Taboola", icon: "📰" },
-  { source: "rtbhouse", label: "RTBH", icon: "🖥️" },
-  { source: "reward", label: "Reward", icon: "🎁" },
-  { source: "criteo", label: "Criteo", icon: "🎯" },
-  { source: "appier", label: "Appier", icon: "🎮" },
-  { source: "inmobi", label: "Inmobi", icon: "📲" },
-  { source: "asa", label: "ASA", icon: "🍎" },
-  { source: "google-ads", label: "Google Ads", icon: "🔍" },
+// 사이드바 네비게이션과 같은 아이콘(lucide-react — 이모지 금지)을 써서 어느
+// 탭에 대응하는지 한눈에 보이게 한다.
+const MEDIA_SOURCES: { source: string; label: string; icon: LucideIcon }[] = [
+  { source: "meta", label: "Meta", icon: Facebook },
+  { source: "taboola", label: "Taboola", icon: Newspaper },
+  { source: "rtbhouse", label: "RTBH", icon: Monitor },
+  { source: "reward", label: "Reward", icon: Gift },
+  { source: "criteo", label: "Criteo", icon: Target },
+  { source: "appier", label: "Appier", icon: Gamepad2 },
+  { source: "inmobi", label: "Inmobi", icon: Smartphone },
+  { source: "asa", label: "ASA", icon: Apple },
+  { source: "google-ads", label: "Google Ads", icon: Search },
 ]
 
 // 각 탭이 이미 쓰고 있는 mmpMerge 채널 매칭(appier.tsx/asa.tsx 등)과 같은
@@ -91,7 +95,7 @@ function SummaryPage() {
   const { start, end } = useGlobalDateRange()
   const [loading, setLoading] = useState(true)
   const [perMediaRows, setPerMediaRows] = useState<
-    { source: string; label: string; icon: string; rows: NormalizedRow[]; ok: boolean; primaryIsDemo: boolean }[]
+    { source: string; label: string; icon: LucideIcon; rows: NormalizedRow[]; ok: boolean; primaryIsDemo: boolean }[]
   >([])
   const [mmpRawRows, setMmpRawRows] = useState<Record<"da-mmp" | "cpi-mmp", Record<string, any>[]>>({ "da-mmp": [], "cpi-mmp": [] })
   const [updatedAt, setUpdatedAt] = useState<string | null>(null)
@@ -105,6 +109,16 @@ function SummaryPage() {
         Promise.allSettled((["da-mmp", "cpi-mmp"] as const).map((s) => fetchAnySource(s))),
       ])
       if (cancelled) return
+
+      // Appier/Inmobi 데모(업로드 전) 날짜 범위를 "오늘"이 아니라 이미 연동된
+      // 다른 실제 매체들의 최신 날짜에 맞춘다 — 안 그러면 일별 성과 단절
+      // 버그와 같은 원리로, 다른 매체가 끝나는 지점 뒤로 데모만 혼자 뻗어나가며
+      // "전체 일별 추이" 합계가 뚝 떨어져 보인다.
+      const realDatesEnd = results
+        .filter((r): r is PromiseFulfilledResult<{ updatedAt?: string; rows?: Record<string, any>[] }> => r.status === "fulfilled")
+        .flatMap((r) => (r.value.rows || []).map((row) => normalizeDate(String(row.date ?? ""))))
+        .sort()
+        .pop()
 
       let latestUpdatedAt: string | null = null
       const perMediaResult = results.map((result, idx) => {
@@ -120,7 +134,7 @@ function SummaryPage() {
         // 포함시킨다. 업로드되면 다음 로드부턴 위 fulfilled 분기를 타 실제
         // 값으로 자동 교체된다.
         if (source === "appier" || source === "inmobi") {
-          return { source, label, icon, rows: demoAppierInmobiRows(source).map(normalizeRow), ok: true, primaryIsDemo: true }
+          return { source, label, icon, rows: demoAppierInmobiRows(source, 35, realDatesEnd).map(normalizeRow), ok: true, primaryIsDemo: true }
         }
         return { source, label, icon, rows: [], ok: false, primaryIsDemo: false }
       })
@@ -227,7 +241,10 @@ function SummaryPage() {
   }, [filteredPerMedia])
 
   const mediaColumns: Column<Record<string, any>>[] = [
-    { key: "label", label: "매체", sortable: false, render: (r) => <span>{r.icon} {r.label}</span> },
+    {
+      key: "label", label: "매체", sortable: false,
+      render: (r) => <span className="inline-flex items-center gap-1.5"><r.icon size={14} strokeWidth={2} />{r.label}</span>,
+    },
     ...MEDIA_TABLE_METRIC_DEFS.map((m) => ({
       key: m.key,
       label: `${m.label}${m.unit ? ` (${m.unit})` : ""}`,
@@ -297,7 +314,8 @@ function SummaryPage() {
                   key={m.label}
                   className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-3 py-1.5 text-[12px] font-semibold text-ink-faint dark:border-[#243352] dark:bg-[#0C1424]"
                 >
-                  {m.icon} {m.label}
+                  <m.icon size={13} strokeWidth={2} />
+                  {m.label}
                 </span>
               ))}
             </div>

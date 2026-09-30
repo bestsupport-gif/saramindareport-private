@@ -2,6 +2,7 @@
 // 다시 골라야 해서 화면 우상단에 한 번만 설정하면 모든 탭이 그 값을 그대로
 // 쓰도록 바꿨다. null/null(미설정)은 "전체 기간"을 뜻한다.
 import { createContext, useContext, useState, type ReactNode } from "react"
+import { X } from "lucide-react"
 import { DateRange } from "#/components/filters"
 
 const STORAGE_KEY = "globalDateRange"
@@ -59,9 +60,9 @@ export function GlobalDateRangeControl() {
           type="button"
           onClick={() => setRange(null, null)}
           title="전체 기간으로"
-          className="cursor-pointer rounded-md px-1.5 py-1 text-[11px] font-bold text-ink-faint hover:bg-bg hover:text-ink-sub dark:hover:bg-[#0C1424]"
+          className="inline-flex cursor-pointer items-center gap-0.5 rounded-md px-1.5 py-1 text-[11px] font-bold text-ink-faint hover:bg-bg hover:text-ink-sub dark:hover:bg-[#0C1424]"
         >
-          ✕ 전체
+          <X size={11} strokeWidth={2.5} />전체
         </button>
       )}
     </div>

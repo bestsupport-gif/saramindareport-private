@@ -57,7 +57,7 @@ function AsaPage() {
           { key: "adGroup", label: "그룹" },
           { key: "term", label: "키워드" },
         ],
-        emptyText: "⚠ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
+        emptyText: "※ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
       }}
     />
   )

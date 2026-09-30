@@ -2,10 +2,12 @@
 // 매체 전부를 합산해서 보여준다. 매체마다 필드명이 달라서(spend vs cost 등)
 // lib/report 의 normalizeCommonRow 로 공통 지표(지출·클릭·노출)로 맞춘 뒤 더한다.
 import { useEffect, useMemo, useState } from "react"
-import { fetchReport, type ReportRow, type ReportSource } from "#/lib/api"
+import { Info, type LucideIcon } from "lucide-react"
+import { fetchReport, type ReportData, type ReportRow, type ReportSource } from "#/lib/api"
 import {
   findSpendUnit, fmt, getPreviousPeriod, normalizeCommonRow, sortList, type MetricDef, type SortState,
 } from "#/lib/report"
+import { demoAppierInmobiRows } from "#/lib/demoData"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
 import { SortableTable, type Column } from "#/components/SortableTable"
@@ -15,7 +17,7 @@ import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 export interface GroupMediaSpec {
   source: ReportSource
   label: string
-  icon: string
+  icon: LucideIcon
   metricDefs: MetricDef[] // 이 매체 고유 지표 정의 — 지출 단위(원/달러)를 여기서 읽는다
   rowFilter?: (r: ReportRow) => boolean
 }
@@ -49,10 +51,30 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
     async function load() {
       const results = await Promise.allSettled(media.map((m) => fetchReport(m.source)))
       if (cancelled) return
+      // Appier/Inmobi 데모(업로드 전) 날짜 범위를 "오늘"이 아니라 이미 연동된
+      // 다른 실제 매체들의 최신 날짜에 맞춘다 — 안 그러면 일별 성과 단절
+      // 버그와 같은 원리로, 실제 매체들이 끝나는 지점 뒤로 데모만 혼자
+      // 뻗어나가며 합계가 뚝 떨어져 "전체 일별 추이가 깨진 것처럼" 보인다.
+      const realDatesEnd = results
+        .filter((r): r is PromiseFulfilledResult<ReportData> => r.status === "fulfilled")
+        .flatMap((r) => (r.value.rows || []).map((row) => String(row.date)))
+        .sort()
+        .pop()
+
       let latest: string | null = null
       const next = results.map((result, idx) => {
         const spec = media[idx]
-        if (result.status !== "fulfilled") return { spec, rows: [], ok: false }
+        if (result.status !== "fulfilled") {
+          // Appier/Inmobi 는 엑셀 업로드 전엔 백엔드가 404 를 낸다 — 다른
+          // 화면(SimpleReport/Summary)과 동일하게, 업로드 전까지는 데모
+          // 데이터로 채워서 "미연동" 취급하지 않는다. 업로드되면 다음
+          // 로드부턴 위 fulfilled 분기를 타 실제 값으로 자동 교체된다.
+          if (spec.source === "appier" || spec.source === "inmobi") {
+            const rows = demoAppierInmobiRows(spec.source, 35, realDatesEnd).filter((r) => (spec.rowFilter ? spec.rowFilter(r) : true))
+            return { spec, rows, ok: true }
+          }
+          return { spec, rows: [], ok: false }
+        }
         const data = result.value
         if (data.updatedAt && (!latest || data.updatedAt > latest)) latest = data.updatedAt
         const rows = (data.rows || []).filter((r) => (spec.rowFilter ? spec.rowFilter(r) : true))
@@ -139,7 +161,10 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
     : CLICKS_IMPRESSIONS_DEFS
 
   const mediaColumns: Column<Record<string, any>>[] = [
-    { key: "label", label: "매체", sortable: false, render: (r) => <span>{r.icon} {r.label}</span> },
+    {
+      key: "label", label: "매체", sortable: false,
+      render: (r) => <span className="inline-flex items-center gap-1.5"><r.icon size={14} strokeWidth={2} />{r.label}</span>,
+    },
     { key: "spend", label: "지출", render: (r) => `${fmt(r.spend)} ${r.spendUnit}` },
     { key: "clicks", label: "클릭 (건)", render: (r) => fmt(r.clicks) },
     { key: "impressions", label: "노출 (건)", render: (r) => fmt(r.impressions) },
@@ -184,8 +209,9 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
 
       <KpiCards metricDefs={kpiMetricDefs} totals={combinedTotals} prevTotals={prevCombinedTotals} />
       {!blendSpend && (
-        <div className="mb-6 -mt-3 text-[11.5px] text-ink-faint">
-          ⓘ 매체별 통화가 달라(ASA는 달러, Google Ads는 원) 지출은 합산하지 않고 아래 표에서 매체별로 표시합니다.
+        <div className="mb-6 -mt-3 flex items-start gap-1 text-[11.5px] text-ink-faint">
+          <Info size={13} strokeWidth={2} className="mt-[1px] shrink-0" />
+          <span>매체별 통화가 달라(ASA는 달러, Google Ads는 원) 지출은 합산하지 않고 아래 표에서 매체별로 표시합니다.</span>
         </div>
       )}
 
@@ -216,7 +242,8 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
                   key={m.spec.label}
                   className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-3 py-1.5 text-[12px] font-semibold text-ink-faint dark:border-[#243352] dark:bg-[#0C1424]"
                 >
-                  {m.spec.icon} {m.spec.label}
+                  <m.spec.icon size={13} strokeWidth={2} />
+                  {m.spec.label}
                 </span>
               ))}
             </div>

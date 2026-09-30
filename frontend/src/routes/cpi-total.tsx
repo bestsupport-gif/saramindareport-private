@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { Apple, Search } from "lucide-react"
 import { GroupTotalReport, type GroupMediaSpec } from "#/components/GroupTotalReport"
 import type { MetricDef } from "#/lib/report"
 
@@ -18,8 +19,8 @@ const GADS_METRIC_DEFS: MetricDef[] = [
 ]
 
 const CPI_MEDIA: GroupMediaSpec[] = [
-  { source: "asa", label: "ASA", icon: "🍎", metricDefs: ASA_METRIC_DEFS },
-  { source: "google-ads", label: "Google Ads", icon: "🔍", metricDefs: GADS_METRIC_DEFS },
+  { source: "asa", label: "ASA", icon: Apple, metricDefs: ASA_METRIC_DEFS },
+  { source: "google-ads", label: "Google Ads", icon: Search, metricDefs: GADS_METRIC_DEFS },
 ]
 
 export const Route = createFileRoute("/cpi-total")({

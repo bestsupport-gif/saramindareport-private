@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
+import { AlertTriangle } from "lucide-react"
 import { Card, TopBar } from "#/components/ui"
 import { fetchSettings, saveAsaFxRate } from "#/lib/api"
 
@@ -107,8 +108,9 @@ function SettingsPage() {
           계정)가 필요하다 — 이 계정을 MMP_INDEX 탭이 있는 스프레드시트에 "뷰어"로 공유해야
           한다. Appier·Inmobi 탭 자체와는 이제 무관하다.
         </div>
-        <div className="mt-3.5 text-[11.5px] leading-relaxed text-bad">
-          ⚠️ 이 값들은 GitHub 저장소의 "Secrets"(암호화 저장)에만 등록해서 사용합니다 — 대시보드 코드나 화면에는 절대 노출되지 않습니다.
+        <div className="mt-3.5 flex items-start gap-1.5 text-[11.5px] leading-relaxed text-bad">
+          <AlertTriangle size={14} strokeWidth={2} className="mt-[1px] shrink-0" />
+          <span>이 값들은 GitHub 저장소의 "Secrets"(암호화 저장)에만 등록해서 사용합니다 — 대시보드 코드나 화면에는 절대 노출되지 않습니다.</span>
         </div>
       </Card>
       <AsaFxRateSetting />

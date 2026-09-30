@@ -194,7 +194,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         setStatus({
           ok: true,
           text: primaryIsDemo
-            ? `${statusPrefix || ""}⚠ 데모 데이터 표시 중 — 엑셀 업로드 시 실제 데이터로 교체됩니다`
+            ? `${statusPrefix || ""}※ 데모 데이터 표시 중 — 엑셀 업로드 시 실제 데이터로 교체됩니다`
             : `${statusPrefix || ""}최신 데이터 · 갱신 ${new Date(d.updatedAt).toLocaleString("ko-KR")}`,
         })
       })

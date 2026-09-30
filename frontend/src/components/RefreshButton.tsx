@@ -1,6 +1,7 @@
 // '지금 갱신' 버튼 — 옛 refresh-widget.js(nginx sub_filter 주입)의 React 이식.
 // 마케터가 GitHub Actions 관리 화면에 안 들어가도 수집을 돌릴 수 있게 하는 버튼이다.
 import { useEffect, useRef, useState } from "react"
+import { RefreshCw } from "lucide-react"
 import { cn } from "#/lib/utils"
 import { WorkingBadge } from "#/components/WorkingBadge"
 
@@ -133,7 +134,8 @@ export function RefreshButton({ className }: { className?: string }) {
             phase === "failed" && "text-bad",
           )}
         >
-          ⟳ {label}
+          <RefreshCw size={13} strokeWidth={2.25} className={phase === "running" ? "animate-spin" : undefined} />
+          {label}
         </button>
         {sourceNames.length > 0 && (
           <button

@@ -1,5 +1,6 @@
 // Meta(스토어/Install)/Taboola 공용 리포트 — 기존 setupMediaReport 로직 이식
 import { useEffect, useMemo, useRef, useState } from "react"
+import { Image as ImageIcon } from "lucide-react"
 import { fetchReport, type ReportData, type ReportRow } from "#/lib/api"
 import {
   MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmtMetric, getPreviousPeriod, loadImageOverrides, loadSavedState,
@@ -128,7 +129,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         const dRows = d.rows
         const live = liveCampaignsKey && d.liveCampaignsByBucket ? d.liveCampaignsByBucket[liveCampaignsKey] || [] : []
         if (!dRows.length && !live.length) {
-          setStatus({ ok: false, text: "⚠ 해당 분류의 데이터가 없습니다 (분류 규칙 확인 필요)" })
+          setStatus({ ok: false, text: "※ 해당 분류의 데이터가 없습니다 (분류 규칙 확인 필요)" })
           return
         }
         const saved = loadSavedState(prefix)
@@ -142,7 +143,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         })
       })
       .catch(() => {
-        if (!cancelled) setStatus({ ok: false, text: "⚠ 아직 수집된 데이터가 없습니다 (GitHub Actions 실행 필요)" })
+        if (!cancelled) setStatus({ ok: false, text: "※ 아직 수집된 데이터가 없습니다 (GitHub Actions 실행 필요)" })
       })
     return () => { cancelled = true }
     // config 는 라우트별 상수라 매 렌더마다 새 객체 참조라도 안전하다 — mmpMerge
@@ -438,10 +439,10 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                         <button
                           type="button"
                           title="이미지 직접 등록/교체"
-                          className="cursor-pointer rounded p-0.5 text-[12px] opacity-40 hover:bg-bg hover:opacity-100"
+                          className="cursor-pointer rounded p-0.5 opacity-40 hover:bg-bg hover:opacity-100"
                           onClick={() => { uploadTargetRef.current = adKey; uploadInputRef.current?.click() }}
                         >
-                          🖼️
+                          <ImageIcon size={13} strokeWidth={2} />
                         </button>
                       )}
                     </span>

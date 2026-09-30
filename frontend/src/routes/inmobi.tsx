@@ -24,7 +24,7 @@ export const Route = createFileRoute("/inmobi")({
         // 업로드로 대체했다 — 아래 버튼으로 올리면 그 즉시 반영되고, PVC 에
         // 저장돼 새로고침해도 유지된다.
         uploadSource: "inmobi",
-        emptyText: "⚠ 아직 업로드된 데이터가 없습니다 — 위 \"엑셀 업로드\" 버튼으로 리포트를 올려주세요",
+        emptyText: "※ 아직 업로드된 데이터가 없습니다 — 위 \"엑셀 업로드\" 버튼으로 리포트를 올려주세요",
       }}
     />
   ),

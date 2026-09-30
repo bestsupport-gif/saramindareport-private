@@ -1,5 +1,9 @@
 import { useState } from "react"
 import { Link, Outlet, createRootRoute } from "@tanstack/react-router"
+import {
+  Apple, BarChart3, DollarSign, Facebook, Gamepad2, Gift, Monitor, Moon, Newspaper,
+  PanelLeftClose, PanelLeftOpen, Search, Settings, Smartphone, Sun, Target, Tv, type LucideIcon,
+} from "lucide-react"
 import { cn } from "#/lib/utils"
 import { RefreshButton } from "#/components/RefreshButton"
 import { GlobalDateRangeProvider } from "#/lib/globalDateRange"
@@ -10,18 +14,20 @@ export const Route = createRootRoute({
   component: RootComponent,
 })
 
-const NAV: { group: string; groupBadge?: "CPI" | "DA"; groupTo?: string; items: { to: string; icon: string; label: string }[] }[] = [
+// 아이콘은 이모지 대신 lucide-react 컴포넌트로 통일한다(도표뿐 아니라 화면
+// 전체에서 유니코드 이모지 금지 — 플랫폼/폰트마다 다르게 보이는 문제 방지).
+const NAV: { group: string; groupBadge?: "CPI" | "DA"; groupTo?: string; items: { to: string; icon: LucideIcon; label: string }[] }[] = [
   {
     group: "현황",
-    items: [{ to: "/", icon: "📊", label: "Summary" }],
+    items: [{ to: "/", icon: BarChart3, label: "Summary" }],
   },
   {
     group: "CPI",
     groupBadge: "CPI",
     groupTo: "/cpi-total",
     items: [
-      { to: "/asa", icon: "🍎", label: "ASA (Apple Search Ads)" },
-      { to: "/google-ads", icon: "🔍", label: "Google Ads" },
+      { to: "/asa", icon: Apple, label: "ASA (Apple Search Ads)" },
+      { to: "/google-ads", icon: Search, label: "Google Ads" },
     ],
   },
   {
@@ -29,22 +35,22 @@ const NAV: { group: string; groupBadge?: "CPI" | "DA"; groupTo?: string; items: 
     groupBadge: "DA",
     groupTo: "/da-total",
     items: [
-      { to: "/meta-store", icon: "📘", label: "Meta(사람인스토어)" },
-      { to: "/meta-install", icon: "📘", label: "Meta(Install)" },
-      { to: "/criteo", icon: "🎯", label: "Criteo" },
-      { to: "/appier", icon: "🎮", label: "Appier" },
-      { to: "/inmobi", icon: "📲", label: "Inmobi" },
-      { to: "/rtbhouse", icon: "🖥️", label: "RTBH" },
-      { to: "/taboola", icon: "📰", label: "Taboola" },
-      { to: "/rcpa", icon: "💰", label: "rCPA" },
-      { to: "/rcpe", icon: "🎁", label: "rCPE" },
-      { to: "/youtube-video", icon: "📺", label: "rCPY" },
-      { to: "/vvc", icon: "🔍", label: "VVC" },
+      { to: "/meta-store", icon: Facebook, label: "Meta(사람인스토어)" },
+      { to: "/meta-install", icon: Facebook, label: "Meta(Install)" },
+      { to: "/criteo", icon: Target, label: "Criteo" },
+      { to: "/appier", icon: Gamepad2, label: "Appier" },
+      { to: "/inmobi", icon: Smartphone, label: "Inmobi" },
+      { to: "/rtbhouse", icon: Monitor, label: "RTBH" },
+      { to: "/taboola", icon: Newspaper, label: "Taboola" },
+      { to: "/rcpa", icon: DollarSign, label: "rCPA" },
+      { to: "/rcpe", icon: Gift, label: "rCPE" },
+      { to: "/youtube-video", icon: Tv, label: "rCPY" },
+      { to: "/vvc", icon: Search, label: "VVC" },
     ],
   },
   {
     group: "데이터 관리",
-    items: [{ to: "/settings", icon: "⚙", label: "연동 설정" }],
+    items: [{ to: "/settings", icon: Settings, label: "연동 설정" }],
   },
 ]
 
@@ -84,7 +90,7 @@ function RootComponent() {
             title="사이드바 접기"
             className="hidden h-[34px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-line bg-surface font-sans text-[12px] font-semibold text-ink-sub hover:border-transparent hover:bg-primary-tint hover:text-primary-dark md:flex dark:border-[#243352] dark:bg-[#141E33] dark:text-[#9EACC9]"
           >
-            ⇤{!collapsed && <span>접기</span>}
+            {collapsed ? <PanelLeftOpen size={15} /> : <><PanelLeftClose size={15} /><span>접기</span></>}
           </button>
           <button
             type="button"
@@ -92,7 +98,7 @@ function RootComponent() {
             title="다크모드 전환"
             className="flex h-[34px] flex-1 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-surface font-sans text-[12px] hover:border-transparent hover:bg-primary-tint dark:border-[#243352] dark:bg-[#141E33]"
           >
-            {dark ? "☀️" : "🌙"}
+            {dark ? <Sun size={15} /> : <Moon size={15} />}
           </button>
         </div>
         <div className={cn("flex px-2.5 pb-3", collapsed && "md:hidden")}>
@@ -131,7 +137,9 @@ function RootComponent() {
                   activeProps={{ className: "font-bold text-primary" }}
                   activeOptions={{ exact: it.to === "/" }}
                 >
-                  <span className="flex w-[17px] shrink-0 items-center justify-center text-[14px]">{it.icon}</span>
+                  <span className="flex w-[17px] shrink-0 items-center justify-center">
+                    <it.icon size={16} strokeWidth={2} />
+                  </span>
                   <span className={cn(collapsed && "md:hidden")}>{it.label}</span>
                 </Link>
               ))}

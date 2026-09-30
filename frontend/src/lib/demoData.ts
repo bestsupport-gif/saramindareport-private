@@ -119,9 +119,9 @@ export function demoMmpFunnelRowsWithChannel(
 // 같은 구조로 보이게 한다.
 const DEMO_OS_BUCKETS = ["signup_AOS", "signup_iOS", "install_iOS"]
 
-export function demoAppierInmobiRows(seedKey: string, days = 35): ReportRow[] {
+export function demoAppierInmobiRows(seedKey: string, days = 35, endDate?: string): ReportRow[] {
   const rows: ReportRow[] = []
-  demoDateRange(days).forEach((date) => {
+  demoDateRange(days, endDate).forEach((date) => {
     DEMO_OS_BUCKETS.forEach((os) => {
       const rand = randFor(seedKey, date, os)
       const impression = round(30000 + rand() * 70000)
