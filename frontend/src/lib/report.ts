@@ -182,3 +182,27 @@ export function saveImageOverride(prefix: string, creativeKey: string, dataUrl: 
     alert("이미지 저장에 실패했습니다 (용량이 너무 클 수 있어요, 더 작은 이미지로 시도해주세요).")
   }
 }
+
+// 그룹명(캠페인명)에 들어간 목적 키워드로 이중축 막대 차트의 오른쪽 축 지표를
+// 정한다 — 실제 캠페인 명명 관례(예: "260112_WB_Traffic_AOS", "Apply_Web_LF",
+// "251229_WB_Install_iOS", "260428_WB_conversion_brand_AOS")에서 이 네 단어가
+// 대소문자 섞여 쓰이는 것을 확인했다. 네 단어가 전부 없으면 기본값(MMP
+// 설치수) — 나중에 다른 기준이 필요하면 이 배열만 고치면 된다.
+export interface ObjectiveMetric {
+  key: string
+  label: string
+  // clicks 는 매체 자체 지표(항상 실측), 나머지는 MMP 퍼널 지표(귀속 불가라
+  // 캠페인 무관 기간 합계로만 보여준다 — mmpMerge 가 이미 그렇게 쓰고 있다).
+  fromClicks?: boolean
+}
+const OBJECTIVE_METRIC_RULES: { test: RegExp; metric: ObjectiveMetric }[] = [
+  { test: /APPLY/i, metric: { key: "applyCompleted", label: "MMP 지원수" } },
+  { test: /TRAFFIC/i, metric: { key: "clicks", label: "클릭수", fromClicks: true } },
+  { test: /INSTALL/i, metric: { key: "install", label: "MMP 설치수" } },
+  { test: /CONVERSION/i, metric: { key: "purchaseAmount", label: "MMP 매출" } },
+]
+const DEFAULT_OBJECTIVE_METRIC: ObjectiveMetric = { key: "install", label: "MMP 설치수" }
+export function resolveObjectiveMetric(groupName: string): ObjectiveMetric {
+  const hit = OBJECTIVE_METRIC_RULES.find((r) => r.test.test(groupName))
+  return hit ? hit.metric : DEFAULT_OBJECTIVE_METRIC
+}

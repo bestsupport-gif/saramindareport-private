@@ -3,13 +3,15 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { fetchReport, type ReportData, type ReportRow } from "#/lib/api"
 import {
   MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmtMetric, loadImageOverrides, loadSavedState, persistState,
-  saveImageOverride, sortList, type MetricDef, type SavedView, type SortState,
+  resolveObjectiveMetric, saveImageOverride, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
 import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
+import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
+import { GroupSelectButtons } from "#/components/GroupSelectButtons"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 import { toExportRows } from "#/lib/exportXlsx"
 import { demoMmpFunnelRowsWithChannel, fillMissingMetrics } from "#/lib/demoData"
@@ -58,6 +60,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   const [creativeSort, setCreativeSort] = useState<SortState>({ key: "spend", dir: "desc" })
   const [overrideVersion, setOverrideVersion] = useState(0)
   const [tooltip, setTooltip] = useState<{ url: string; x: number; y: number } | null>(null)
+  const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
 
   const rows = useMemo(() => {
     if (!data) return []
@@ -182,6 +185,34 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   /* ---------- 소재별 성과 ---------- */
   const creativeCampaigns = useMemo(() => [...new Set(filtered.map((r) => String(r.campaign)))].sort(), [filtered])
   const creativeDates = useMemo(() => [...new Set(filtered.map((r) => r.date))].sort(), [filtered])
+
+  /* ---------- 그룹명별 성과(이중축 막대 차트) ---------- */
+  // "그룹명" = 캠페인명. 실제 캠페인 명명 관례(APPLY/TRAFFIC/INSTALL/
+  // CONVERSION 키워드 포함)에서 오른쪽 축 지표를 정한다(resolveObjectiveMetric).
+  const effectiveGroup = selectedGroup && creativeCampaigns.includes(selectedGroup)
+    ? selectedGroup
+    : creativeCampaigns[0] ?? null
+  const objectiveMetric = useMemo(() => resolveObjectiveMetric(effectiveGroup ?? ""), [effectiveGroup])
+  const groupChartData = useMemo(() => {
+    if (!effectiveGroup) return []
+    const groupRows = filtered.filter((r) => String(r.campaign) === effectiveGroup)
+    const dates = [...new Set(groupRows.map((r) => r.date))].sort()
+    return dates.map((date) => {
+      const dayRows = groupRows.filter((r) => r.date === date)
+      const spend = dayRows.reduce((s, r) => s + Number(r.spend ?? 0), 0)
+      let right = 0
+      if (objectiveMetric.fromClicks) {
+        right = dayRows.reduce((s, r) => s + Number(r.clicks ?? 0), 0)
+      } else {
+        // MMP 퍼널 지표는 캠페인 단위 귀속이 안 돼(위 mmpMerge 주석 참고)
+        // 이 탭의 그 날짜 MMP 합계를 그대로 쓴다 — 어느 그룹을 고르든 같은
+        // 값이지만, 지표 자체(라벨·의미)는 고른 그룹의 키워드로 바뀐다.
+        right = mmpFiltered.filter((r) => r.date === date)
+          .reduce((s, r) => s + Number(r[objectiveMetric.key] ?? 0), 0)
+      }
+      return { date, spend, right }
+    })
+  }, [filtered, mmpFiltered, effectiveGroup, objectiveMetric])
   const cStart = creativeStart ?? creativeDates[0] ?? null
   const cEnd = creativeEnd ?? creativeDates[creativeDates.length - 1] ?? null
 
@@ -318,6 +349,20 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
           />
         </Card>
       </CollapsibleSection>
+
+      {creativeCampaigns.length > 0 && (
+        <CollapsibleSection
+          title="그룹명별 성과"
+          hint="그룹명(캠페인명)에 포함된 목적 키워드(APPLY/TRAFFIC/INSTALL/CONVERSION)에 따라 오른쪽 축 지표가 자동으로 바뀝니다"
+        >
+          <Card>
+            <GroupSelectButtons groups={creativeCampaigns} selected={effectiveGroup} onSelect={setSelectedGroup} />
+          </Card>
+          <Card>
+            <DualAxisGroupedBarChart data={groupChartData} rightLabel={objectiveMetric.label} />
+          </Card>
+        </CollapsibleSection>
+      )}
 
       <CollapsibleSection title="소재별 성과" hint="아래에서 특정 캠페인·날짜만 골라 볼 수 있어요">
         <Card>
