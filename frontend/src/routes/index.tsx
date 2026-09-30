@@ -3,9 +3,10 @@ import { useEffect, useMemo, useState } from "react"
 import { TopBar, Card, KpiCards, SectionRow, StatusPill } from "#/components/ui"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
-import { aggregateMetrics, fmtMetric, sortList, type MetricDef, type SortState } from "#/lib/report"
+import { aggregateMetrics, fmtMetric, getPreviousPeriod, sortList, type MetricDef, type SortState } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { normalizeDate } from "#/lib/api"
+import { demoAppierInmobiRows, demoMmpFunnelRowsWithChannel } from "#/lib/demoData"
 
 export const Route = createFileRoute("/")({
   component: SummaryPage,
@@ -45,6 +46,31 @@ const MEDIA_SOURCES: { source: string; label: string; icon: string }[] = [
   { source: "google-ads", label: "Google Ads", icon: "🔍" },
 ]
 
+// 각 탭이 이미 쓰고 있는 mmpMerge 채널 매칭(appier.tsx/asa.tsx 등)과 같은
+// 후보 문자열로, Summary 의 "매체별 요약" 표에도 매체별 MMP(에어브릿지) 값을
+// 같이 보여준다. Taboola/Reward 계열은 어느 탭도 mmpMerge 가 없어(실제
+// 캠페인 단위 채널 매칭을 확인 못 해 아예 안 붙였다) 여기서도 대상에서 뺀다.
+// Meta 는 install/store 두 탭이 같은 "buzzscreen" 채널을 목적(objective)으로만
+// 나누는데, Summary 는 objective 구분 없이 합산 개요라 목적 구분 없이 합친다.
+const MEDIA_MMP_CONFIG: Record<string, { mmpSource: "da-mmp" | "cpi-mmp"; match: string[]; installKey: "install" | "installsApp" } | undefined> = {
+  meta: { mmpSource: "da-mmp", match: ["buzzscreen"], installKey: "install" },
+  criteo: { mmpSource: "da-mmp", match: ["criteo"], installKey: "install" },
+  rtbhouse: { mmpSource: "da-mmp", match: ["rtbhouse"], installKey: "install" },
+  appier: { mmpSource: "da-mmp", match: ["appier"], installKey: "install" },
+  inmobi: { mmpSource: "da-mmp", match: ["inmobi"], installKey: "install" },
+  asa: { mmpSource: "cpi-mmp", match: ["asa", "apple search ads"], installKey: "installsApp" },
+  "google-ads": { mmpSource: "cpi-mmp", match: ["google ads", "googleads"], installKey: "installsApp" },
+}
+
+// MMP 요약 4개 컬럼 — CPI_MMP_METRIC_DEFS 에는 구매완료가 없어(다른 스프레드시트,
+// SKAN/구매 지표 자체가 없음) ASA/Google Ads 행은 이 값이 항상 0으로 보인다.
+const MMP_SUMMARY_FIELDS: { key: string; label: string }[] = [
+  { key: "install", label: "설치(MMP)" },
+  { key: "signup", label: "회원가입(MMP)" },
+  { key: "applyCompleted", label: "지원완료(MMP)" },
+  { key: "purchaseCompleted", label: "구매완료(MMP)" },
+]
+
 function normalizeRow(row: Record<string, any>): NormalizedRow {
   return {
     date: normalizeDate(String(row.date ?? "")),
@@ -64,26 +90,45 @@ async function fetchAnySource(source: string) {
 function SummaryPage() {
   const { start, end } = useGlobalDateRange()
   const [loading, setLoading] = useState(true)
-  const [perMediaRows, setPerMediaRows] = useState<{ label: string; icon: string; rows: NormalizedRow[]; ok: boolean }[]>([])
+  const [perMediaRows, setPerMediaRows] = useState<
+    { source: string; label: string; icon: string; rows: NormalizedRow[]; ok: boolean; primaryIsDemo: boolean }[]
+  >([])
+  const [mmpRawRows, setMmpRawRows] = useState<Record<"da-mmp" | "cpi-mmp", Record<string, any>[]>>({ "da-mmp": [], "cpi-mmp": [] })
   const [updatedAt, setUpdatedAt] = useState<string | null>(null)
   const [mediaSort, setMediaSort] = useState<SortState>({ key: "spend", dir: "desc" })
 
   useEffect(() => {
     let cancelled = false
     async function load() {
-      const results = await Promise.allSettled(MEDIA_SOURCES.map((m) => fetchAnySource(m.source)))
+      const [results, mmpResults] = await Promise.all([
+        Promise.allSettled(MEDIA_SOURCES.map((m) => fetchAnySource(m.source))),
+        Promise.allSettled((["da-mmp", "cpi-mmp"] as const).map((s) => fetchAnySource(s))),
+      ])
       if (cancelled) return
 
       let latestUpdatedAt: string | null = null
       const perMediaResult = results.map((result, idx) => {
-        const { label, icon } = MEDIA_SOURCES[idx]
-        if (result.status !== "fulfilled") return { label, icon, rows: [], ok: false }
-        const data = result.value
-        if (data.updatedAt && (!latestUpdatedAt || data.updatedAt > latestUpdatedAt)) latestUpdatedAt = data.updatedAt
-        return { label, icon, rows: (data.rows || []).map(normalizeRow), ok: true }
+        const { source, label, icon } = MEDIA_SOURCES[idx]
+        if (result.status === "fulfilled") {
+          const data = result.value
+          if (data.updatedAt && (!latestUpdatedAt || data.updatedAt > latestUpdatedAt)) latestUpdatedAt = data.updatedAt
+          return { source, label, icon, rows: (data.rows || []).map(normalizeRow), ok: true, primaryIsDemo: false }
+        }
+        // Appier/Inmobi 는 엑셀 업로드 전엔 백엔드가 404 를 낸다 — 다른 탭
+        // (SimpleReport)과 동일하게, 업로드 전까지는 서비스 오픈 전 미리보기용
+        // 데모 데이터로 채워서 "미연동" 취급하지 않고 매체별 요약에 그대로
+        // 포함시킨다. 업로드되면 다음 로드부턴 위 fulfilled 분기를 타 실제
+        // 값으로 자동 교체된다.
+        if (source === "appier" || source === "inmobi") {
+          return { source, label, icon, rows: demoAppierInmobiRows(source).map(normalizeRow), ok: true, primaryIsDemo: true }
+        }
+        return { source, label, icon, rows: [], ok: false, primaryIsDemo: false }
       })
 
+      const [daMmp, cpiMmp] = mmpResults.map((r) => (r.status === "fulfilled" ? (r.value.rows || []) : []))
+
       setPerMediaRows(perMediaResult)
+      setMmpRawRows({ "da-mmp": daMmp, "cpi-mmp": cpiMmp })
       setUpdatedAt(latestUpdatedAt)
       setLoading(false)
     }
@@ -105,15 +150,58 @@ function SummaryPage() {
 
   const connectedCount = filteredPerMedia.filter((m) => m.ok).length
 
+  // 매체별 MMP(에어브릿지) 요약 — 실제 채널 매칭 행이 있으면 그 값을, 없으면
+  // (연동 전/수집 실패) 다른 탭과 같은 방식의 데모 값을 보여준다. 데모 날짜
+  // 범위는 그 매체 자체 데이터의 최신 날짜에 맞춘다 — 안 그러면 일별 성과
+  // 탭에서 고친 것과 같은 "데모만 오늘까지 뻗어서 단절돼 보이는" 문제가
+  // 여기도 생긴다.
+  const { map: mmpByMedia, anyDemo: usedMmpDemo } = useMemo(() => {
+    const map = new Map<string, Record<string, number> | null>()
+    let anyDemo = false
+    filteredPerMedia.forEach((m) => {
+      const cfg = MEDIA_MMP_CONFIG[m.source]
+      if (!cfg) { map.set(m.source, null); return }
+      const raw = mmpRawRows[cfg.mmpSource] || []
+      const matched = raw.filter((r) => {
+        const ch = String(r.channel ?? "").toLowerCase()
+        if (!cfg.match.includes(ch)) return false
+        const d = normalizeDate(String(r.date ?? ""))
+        return (!start || d >= start) && (!end || d <= end)
+      })
+      let sourceRows: Record<string, any>[]
+      if (matched.length) {
+        sourceRows = matched
+      } else {
+        anyDemo = true
+        const anchorEnd = m.rows.length ? m.rows.map((r) => r.date).sort().pop() : undefined
+        sourceRows = demoMmpFunnelRowsWithChannel(m.source, cfg.match[0], cfg.installKey, 35, anchorEnd)
+      }
+      const totals: Record<string, number> = { install: 0, signup: 0, applyCompleted: 0, purchaseCompleted: 0 }
+      sourceRows.forEach((r) => {
+        totals.install += Number(r[cfg.installKey] ?? 0)
+        totals.signup += Number(r.signup ?? 0)
+        totals.applyCompleted += Number(r.applyCompleted ?? 0)
+        totals.purchaseCompleted += Number(r.purchaseCompleted ?? 0)
+      })
+      map.set(m.source, totals)
+    })
+    return { map, anyDemo }
+  }, [filteredPerMedia, mmpRawRows, start, end])
+
   const mediaList = useMemo(
     () =>
       sortList(
         filteredPerMedia
           .filter((m) => m.ok)
-          .map((m) => ({ label: m.label, icon: m.icon, ...aggregateMetrics(m.rows, MEDIA_TABLE_METRIC_DEFS) })),
+          .map((m) => ({
+            label: m.label,
+            icon: m.icon,
+            ...aggregateMetrics(m.rows, MEDIA_TABLE_METRIC_DEFS),
+            ...(mmpByMedia.get(m.source) ?? {}),
+          })),
         mediaSort,
       ),
-    [filteredPerMedia, mediaSort],
+    [filteredPerMedia, mediaSort, mmpByMedia],
   )
   const disconnectedMedia = useMemo(() => filteredPerMedia.filter((m) => !m.ok), [filteredPerMedia])
 
@@ -121,6 +209,16 @@ function SummaryPage() {
     () => aggregateMetrics(filteredPerMedia.flatMap((m) => m.rows), SUMMARY_METRIC_DEFS),
     [filteredPerMedia],
   )
+
+  // KPI 카드 "직전 동기간 대비" — 다른 리포트 컴포넌트와 동일한 방식. 여기서는
+  // perMediaRows(기간 필터 적용 전 전체 로우)를 직전 구간으로 다시 거른다.
+  const prevPeriod = useMemo(() => getPreviousPeriod(start, end), [start, end])
+  const prevGrandTotals = useMemo(() => {
+    if (!prevPeriod) return null
+    const allRows = perMediaRows.filter((m) => m.ok).flatMap((m) => m.rows)
+      .filter((r) => r.date >= prevPeriod.start && r.date <= prevPeriod.end)
+    return aggregateMetrics(allRows, SUMMARY_METRIC_DEFS)
+  }, [perMediaRows, prevPeriod])
 
   const dailyList = useMemo(() => {
     const allRows = filteredPerMedia.flatMap((m) => m.rows)
@@ -134,6 +232,13 @@ function SummaryPage() {
       key: m.key,
       label: `${m.label}${m.unit ? ` (${m.unit})` : ""}`,
       render: (row: Record<string, any>) => fmtMetric(row[m.key], m),
+    })),
+    // MMP(에어브릿지) 요약 4개 — mmpMerge 매칭이 없는 매체(Taboola/Reward 계열)는
+    // row 에 이 필드 자체가 없어(위 mmpByMedia.get 이 null) "—" 로 보인다.
+    ...MMP_SUMMARY_FIELDS.map((f) => ({
+      key: f.key,
+      label: f.label,
+      render: (row: Record<string, any>) => (row[f.key] == null ? "—" : Number(row[f.key]).toLocaleString("ko-KR")),
     })),
   ]
 
@@ -157,14 +262,21 @@ function SummaryPage() {
         <GlobalDateRangeControl />
       </Card>
 
-      <KpiCards metricDefs={SUMMARY_METRIC_DEFS} totals={grandTotals} />
+      <KpiCards metricDefs={SUMMARY_METRIC_DEFS} totals={grandTotals} prevTotals={prevGrandTotals} />
 
       <SectionRow title="전체 일별 추이" hint="연동된 모든 매체 합산, 선택한 기간 기준" />
       <Card className="mb-6">
         <DailyChart data={dailyList} metricDefs={SUMMARY_METRIC_DEFS} />
       </Card>
 
-      <SectionRow title="매체별 요약" hint="선택한 기간 기준, 헤더 클릭으로 정렬" />
+      <SectionRow
+        title="매체별 요약"
+        hint={
+          usedMmpDemo
+            ? "선택한 기간 기준, 헤더 클릭으로 정렬 · MMP(에어브릿지) 컬럼 중 일부는 아직 연동 전이라 데모 값입니다"
+            : "선택한 기간 기준, 헤더 클릭으로 정렬"
+        }
+      />
       <Card className="mb-6 px-0 py-2">
         <SortableTable
           columns={mediaColumns}

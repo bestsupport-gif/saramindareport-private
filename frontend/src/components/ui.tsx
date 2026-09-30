@@ -1,7 +1,7 @@
 // 카드/KPI/빈상태 등 화면 공통 조각
 import { useState, type ReactNode } from "react"
 import { cn } from "#/lib/utils"
-import { fmt, type MetricDef } from "#/lib/report"
+import { fmt, pctChange, type MetricDef } from "#/lib/report"
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
@@ -17,19 +17,50 @@ export function Card({ className, children }: { className?: string; children: Re
   )
 }
 
-export function KpiCards({ metricDefs, totals }: { metricDefs: MetricDef[]; totals: Record<string, number> }) {
+// prevTotals 를 주면(선택한 기간이 명시적일 때만, GlobalDateRangeControl 의
+// "전체 기간" 상태에선 비교 기준이 없어 호출부가 null 을 준다) 카드마다
+// "직전 동기간 대비" 증감율 배지를 같이 보여준다.
+export function KpiCards({
+  metricDefs, totals, prevTotals,
+}: {
+  metricDefs: MetricDef[]
+  totals: Record<string, number>
+  prevTotals?: Record<string, number> | null
+}) {
   const primary = metricDefs.filter((m) => m.raw).slice(0, 3)
   return (
     <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {primary.map((m) => (
-        <Card key={m.key} className="px-[22px] py-5">
-          <div className="text-[12.5px] font-medium text-ink-sub dark:text-[#9EACC9]">{m.label} 합계</div>
-          <div className="mt-2.5 text-[26px] font-bold tracking-tight">
-            {fmt(totals[m.key])}
-            <span className="ml-0.5 text-[13px] font-medium text-ink-faint">{m.unit || ""}</span>
-          </div>
-        </Card>
-      ))}
+      {primary.map((m) => {
+        const change = prevTotals ? pctChange(totals[m.key], prevTotals[m.key]) : null
+        return (
+          <Card key={m.key} className="px-[22px] py-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[12.5px] font-medium text-ink-sub dark:text-[#9EACC9]">{m.label} 합계</div>
+              {prevTotals && (
+                <span
+                  className={cn(
+                    "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold",
+                    change == null
+                      ? "bg-bg text-ink-faint dark:bg-[#1C2B4A]"
+                      : change > 0
+                        ? "bg-[#E7F7EE] text-good dark:bg-[#12321F] dark:text-[#4ADE80]"
+                        : change < 0
+                          ? "bg-[#FDECEC] text-bad dark:bg-[#3A1414] dark:text-[#F87171]"
+                          : "bg-bg text-ink-faint dark:bg-[#1C2B4A]",
+                  )}
+                  title="직전 동기간(선택한 기간과 같은 일수의 바로 이전 구간) 대비"
+                >
+                  {change == null ? "—" : `${change > 0 ? "▲" : change < 0 ? "▼" : "–"} ${Math.abs(change).toFixed(1)}%`}
+                </span>
+              )}
+            </div>
+            <div className="mt-2.5 text-[26px] font-bold tracking-tight">
+              {fmt(totals[m.key])}
+              <span className="ml-0.5 text-[13px] font-medium text-ink-faint">{m.unit || ""}</span>
+            </div>
+          </Card>
+        )
+      })}
     </div>
   )
 }

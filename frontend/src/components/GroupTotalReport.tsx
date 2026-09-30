@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { fetchReport, type ReportRow, type ReportSource } from "#/lib/api"
 import {
-  findSpendUnit, fmt, normalizeCommonRow, sortList, type MetricDef, type SortState,
+  findSpendUnit, fmt, getPreviousPeriod, normalizeCommonRow, sortList, type MetricDef, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
@@ -106,6 +106,18 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
     )
   }, [filteredPerMedia])
 
+  // KPI 카드 "직전 동기간 대비" — 다른 리포트 컴포넌트와 동일한 방식.
+  const prevPeriod = useMemo(() => getPreviousPeriod(start, end), [start, end])
+  const prevCombinedTotals = useMemo(() => {
+    if (!prevPeriod) return null
+    const allCommon = perMedia.filter((m) => m.ok).flatMap((m) => m.rows.map(normalizeCommonRow))
+      .filter((r) => r.date >= prevPeriod.start && r.date <= prevPeriod.end)
+    return allCommon.reduce(
+      (acc, r) => ({ spend: acc.spend + r.spend, clicks: acc.clicks + r.clicks, impressions: acc.impressions + r.impressions }),
+      { spend: 0, clicks: 0, impressions: 0 },
+    )
+  }, [perMedia, prevPeriod])
+
   const dailyList = useMemo(() => {
     const allCommon = filteredPerMedia.filter((m) => m.ok).flatMap((m) => m.rows.map(normalizeCommonRow))
     const dates = [...new Set(allCommon.map((r) => r.date))].filter(Boolean).sort()
@@ -170,7 +182,7 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
         </div>
       </Card>
 
-      <KpiCards metricDefs={kpiMetricDefs} totals={combinedTotals} />
+      <KpiCards metricDefs={kpiMetricDefs} totals={combinedTotals} prevTotals={prevCombinedTotals} />
       {!blendSpend && (
         <div className="mb-6 -mt-3 text-[11.5px] text-ink-faint">
           ⓘ 매체별 통화가 달라(ASA는 달러, Google Ads는 원) 지출은 합산하지 않고 아래 표에서 매체별로 표시합니다.

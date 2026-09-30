@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { fetchReport, type ReportData, type ReportRow } from "#/lib/api"
 import {
-  MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmtMetric, loadImageOverrides, loadSavedState, persistState,
-  resolveObjectiveMetric, saveImageOverride, sortList, type MetricDef, type SavedView, type SortState,
+  MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmtMetric, getPreviousPeriod, loadImageOverrides, loadSavedState,
+  persistState, resolveObjectiveMetric, saveImageOverride, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
@@ -177,6 +177,21 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     [filtered, mmpFiltered, effectiveMetricDefs],
   )
 
+  // KPI 카드 "직전 동기간 대비" — SimpleReport 와 동일한 방식(같은 일수의
+  // 바로 이전 구간, 캠페인 필터는 유지). "전체 기간" 상태에선 비교 기준이
+  // 없어 null.
+  const prevPeriod = useMemo(() => getPreviousPeriod(start, end), [start, end])
+  const prevTotals = useMemo(() => {
+    if (!prevPeriod) return null
+    const prevFiltered = rows.filter((r) => {
+      if (r.date < prevPeriod.start || r.date > prevPeriod.end) return false
+      if (campaignFilters.length && !campaignFilters.includes(String(r.campaign))) return false
+      return true
+    })
+    const prevMmpFiltered = mmpRows.filter((r) => r.date >= prevPeriod.start && r.date <= prevPeriod.end)
+    return aggregateMetrics([...prevFiltered, ...prevMmpFiltered], effectiveMetricDefs)
+  }, [rows, mmpRows, prevPeriod, campaignFilters, effectiveMetricDefs])
+
   const campaignList = useMemo(() => {
     const map = new Map<string, ReportRow[]>()
     filtered.forEach((r) => {
@@ -348,7 +363,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         </div>
       </Card>
 
-      <KpiCards metricDefs={effectiveMetricDefs} totals={totals} />
+      <KpiCards metricDefs={effectiveMetricDefs} totals={totals} prevTotals={prevTotals} />
 
       <CollapsibleSection title="캠페인별 성과" hint="선택한 기간·캠페인 기준, 헤더 클릭으로 정렬">
         <Card className="px-0 py-2">

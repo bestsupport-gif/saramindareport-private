@@ -16,6 +16,33 @@ export interface SortState {
   dir: "asc" | "desc"
 }
 
+// KPI 카드의 "직전 동기간 대비" 증감율 — 선택한 기간과 정확히 같은 일수만큼
+// 바로 이전 구간을 계산한다(예: 9/10~9/16(7일) 선택 시 직전 동기간은
+// 9/3~9/9). 기간을 명시적으로 고르지 않은 상태(start/end 둘 중 하나라도
+// null, "전체 기간")는 비교 기준 자체가 없어 null 을 돌려준다 — 호출부는
+// 이 경우 증감율 계산/표시를 건너뛴다.
+export function getPreviousPeriod(start: string | null, end: string | null): { start: string; end: string } | null {
+  if (!start || !end) return null
+  const s = new Date(`${start}T00:00:00`)
+  const e = new Date(`${end}T00:00:00`)
+  if (isNaN(s.getTime()) || isNaN(e.getTime()) || s > e) return null
+  const days = Math.round((e.getTime() - s.getTime()) / 86400000) + 1
+  const prevEnd = new Date(s)
+  prevEnd.setDate(prevEnd.getDate() - 1)
+  const prevStart = new Date(prevEnd)
+  prevStart.setDate(prevStart.getDate() - (days - 1))
+  const iso = (d: Date) => d.toISOString().slice(0, 10)
+  return { start: iso(prevStart), end: iso(prevEnd) }
+}
+
+// (현재값-직전값)/직전값 × 100. 직전값이 0(또는 없음)이면 0으로 나누기를
+// 피해 null 을 돌려준다 — 호출부는 "—"/"N/A" 로 표시한다.
+export function pctChange(curr: number | null | undefined, prev: number | null | undefined): number | null {
+  if (!prev) return null
+  if (curr == null || isNaN(curr)) return null
+  return ((curr - prev) / prev) * 100
+}
+
 export function fmtMetric(v: number | null | undefined, m: MetricDef): string {
   if (v == null || isNaN(v)) return "—"
   const decimals = m.decimals ?? 0
