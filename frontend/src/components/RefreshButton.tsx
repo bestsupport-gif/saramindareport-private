@@ -2,6 +2,7 @@
 // 마케터가 GitHub Actions 관리 화면에 안 들어가도 수집을 돌릴 수 있게 하는 버튼이다.
 import { useEffect, useRef, useState } from "react"
 import { cn } from "#/lib/utils"
+import { LoadingOrbModal } from "#/components/LoadingOrbModal"
 
 const POLL_MS = 5000
 
@@ -57,6 +58,9 @@ export function RefreshButton({ className }: { className?: string }) {
           console.error("[갱신] 전 매체 실패:", srcs)
           return
         }
+        // 요청 자체는 끝났으니 로딩 모달은 여기서 닫는다(성공/부분성공 공통) —
+        // 실제 새로고침은 아래에서 잠깐 뒤에 따로 일어난다.
+        setPhase("idle")
         if (okCount < names.length) {
           setLabel(`${okCount}/${names.length} 갱신 · 새로고침`)
           setShowDetail(true)
@@ -116,6 +120,7 @@ export function RefreshButton({ className }: { className?: string }) {
   const sourceNames = Object.keys(sources)
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
+      <LoadingOrbModal open={phase === "running"} />
       <div className="flex gap-1.5">
         <button
           type="button"
