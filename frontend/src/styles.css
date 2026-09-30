@@ -42,10 +42,5 @@ body {
   color: #e9effc;
 }
 
-/* "지금 갱신" 로딩 배지(WorkingBadge.tsx) 의 점 클러스터 반짝임 — 점마다
-   컴포넌트에서 animation-delay/duration 을 다르게 줘서 순차적으로 반짝이는
-   것처럼 보이게 한다. 순수 CSS, 외부 라이브러리 없음. */
-@keyframes dot-twinkle {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 1; }
-}
+/* "지금 갱신" 로딩 배지(WorkingBadge.tsx) 의 오브는 <canvas> + requestAnimationFrame
+   으로 그린다 — CSS keyframe 이 필요 없다. */

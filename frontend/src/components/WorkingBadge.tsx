@@ -1,75 +1,171 @@
-// "지금 갱신" 진행 중 화면 중앙에 떠 있는 작은 로딩 배지. 처음엔 카드+오브
-// 애니메이션이 있는 큰 모달이었는데, 두 차례 요청으로 지금 모양으로 정리됐다:
-// (1) 오버레이/배경 딤 처리가 표의 sticky/hover 셀과 겹쳐 색이 이상하게 보이는
-//     버그가 있어 오버레이 자체를 없앴고,
-// (2) 큰 흰 카드 대신 다크 테마의 작은 알약(pill) 배지 — 왼쪽엔 점들이 성긴
-//     원형으로 흩뿌려져 반짝이는 클러스터(순수 SVG+CSS), 오른쪽엔 "Working"
-//     + 늘었다 줄었다 하는 점(...) 텍스트 — 로 바뀌었다.
-// 외부 라이브러리/npm 패키지 없이 전부 이 파일 + styles.css 의 dot-twinkle
-// keyframe 만으로 구현했다(설치가 막혀 있던 걸 감안해 아예 의존하지 않게 함).
-// RefreshButton 이 사이드바에 한 번만 마운트돼 모든 탭 공통으로 쓰이므로,
-// 여기 붙이는 것만으로 갱신 버튼이 있는 모든 탭에 자동 적용된다.
-import { useEffect, useState } from "react"
+// "지금 갱신" 진행 중 화면 중앙에 떠 있는 작은 로딩 배지 — 세 차례 요청을 거쳐
+// 지금 모양으로 정리됐다: (1) 배경 오버레이/딤 처리가 표의 sticky/hover 셀과
+// 겹쳐 색이 이상하게 보이는 버그가 있어 오버레이 자체를 없앴고, (2) 그 다음
+// SVG 점 클러스터로 만들었다가, (3) 디자인 핸드오프(레퍼런스 HTML + README)로
+// 받은 정확한 스펙 — <canvas> 기반 46점 구체 애니메이션 — 으로 교체했다.
+// 아래 포인트 생성/그리기 로직은 그 핸드오프의 알고리즘을 그대로 포팅한 것이다
+// (의존성 없는 Option B). 외부 npm 패키지는 쓰지 않는다.
+import { useEffect, useRef, useState } from "react"
 
-// 점 클러스터 좌표 — 28x28 뷰박스 안에 무작위처럼 보이게 미리 정해둔 위치.
-// 매 렌더마다 값이 바뀌면 산만해 보여서 고정 배열로 둔다. delay/dur 를 조금씩
-// 달리 줘서 반짝임이 동시에 켜졌다 꺼지지 않고 순차적으로 보이게 한다.
-const DOTS = [
-  { cx: 14, cy: 4, r: 1.6, delay: 0.0, dur: 1.6 },
-  { cx: 19, cy: 5, r: 1.2, delay: 0.3, dur: 1.9 },
-  { cx: 9, cy: 6, r: 1.4, delay: 0.6, dur: 1.5 },
-  { cx: 23, cy: 9, r: 1.0, delay: 0.9, dur: 1.7 },
-  { cx: 5, cy: 10, r: 1.3, delay: 1.2, dur: 1.8 },
-  { cx: 14, cy: 9, r: 1.7, delay: 0.15, dur: 1.6 },
-  { cx: 20, cy: 13, r: 1.1, delay: 0.45, dur: 2.0 },
-  { cx: 8, cy: 14, r: 1.5, delay: 0.75, dur: 1.5 },
-  { cx: 14, cy: 14, r: 1.8, delay: 1.05, dur: 1.7 },
-  { cx: 24, cy: 16, r: 1.2, delay: 1.35, dur: 1.9 },
-  { cx: 4, cy: 17, r: 1.0, delay: 0.2, dur: 1.6 },
-  { cx: 18, cy: 19, r: 1.4, delay: 0.5, dur: 1.8 },
-  { cx: 10, cy: 20, r: 1.2, delay: 0.85, dur: 1.7 },
-  { cx: 14, cy: 23, r: 1.6, delay: 1.15, dur: 1.5 },
-  { cx: 20, cy: 24, r: 1.0, delay: 1.4, dur: 1.9 },
-  { cx: 7, cy: 24, r: 1.1, delay: 0.65, dur: 1.6 },
-]
+interface OrbPoint {
+  x: number
+  y: number
+  z: number
+  ph: number // phase
+  sp: number // per-point speed multiplier
+}
 
-function useWorkingDots(active: boolean) {
-  const [count, setCount] = useState(1)
+const ORB_SIZE = 48
+const N_POINTS = 46
+
+// 구 표면에 46개 점을 고르게(피보나치 격자) 뿌린다 — 위상(ph)·속도(sp)는
+// 점마다 달라야 반짝임이 기계적으로 안 보이므로 무작위. 컴포넌트 마운트 시
+// 한 번만 생성해서 고정한다(매 프레임은커녕 매 렌더에도 다시 만들면 안 됨).
+function generatePoints(): OrbPoint[] {
+  const pts: OrbPoint[] = []
+  for (let i = 0; i < N_POINTS; i++) {
+    const y = 1 - (i / (N_POINTS - 1)) * 2
+    const r = Math.sqrt(1 - y * y)
+    const th = i * 2.39996
+    pts.push({
+      x: Math.cos(th) * r,
+      y,
+      z: Math.sin(th) * r,
+      ph: Math.random() * 6.28,
+      sp: 0.6 + Math.random() * 0.8,
+    })
+  }
+  return pts
+}
+
+function drawOrb(canvas: HTMLCanvasElement, pts: OrbPoint[], now: number, speed: number, dark: boolean) {
+  const dpr = window.devicePixelRatio || 1
+  if (canvas.width !== ORB_SIZE * dpr) {
+    canvas.width = ORB_SIZE * dpr
+    canvas.height = ORB_SIZE * dpr
+  }
+  const ctx = canvas.getContext("2d")
+  if (!ctx) return
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, ORB_SIZE, ORB_SIZE)
+
+  const t = (now / 1000) * speed
+  const a = t * 0.9
+  const b = Math.sin(t * 0.5) * 0.5
+  const ca = Math.cos(a)
+  const sa = Math.sin(a)
+  const cb = Math.cos(b)
+  const sb = Math.sin(b)
+
+  for (const p of pts) {
+    const breathe = 1 + 0.18 * Math.sin(t * 2.2 * p.sp + p.ph)
+    const x = p.x * ca - p.z * sa
+    let z = p.x * sa + p.z * ca
+    let y = p.y
+    const y2 = y * cb - z * sb
+    z = y * sb + z * cb
+    y = y2
+    const R = 17 * breathe
+    const px = ORB_SIZE / 2 + x * R
+    const py = ORB_SIZE / 2 + y * R
+    const d = (z + 1) / 2
+    const tw = 0.6 + 0.4 * Math.sin(t * 5 * p.sp + p.ph)
+    ctx.fillStyle = dark
+      ? `rgba(235,235,235,${(0.12 + 0.8 * d) * tw})`
+      : `rgba(40,40,40,${(0.15 + 0.75 * d) * tw})`
+    ctx.beginPath()
+    ctx.arc(px, py, 0.5 + d * 1.1, 0, Math.PI * 2)
+    ctx.fill()
+  }
+}
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false)
   useEffect(() => {
-    if (!active) return
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    setReduced(mq.matches)
+    const onChange = () => setReduced(mq.matches)
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
+  return reduced
+}
+
+function useWorkingDots(active: boolean, frozen: boolean) {
+  const [count, setCount] = useState(frozen ? 3 : 1)
+  useEffect(() => {
+    if (!active || frozen) return
     setCount(1)
-    const id = setInterval(() => setCount((c) => (c % 4) + 1), 450)
+    const id = setInterval(() => setCount((c) => (c % 4) + 1), 400)
     return () => clearInterval(id)
-  }, [active])
+  }, [active, frozen])
   return ".".repeat(count)
 }
 
-export function WorkingBadge({ open, label = "Working" }: { open: boolean; label?: string }) {
-  const dots = useWorkingDots(open)
+export function WorkingBadge({ open, speed = 1, dark = true }: { open: boolean; speed?: number; dark?: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const ptsRef = useRef<OrbPoint[] | null>(null)
+  if (!ptsRef.current) ptsRef.current = generatePoints()
+  const rafRef = useRef<number | null>(null)
+  const reducedMotion = useReducedMotion()
+  const dots = useWorkingDots(open, reducedMotion)
+
+  useEffect(() => {
+    if (!open) return
+    const canvas = canvasRef.current
+    const pts = ptsRef.current
+    if (!canvas || !pts) return
+    if (reducedMotion) {
+      // 정적 프레임 한 장만 그리고 rAF 루프는 아예 안 돈다(prefers-reduced-motion).
+      drawOrb(canvas, pts, 0, speed, dark)
+      return
+    }
+    const loop = (now: number) => {
+      drawOrb(canvas, pts, now, speed, dark)
+      rafRef.current = requestAnimationFrame(loop)
+    }
+    rafRef.current = requestAnimationFrame(loop)
+    return () => {
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
+    }
+  }, [open, reducedMotion, speed, dark])
+
   if (!open) return null
+
   return (
-    // pointer-events-none — 배경(차트·표)의 클릭·hover 를 전혀 막지 않는다.
-    // 배경을 딤 처리하지도 않는다(이전 버전의 오버레이가 표 셀 색상과 겹쳐
-    // 이상하게 보이던 버그의 근본 원인이라, 아예 배경 요소 자체를 없앴다).
+    // pointer-events-none — 배경(차트·표)의 클릭/hover 를 전혀 막지 않는다.
+    // 배경을 딤 처리하지도 않는다 — pill 하나만 화면 중앙에 떠 있는다.
     <div className="pointer-events-none fixed left-1/2 top-1/2 z-[1000] -translate-x-1/2 -translate-y-1/2">
-      <div className="flex items-center gap-2.5 rounded-full bg-[#1a1a1a] py-2.5 pl-2.5 pr-4 shadow-[0_12px_30px_rgba(0,0,0,.4)]">
-        <svg width="28" height="28" viewBox="0 0 28 28" className="shrink-0">
-          {DOTS.map((d, i) => (
-            <circle
-              key={i}
-              cx={d.cx}
-              cy={d.cy}
-              r={d.r}
-              fill="#f2f2f2"
-              style={{
-                animation: `dot-twinkle ${d.dur}s ease-in-out ${d.delay}s infinite`,
-              }}
-            />
-          ))}
-        </svg>
-        <span className="font-sans text-[13px] font-medium text-[#cccccc]">
-          {label}
-          <span className="inline-block min-w-[3.2ch] text-left">{dots}</span>
+      <div
+        role="status"
+        aria-live="polite"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 14,
+          padding: "10px 28px 10px 14px",
+          borderRadius: 999,
+          background: "#1D1D1D",
+          border: "1px solid #262626",
+        }}
+      >
+        <canvas
+          ref={canvasRef}
+          width={ORB_SIZE}
+          height={ORB_SIZE}
+          style={{ width: ORB_SIZE, height: ORB_SIZE }}
+        />
+        <span
+          style={{
+            fontSize: 20,
+            fontWeight: 600,
+            color: "#9A9A9A",
+            letterSpacing: "-0.01em",
+            minWidth: 118,
+            display: "inline-block",
+          }}
+        >
+          Working{dots}
         </span>
       </div>
     </div>
