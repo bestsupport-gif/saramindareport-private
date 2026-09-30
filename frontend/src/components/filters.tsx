@@ -1,7 +1,8 @@
 // 필터바 조각: 기간 선택 / 캠페인 멀티선택 / 칩 토글 / 저장된 뷰
 import { useEffect, useRef, useState } from "react"
 import { cn } from "#/lib/utils"
-import { loadSavedViews, persistSavedViews, type SavedView } from "#/lib/report"
+import { fetchSavedViews, saveSavedViews } from "#/lib/api"
+import { type SavedView } from "#/lib/report"
 
 const dateInputCls =
   "rounded-lg border border-line bg-surface px-2.5 py-[7px] font-sans text-[12.5px] text-ink dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]"
@@ -140,20 +141,51 @@ export function SavedViews({
   buildView: (name: string) => SavedView
   onApply: (view: SavedView) => void
 }) {
-  const [views, setViews] = useState<SavedView[]>(() => loadSavedViews(prefix))
+  // 팀 전체 공유 저장소(백엔드 settings.json, ASA 환율과 같은 파일) — 누가
+  // 저장하든 이 탭을 여는 모두가 같은 목록을 본다. 예전엔 브라우저
+  // localStorage 라 저장한 사람에게만 보였다.
+  const [views, setViews] = useState<SavedView[]>([])
+  const [busy, setBusy] = useState(false)
+  const [loadError, setLoadError] = useState(false)
 
-  const save = () => {
+  useEffect(() => {
+    let cancelled = false
+    fetchSavedViews(prefix)
+      .then((v) => { if (!cancelled) setViews(v as SavedView[]) })
+      .catch(() => { if (!cancelled) setLoadError(true) })
+    return () => { cancelled = true }
+  }, [prefix])
+
+  const save = async () => {
     const name = prompt('저장할 필터 이름을 입력하세요 (예: "지난주 브랜드캠페인")')
     if (!name) return
-    const list = [...loadSavedViews(prefix), buildView(name)]
-    persistSavedViews(prefix, list)
-    setViews(list)
+    setBusy(true)
+    try {
+      // 저장 직전에 서버 최신 목록을 한 번 더 받아온다 — 그 사이 다른 사람이
+      // 추가한 항목을 내 저장으로 덮어쓰지 않기 위해서다.
+      const latest = await fetchSavedViews(prefix).catch(() => views)
+      const list = [...(latest as SavedView[]), buildView(name)]
+      const saved = await saveSavedViews(prefix, list)
+      setViews(saved as SavedView[])
+      setLoadError(false)
+    } catch {
+      alert("필터 저장에 실패했습니다 — 잠시 후 다시 시도해주세요.")
+    } finally {
+      setBusy(false)
+    }
   }
-  const remove = (idx: number) => {
-    const list = loadSavedViews(prefix)
-    list.splice(idx, 1)
-    persistSavedViews(prefix, list)
-    setViews(list)
+  const remove = async (idx: number) => {
+    setBusy(true)
+    try {
+      const list = views.slice()
+      list.splice(idx, 1)
+      const saved = await saveSavedViews(prefix, list)
+      setViews(saved as SavedView[])
+    } catch {
+      alert("필터 삭제에 실패했습니다 — 잠시 후 다시 시도해주세요.")
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -161,12 +193,15 @@ export function SavedViews({
       <button
         type="button"
         onClick={save}
-        className="cursor-pointer rounded-full border border-primary bg-primary-tint px-3.5 py-1.5 font-sans text-[12px] font-extrabold text-primary-dark dark:bg-[#1C2B4A] dark:text-[#8AAEFF]"
+        disabled={busy}
+        className="cursor-pointer rounded-full border border-primary bg-primary-tint px-3.5 py-1.5 font-sans text-[12px] font-extrabold text-primary-dark disabled:cursor-default disabled:opacity-60 dark:bg-[#1C2B4A] dark:text-[#8AAEFF]"
       >
         현재 필터 저장
       </button>
       <div className="mt-2 flex w-full flex-wrap items-center gap-1.5">
-        {views.length ? (
+        {loadError ? (
+          <span className="text-[11.5px] text-bad">저장된 필터를 불러오지 못했습니다 — 새로고침 후 다시 시도해주세요.</span>
+        ) : views.length ? (
           views.map((v, i) => (
             <span
               key={`${v.name}-${i}`}
@@ -184,7 +219,7 @@ export function SavedViews({
           ))
         ) : (
           <span className="text-[11.5px] text-ink-faint">
-            저장된 필터가 아직 없습니다 — 원하는 조건으로 맞춘 뒤 "현재 필터 저장"을 눌러보세요.
+            저장된 필터가 아직 없습니다 — 원하는 조건으로 맞춘 뒤 "현재 필터 저장"을 눌러보세요(팀 전체에 공유됩니다).
           </span>
         )}
       </div>

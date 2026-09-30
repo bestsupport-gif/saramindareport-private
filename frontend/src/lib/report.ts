@@ -154,18 +154,9 @@ export function persistState(prefix: string, state: Record<string, any>) {
     localStorage.setItem("mediaReportState:" + prefix, JSON.stringify(state))
   } catch { /* quota */ }
 }
-export function loadSavedViews(prefix: string): SavedView[] {
-  try {
-    return JSON.parse(localStorage.getItem("mediaReportViews:" + prefix) || "[]") || []
-  } catch {
-    return []
-  }
-}
-export function persistSavedViews(prefix: string, list: SavedView[]) {
-  try {
-    localStorage.setItem("mediaReportViews:" + prefix, JSON.stringify(list))
-  } catch { /* quota */ }
-}
+// "현재 필터 저장" named views 는 더 이상 localStorage 가 아니라 백엔드
+// settings.json 공유 저장소를 쓴다 — lib/api.ts 의 fetchSavedViews/
+// saveSavedViews, 사용처는 components/filters.tsx 의 SavedViews.
 export function loadImageOverrides(prefix: string): Record<string, string> {
   try {
     return JSON.parse(localStorage.getItem("creativeImgOverrides:" + prefix) || "{}") || {}

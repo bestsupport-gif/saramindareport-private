@@ -54,6 +54,26 @@ export async function saveAsaFxRate(rate: number): Promise<AppSettings> {
   return res.json()
 }
 
+// "현재 필터 저장" — 탭(prefix)별 공유 저장소(모두가 같은 목록을 봄). 이전엔
+// 브라우저 localStorage 라 저장한 사람에게만 보였다.
+export async function fetchSavedViews(prefix: string): Promise<Record<string, any>[]> {
+  const res = await fetch(`${API_BASE}/settings/views/${encodeURIComponent(prefix)}`, { cache: "no-store" })
+  if (!res.ok) throw new Error(`failed to fetch saved views for ${prefix}`)
+  const data = await res.json()
+  return data.views || []
+}
+
+export async function saveSavedViews(prefix: string, views: Record<string, any>[]): Promise<Record<string, any>[]> {
+  const res = await fetch(`${API_BASE}/settings/views/${encodeURIComponent(prefix)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ views }),
+  })
+  if (!res.ok) throw new Error(`failed to save views for ${prefix}`)
+  const data = await res.json()
+  return data.views || []
+}
+
 // Appier/Inmobi — 구글시트/에어브릿지 자동 연동 대신 마케터가 매체 리포트
 // 엑셀을 직접 올리는 방식. 백엔드가 DATA_DIR/{source}.json 에 다른 매체와
 // 같은 모양으로 저장하므로, 업로드 후엔 fetchReport(source) 로 똑같이 읽힌다.

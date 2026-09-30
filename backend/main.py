@@ -475,6 +475,32 @@ def set_asa_fx_rate(req: AsaFxRateRequest):
     return {"asaFxRate": s["asaFxRate"], "asaFxRateUpdatedAt": s["asaFxRateUpdatedAt"]}
 
 
+# "현재 필터 저장" — 원래는 브라우저 localStorage 라 저장한 사람 자신에게만
+# 보였다. 마케터들이 같은 필터를 같이 보길 원해서 이 settings.json(같은
+# PVC/DATA_DIR, ASA 환율과 같은 파일)에 탭(prefix)별로 저장하는 공유 저장소로
+# 바꿨다 — 누가 저장하든 접속한 모두가 같은 목록을 본다. 탭마다 필터 모양이
+# 달라(campaignFilters/networkExcluded/osExcluded 등 선택적 키) 엄격한 스키마
+# 대신 자유 형식 dict 리스트로 받는다.
+class SavedViewsRequest(BaseModel):
+    views: list[dict]
+
+
+@app.get("/api/settings/views/{prefix}")
+def get_saved_views(prefix: str):
+    s = _load_settings()
+    return {"views": (s.get("savedViews") or {}).get(prefix, [])}
+
+
+@app.post("/api/settings/views/{prefix}")
+def set_saved_views(prefix: str, req: SavedViewsRequest):
+    s = _load_settings()
+    saved = s.get("savedViews") or {}
+    saved[prefix] = req.views
+    s["savedViews"] = saved
+    _save_settings(s)
+    return {"views": saved[prefix]}
+
+
 # ---------------------------------------------------------------- 엑셀 업로드 (Appier/Inmobi)
 # Appier/Inmobi 는 구글시트(Apps Script 자동 누적)와 에어브릿지 CSV 직접 호출을
 # 둘 다 시도했는데 계속 문제가 있었다(탭 공유, gid/이름 불일치, 연월별 탭 구조
