@@ -55,7 +55,9 @@ export function SortableTable<T extends Record<string, any>>({
                   key={c.key}
                   className={cn(
                     "whitespace-nowrap border-b border-line px-2.5 py-2 text-center group-hover:bg-bg dark:border-[#243352] dark:group-hover:bg-[#0C1424]",
-                    i === 0 && "sticky left-0 z-[5] bg-surface pl-5 dark:bg-[#141E33]",
+                    // 첫 컬럼은 이 표 전체에서 항상 날짜/캠페인명/소재명/그룹명 같은
+                    // 식별자다 — 숫자 지표 컬럼과 구분되게 볼드로 준다.
+                    i === 0 && "sticky left-0 z-[5] bg-surface pl-5 font-bold dark:bg-[#141E33]",
                   )}
                 >
                   {c.render ? c.render(row) : String(row[c.key] ?? "—")}

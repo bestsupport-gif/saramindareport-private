@@ -153,8 +153,16 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           if (!mmpRows.length) {
             const installKey = mmpMetricDefs.some((m) => m.key === "installsApp") ? "installsApp" : "install"
             const demoChannel = mmpMerge.map[0]?.as ?? prefix
+            // 데모 날짜 범위를 "오늘"이 아니라 실제 매체 데이터(primary)의 최신
+            // 날짜에 맞춘다 — 매체 수집이 뜸한 사이 데모/MMP 쪽만 오늘까지
+            // 뻗어나가면, 실제 데이터가 끝나는 지점부터 매체 지표가 0으로
+            // 뚝 떨어져 "일별 성과 차트가 멈춘 것처럼" 보이는 버그가 있었다
+            // (primaryIsDemo 인 경우 — 즉 매체 데이터 자체도 데모라 — 는 이미
+            // 오늘까지 뻗어 있으니 anchorEnd 없이 그대로 둬도 서로 맞는다).
+            const realDates = primaryIsDemo ? [] : (d.rows || []).map((r) => String(r.date)).sort()
+            const anchorEnd = realDates.length ? realDates[realDates.length - 1] : undefined
             let demo = fillMissingMetrics(
-              demoMmpFunnelRowsWithChannel(prefix, demoChannel, installKey),
+              demoMmpFunnelRowsWithChannel(prefix, demoChannel, installKey, 35, anchorEnd),
               mmpMetricDefs,
             )
             // dimension(캠페인/OS 등) 이 있는 탭은 이 데모 행에 그 값이 없으면
@@ -204,8 +212,14 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     persistState(prefix, state)
   }
 
+  // MMP 데모/실제 병합 행은 dimension.key 자리에 이 라벨을 채워 넣는다(위 useEffect
+  // 참고) — 캠페인/OS 단위 귀속이 없다는 뜻이라, 필터 칩·드롭다운이나 차원별
+  // 표에 실제 값인 것처럼 섞여 나오면 안 된다. 날짜별 합계(KPI·일별 표)에는
+  // 그대로 포함해야 하므로 rows/filtered 에서는 안 뺀다 — 표시 단계에서만 뺀다.
+  const MMP_DEMO_DIM_LABEL = "MMP(에어브릿지) 합계 · 데모"
+
   const dimValues = useMemo(
-    () => (dimension ? [...new Set(rows.map((r) => String(r[dimension.key])))].sort() : []),
+    () => (dimension ? [...new Set(rows.map((r) => String(r[dimension.key])))].filter((v) => v !== MMP_DEMO_DIM_LABEL).sort() : []),
     [rows, dimension],
   )
 
@@ -227,7 +241,17 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
 
   const totals = useMemo(() => aggregateMetrics(filtered, effectiveMetricDefs), [filtered, effectiveMetricDefs])
 
+  // 일별 표는 MMP 열까지 포함(날짜 단위 합계는 의미가 있다).
   const metricColumns: Column<Record<string, any>>[] = effectiveMetricDefs.map((m) => ({
+    key: m.key,
+    label: m.label,
+    render: (row) => fmtMetric(row[m.key], m),
+  }))
+  // 차원(OS/캠페인/네트워크 등)별 표는 MMP 열을 안 붙인다 — MMP 는 그 차원에
+  // 귀속되지 않아(위 MMP_DEMO_DIM_LABEL 처리 참고) 실제 값 행은 항상 0으로만
+  // 찍혀서 표만 옆으로 길어지고 지저분해 보였다. 매체 자체 지표만 보여주고,
+  // MMP 합계는 아래 mmpDimSummary 로 이름 옆에 한 줄 요약해서 보여준다.
+  const dimMetricColumns: Column<Record<string, any>>[] = metricDefs.map((m) => ({
     key: m.key,
     label: m.label,
     render: (row) => fmtMetric(row[m.key], m),
@@ -238,12 +262,21 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     const map = new Map<string, ReportRow[]>()
     filtered.forEach((r) => {
       const v = String(r[dimension.key])
+      if (v === MMP_DEMO_DIM_LABEL) return
       if (!map.has(v)) map.set(v, [])
       map.get(v)!.push(r)
     })
-    const list = Array.from(map.entries()).map(([v, rs]) => ({ [dimension.key]: v, ...aggregateMetrics(rs, effectiveMetricDefs) }))
+    const list = Array.from(map.entries()).map(([v, rs]) => ({ [dimension.key]: v, ...aggregateMetrics(rs, metricDefs) }))
     return sortList(list, dimSort)
-  }, [filtered, dimension, effectiveMetricDefs, dimSort])
+  }, [filtered, dimension, metricDefs, dimSort])
+
+  const mmpDimSummary = useMemo(() => {
+    if (!dimension || !mmpMerge) return null
+    const mmpInRange = filtered.filter((r) => String(r[dimension.key]) === MMP_DEMO_DIM_LABEL)
+    if (!mmpInRange.length) return null
+    const totalsMmp = aggregateMetrics(mmpInRange, mmpMetricDefs)
+    return mmpMetricDefs.filter((m) => totalsMmp[m.key]).map((m) => `${m.label} ${fmtMetric(totalsMmp[m.key], m)}`)
+  }, [filtered, dimension, mmpMerge, mmpMetricDefs])
 
   const dailyList = useMemo(() => {
     const dates = [...new Set(filtered.map((r) => r.date))].sort()
@@ -319,8 +352,8 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           <ExportXlsxButton
             filename={`${prefix}_${new Date().toISOString().slice(0, 10)}.xlsx`}
             sheets={[
-              ...(dimension ? [{ name: `${dimension.label}별 성과`, rows: toExportRows(dimList, dimension, effectiveMetricDefs) }] : []),
-              ...extraDimLists.map(({ dim, list }) => ({ name: `${dim.label}별 성과`, rows: toExportRows(list, dim, effectiveMetricDefs) })),
+              ...(dimension ? [{ name: `${dimension.label}별 성과`, rows: toExportRows(dimList, dimension, metricDefs) }] : []),
+              ...extraDimLists.map(({ dim, list }) => ({ name: `${dim.label}별 성과`, rows: toExportRows(list, dim, metricDefs) })),
               { name: "일별 성과", rows: toExportRows(dailyList, { key: "date", label: "날짜" }, effectiveMetricDefs) },
             ]}
           />
@@ -332,9 +365,17 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
 
       {dimension && (
         <CollapsibleSection title={`${dimension.label}별 성과`} hint={`선택한 기간·${dimension.label} 기준, 헤더 클릭으로 정렬`}>
+          {mmpDimSummary && (
+            <Card>
+              <span className="text-[11.5px] text-ink-sub">
+                <span className="font-bold">MMP(에어브릿지) 합계 · 데모</span>
+                {" "}({dimension.label} 단위 귀속 불가 — 기간 전체 합계: {mmpDimSummary.join(" · ")})
+              </span>
+            </Card>
+          )}
           <Card className="px-0 py-2">
             <SortableTable
-              columns={[{ key: dimension.key, label: dimension.label }, ...metricColumns]}
+              columns={[{ key: dimension.key, label: dimension.label }, ...dimMetricColumns]}
               rows={dimList}
               sort={dimSort}
               onSort={toggleSort(dimSort, setDimSort)}
@@ -348,7 +389,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         <CollapsibleSection key={dim.key} title={`${dim.label}별 성과`} hint={`선택한 기간·${dim.label} 기준, 헤더 클릭으로 정렬`}>
           <Card className="px-0 py-2">
             <SortableTable
-              columns={[{ key: dim.key, label: dim.label }, ...metricColumns]}
+              columns={[{ key: dim.key, label: dim.label }, ...dimMetricColumns]}
               rows={list}
               sort={sort}
               onSort={toggleSort(sort, (s) => setExtraSorts((prev) => ({ ...prev, [dim.key]: s })))}

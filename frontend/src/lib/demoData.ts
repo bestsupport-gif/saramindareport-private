@@ -39,10 +39,17 @@ function randFor(...parts: (string | number)[]) {
 }
 
 // 오늘 기준 최근 N일(어제까지) — 수집 스크립트들의 DAYS_BACK=35 관행과 맞춘다.
-export function demoDateRange(days = 35): string[] {
+// endDate 를 주면 "어제"가 아니라 그 날짜까지로 맞춘다 — 실제 매체 데이터가
+// 있는 탭에서 데모/MMP 값만 오늘까지 뻗어나가면, 실제 데이터가 끝나는 지점
+// 뒤로 매체 지표(지출 등)가 전부 0으로 뚝 떨어지는 구간이 생겨 "일별 성과
+// 차트가 갑자기 멈춘 것처럼" 보인다(실제 버그 리포트로 확인됨) — 호출부가
+// 실제 데이터의 최신 날짜를 endDate 로 넘겨 데모/MMP 쪽 날짜 범위를 거기에
+// 맞추면 이 단절이 생기지 않는다.
+export function demoDateRange(days = 35, endDate?: string): string[] {
   const out: string[] = []
-  const end = new Date()
-  for (let i = days; i >= 1; i--) {
+  const end = endDate ? new Date(`${endDate}T00:00:00`) : new Date()
+  const startOffset = endDate ? 0 : 1 // endDate 가 있으면 그 날짜 자체를 포함해서 끝낸다
+  for (let i = days; i >= startOffset; i--) {
     const d = new Date(end)
     d.setDate(d.getDate() - i)
     out.push(d.toISOString().slice(0, 10))
@@ -57,8 +64,10 @@ function round(n: number): number {
 // DA MMP(MMP_FUNNEL_METRIC_DEFS, install 키) 와 CPI MMP(CPI_MMP_METRIC_DEFS,
 // installsApp 키) 는 지표 이름만 다르고 퍼널 모양이 같아 하나의 생성기로
 // 커버한다 — installKey 로 어느 쪽인지만 받는다.
-export function demoMmpFunnelRows(seedKey: string, installKey: "install" | "installsApp", days = 35): ReportRow[] {
-  return demoDateRange(days).map((date) => {
+export function demoMmpFunnelRows(
+  seedKey: string, installKey: "install" | "installsApp", days = 35, endDate?: string,
+): ReportRow[] {
+  return demoDateRange(days, endDate).map((date) => {
     const rand = randFor(seedKey, date)
     const totalOpens = round(1800 + rand() * 2600)
     const uniqueUsers = round(totalOpens * (0.5 + rand() * 0.18))
@@ -99,9 +108,9 @@ export function demoMmpFunnelRows(seedKey: string, installKey: "install" | "inst
 // mmpMerge 가 쓰는 channel 필드까지 채워야(SimpleReport 의 채널 매칭을 거치는
 // 경로라면) 실 사용처에서 그대로 mmpRows 자리에 꽂을 수 있다.
 export function demoMmpFunnelRowsWithChannel(
-  seedKey: string, channel: string, installKey: "install" | "installsApp", days = 35,
+  seedKey: string, channel: string, installKey: "install" | "installsApp", days = 35, endDate?: string,
 ): ReportRow[] {
-  return demoMmpFunnelRows(seedKey, installKey, days).map((r) => ({ ...r, channel }))
+  return demoMmpFunnelRows(seedKey, installKey, days, endDate).map((r) => ({ ...r, channel }))
 }
 
 // Appier/Inmobi — 업로드 전 미리보기용. 실제 매체 리포트와 같은 모양

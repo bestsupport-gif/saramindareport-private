@@ -18,9 +18,12 @@ export function DailyChart({
         <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
           <CartesianGrid stroke="#EEF2FA" className="dark:opacity-20" vertical={false} />
           <XAxis dataKey="label" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-          <YAxis yAxisId="left" tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
+          {/* width 를 고정 안 하면 recharts 가 눈금 숫자의 자릿수에 맞춰 축
+              너비를 자동으로 바꾼다 — 필터를 바꿔 값의 자릿수가 달라질 때마다
+              플롯 영역 자체가 좌우로 살짝씩 밀리는 원인이라 고정폭을 준다. */}
+          <YAxis yAxisId="left" width={56} tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
             tickFormatter={(v: number) => v.toLocaleString("ko-KR")} />
-          <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
+          <YAxis yAxisId="right" orientation="right" width={56} tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
             tickFormatter={(v: number) => v.toLocaleString("ko-KR")} />
           <Tooltip formatter={(v) => Number(v).toLocaleString("ko-KR")} labelStyle={{ fontSize: 12 }}
             contentStyle={{ fontSize: 12, borderRadius: 10 }} />

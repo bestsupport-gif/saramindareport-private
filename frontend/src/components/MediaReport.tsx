@@ -109,8 +109,14 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
             if (filtered.length) {
               setMmpRows(filtered)
             } else {
+              // 데모 날짜 범위를 "오늘"이 아니라 실제 매체 데이터의 최신 날짜에
+              // 맞춘다 — 안 그러면 매체 수집이 뜸한 사이 데모/MMP 쪽만 오늘까지
+              // 뻗어나가면서, 실제 데이터가 끝나는 지점부터 매체 지표(지출 등)가
+              // 0으로 뚝 떨어져 "일별 성과 차트가 멈춘 것처럼" 보이는 버그가 있었다.
+              const realDates = (d.rows || []).map((r) => String(r.date)).sort()
+              const anchorEnd = realDates.length ? realDates[realDates.length - 1] : undefined
               const demo = fillMissingMetrics(
-                demoMmpFunnelRowsWithChannel(prefix, mmpMerge.channel, "install"),
+                demoMmpFunnelRowsWithChannel(prefix, mmpMerge.channel, "install", 35, anchorEnd),
                 MMP_FUNNEL_METRIC_DEFS,
               ).map((r) => ({ ...r, campaign: "MMP(에어브릿지) 합계 · 데모" }))
               setMmpRows(demo)
@@ -196,7 +202,12 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   const groupChartData = useMemo(() => {
     if (!effectiveGroup) return []
     const groupRows = filtered.filter((r) => String(r.campaign) === effectiveGroup)
-    const dates = [...new Set(groupRows.map((r) => r.date))].sort()
+    // x축 날짜는 선택된 그룹이 아니라 현재 필터(전체 캠페인) 기준으로 고정한다
+    // — 그룹마다 활동 날짜 수가 달라서, 예전처럼 그룹별로 날짜를 다시 구하면
+    // 그룹을 바꿀 때마다 막대 개수가 바뀌면서 차트 전체가 좌우로 밀리듯
+    // 움직이는 버그가 있었다(실측 확인). 날짜 축을 고정해두면 그룹을 바꿔도
+    // 막대 위치는 그대로고 높이만 부드럽게 바뀐다.
+    const dates = creativeDates
     return dates.map((date) => {
       const dayRows = groupRows.filter((r) => r.date === date)
       const spend = dayRows.reduce((s, r) => s + Number(r.spend ?? 0), 0)
@@ -212,7 +223,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       }
       return { date, spend, right }
     })
-  }, [filtered, mmpFiltered, effectiveGroup, objectiveMetric])
+  }, [filtered, mmpFiltered, effectiveGroup, objectiveMetric, creativeDates])
   const cStart = creativeStart ?? creativeDates[0] ?? null
   const cEnd = creativeEnd ?? creativeDates[creativeDates.length - 1] ?? null
 
@@ -234,8 +245,6 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     return map
   }, [mergedImages])
 
-  const MMP_TOTAL_AD_KEY = "MMP(에어브릿지) 합계 · 소재 단위 아님"
-
   const creativeList = useMemo(() => {
     const creativeRows = filtered.filter((r) => {
       if (creativeExcluded.has(String(r.campaign))) return false
@@ -249,19 +258,22 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       if (!map.has(key)) map.set(key, { ad: key, adId: String(r.adId || ""), rows: [] })
       map.get(key)!.rows.push(r)
     })
-    const list = Array.from(map.values()).map(({ ad, adId, rows: rs }) => ({ ad, adId, ...aggregateMetrics(rs, effectiveMetricDefs) }))
-    // MMP 퍼널은 소재 단위 귀속이 없다(어떤 소재가 얼마나 기여했는지 알 방법이
-    // 없음) — 그렇다고 표에서 아예 빼면 "소재별 성과"에서 MMP 를 볼 수 없으니,
-    // 기간 전체 합계를 캠페인 필터와 무관하게 별도의 한 행으로 더한다(이름으로
-    // 소재가 아님을 명시). 날짜 범위(cStart/cEnd)만 이 섹션 기준을 따른다.
-    if (mmpMerge) {
-      const mmpInRange = mmpFiltered.filter((r) => (!cStart || r.date >= cStart) && (!cEnd || r.date <= cEnd))
-      if (mmpInRange.length) {
-        list.push({ ad: MMP_TOTAL_AD_KEY, adId: "", ...aggregateMetrics(mmpInRange, effectiveMetricDefs) })
-      }
-    }
+    const list = Array.from(map.values()).map(({ ad, adId, rows: rs }) => ({ ad, adId, ...aggregateMetrics(rs, metricDefs) }))
     return sortList(list, creativeSort)
-  }, [filtered, creativeExcluded, cStart, cEnd, effectiveMetricDefs, creativeSort, mmpMerge, mmpFiltered])
+  }, [filtered, creativeExcluded, cStart, cEnd, metricDefs, creativeSort])
+
+  // MMP 퍼널은 소재 단위 귀속이 없다(어떤 소재가 얼마나 기여했는지 알 방법이
+  // 없다) — 예전엔 표 맨 아래에 그 사실을 이름으로 밝힌 별도 행 + 소재별 표와
+  // 똑같은 MMP 컬럼 세트를 통째로 붙였는데, 실제 소재 행은 전부 그 칸이
+  // 0이라 표가 옆으로 한참 늘어나고 지저분해 보였다. 컬럼은 빼고, 이름 옆에
+  // 값만 짧게 붙여서(요청받은 "소재명 (MMP: 123)" 형태) 한 줄로 보여준다.
+  const mmpCreativeSummary = useMemo(() => {
+    if (!mmpMerge) return null
+    const mmpInRange = mmpFiltered.filter((r) => (!cStart || r.date >= cStart) && (!cEnd || r.date <= cEnd))
+    if (!mmpInRange.length) return null
+    const totals = aggregateMetrics(mmpInRange, MMP_FUNNEL_METRIC_DEFS)
+    return MMP_FUNNEL_METRIC_DEFS.filter((m) => totals[m.key]).map((m) => `${m.label} ${fmtMetric(totals[m.key], m)}`)
+  }, [mmpMerge, mmpFiltered, cStart, cEnd])
 
   const uploadInputRef = useRef<HTMLInputElement>(null)
   const uploadTargetRef = useRef<string | null>(null)
@@ -380,6 +392,12 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
             <DateRange start={cStart} end={cEnd} min={creativeDates[0]} max={creativeDates[creativeDates.length - 1]}
               onChange={(s, e) => { setCreativeStart(s); setCreativeEnd(e) }} />
           </div>
+          {mmpCreativeSummary && (
+            <div className="mt-2.5 text-[11.5px] text-ink-sub">
+              <span className="font-bold">MMP(에어브릿지) 합계 · 데모</span>
+              {" "}(소재 단위 귀속 불가 — 기간 전체 합계: {mmpCreativeSummary.join(" · ")})
+            </div>
+          )}
         </Card>
         <Card className="px-0 py-2">
           <SortableTable
@@ -415,7 +433,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                   )
                 },
               },
-              ...extendedMetricColumns,
+              ...metricColumns,
             ]}
             rows={creativeList}
             sort={creativeSort}

@@ -25,12 +25,14 @@ export function DualAxisGroupedBarChart({
         <BarChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: 8 }} barGap={3}>
           <CartesianGrid stroke="#EEF2FA" className="dark:opacity-20" vertical={false} />
           <XAxis dataKey="label" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+          {/* width 고정 — 그룹/필터를 바꿔 값의 자릿수가 달라질 때마다 recharts
+              가 축 너비를 다시 계산해서 플롯 영역이 좌우로 흔들리는 것을 막는다. */}
           <YAxis
-            yAxisId="left" tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
+            yAxisId="left" width={56} tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
             tickFormatter={numFmt}
           />
           <YAxis
-            yAxisId="right" orientation="right" tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
+            yAxisId="right" orientation="right" width={56} tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
             tickFormatter={numFmt}
           />
           {/* hover 시 그 날짜의 막대 쌍 전체를 감싸는 둥근 회색 배경 —
