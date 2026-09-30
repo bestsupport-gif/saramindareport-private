@@ -262,7 +262,7 @@ function SummaryPage() {
         <GlobalDateRangeControl />
       </Card>
 
-      <KpiCards metricDefs={SUMMARY_METRIC_DEFS} totals={grandTotals} prevTotals={prevGrandTotals} />
+      <KpiCards metricDefs={SUMMARY_METRIC_DEFS} totals={grandTotals} prevTotals={prevGrandTotals} variant="stat" />
 
       <SectionRow title="전체 일별 추이" hint="연동된 모든 매체 합산, 선택한 기간 기준" />
       <Card className="mb-6">

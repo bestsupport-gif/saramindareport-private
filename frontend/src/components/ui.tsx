@@ -1,5 +1,8 @@
 // 카드/KPI/빈상태 등 화면 공통 조각
 import { useState, type ReactNode } from "react"
+import {
+  BarChart3, Eye, MousePointerClick, TrendingDown, TrendingUp, Wallet, Download,
+} from "lucide-react"
 import { cn } from "#/lib/utils"
 import { fmt, pctChange, type MetricDef } from "#/lib/report"
 
@@ -17,17 +20,92 @@ export function Card({ className, children }: { className?: string; children: Re
   )
 }
 
+// 증감율 배지 — "default"/"stat" 두 변형이 공유한다. change==null 은 비교
+//불가(직전 동기간 값이 0/없음, 0으로 나누기 방지) 상태.
+function ChangeBadge({ change, size = "sm" }: { change: number | null; size?: "sm" | "md" }) {
+  const up = change != null && change > 0
+  const down = change != null && change < 0
+  const Icon = up ? TrendingUp : down ? TrendingDown : null
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 rounded-full font-bold",
+        size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-[12px]",
+        change == null
+          ? "bg-bg text-ink-faint dark:bg-[#1C2B4A]"
+          : up
+            ? "bg-[#E7F7EE] text-good dark:bg-[#12321F] dark:text-[#4ADE80]"
+            : down
+              ? "bg-[#FDECEC] text-bad dark:bg-[#3A1414] dark:text-[#F87171]"
+              : "bg-bg text-ink-faint dark:bg-[#1C2B4A]",
+      )}
+      title="직전 동기간(선택한 기간과 같은 일수의 바로 이전 구간) 대비"
+    >
+      {Icon && <Icon size={size === "sm" ? 11 : 12} strokeWidth={2.75} />}
+      {change == null ? "—" : `${Math.abs(change).toFixed(1)}%`}
+    </span>
+  )
+}
+
+// metric.key 로 어울리는 아이콘/파스텔 색을 고른다 — 매체마다 metricDefs 가
+// 달라(spend vs cost, clicks vs click 등) 키 후보를 여럿 매칭한다. 못 찾으면
+// 중립 회색 기본 아이콘으로 폴백.
+const STAT_ICON_MAP: { keys: string[]; icon: typeof Wallet; iconCls: string; bgCls: string }[] = [
+  { keys: ["spend", "cost"], icon: Wallet, iconCls: "text-[#7C5CFA] dark:text-[#C4B5FD]", bgCls: "bg-[#EDE7FB] dark:bg-[#2E2A4D]" },
+  { keys: ["clicks", "click"], icon: MousePointerClick, iconCls: "text-[#E07A2C] dark:text-[#FDBA74]", bgCls: "bg-[#FFE8D1] dark:bg-[#3A2A1A]" },
+  { keys: ["impressions", "impression"], icon: Eye, iconCls: "text-[#2F80D6] dark:text-[#93C5FD]", bgCls: "bg-[#DCEEFF] dark:bg-[#1A2E4D]" },
+  { keys: ["installs", "install", "installsApp"], icon: Download, iconCls: "text-[#2E9E5B] dark:text-[#86EFAC]", bgCls: "bg-[#DCF6E3] dark:bg-[#173A26]" },
+]
+function statIconFor(key: string) {
+  return STAT_ICON_MAP.find((e) => e.keys.includes(key)) ?? { icon: BarChart3, iconCls: "text-[#D6488B] dark:text-[#F9A8D4]", bgCls: "bg-[#FDE2ED] dark:bg-[#3A1F2C]" }
+}
+
 // prevTotals 를 주면(선택한 기간이 명시적일 때만, GlobalDateRangeControl 의
 // "전체 기간" 상태에선 비교 기준이 없어 호출부가 null 을 준다) 카드마다
-// "직전 동기간 대비" 증감율 배지를 같이 보여준다.
+// "직전 동기간 대비" 증감율 배지를 같이 보여준다. variant="stat" 은 크림톤
+// 배경 + 좌상단 파스텔 아이콘 사각형 + 하단 증감율 pill 로 된 디자인
+// 개편본(Summary 페이지 참고 스크린샷 스펙) — 다른 탭은 기존 "default" 그대로.
 export function KpiCards({
-  metricDefs, totals, prevTotals,
+  metricDefs, totals, prevTotals, variant = "default",
 }: {
   metricDefs: MetricDef[]
   totals: Record<string, number>
   prevTotals?: Record<string, number> | null
+  variant?: "default" | "stat"
 }) {
   const primary = metricDefs.filter((m) => m.raw).slice(0, 3)
+
+  if (variant === "stat") {
+    return (
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {primary.map((m) => {
+          const change = prevTotals ? pctChange(totals[m.key], prevTotals[m.key]) : null
+          const { icon: Icon, iconCls, bgCls } = statIconFor(m.key)
+          return (
+            <div
+              key={m.key}
+              className="rounded-[20px] bg-[#F5F1E8] px-[22px] py-5 shadow-[0_1px_2px_rgba(15,26,51,.03)] dark:bg-[#221D17]"
+            >
+              <div className={cn("flex h-11 w-11 items-center justify-center rounded-2xl", bgCls)}>
+                <Icon size={22} strokeWidth={2.25} className={iconCls} />
+              </div>
+              <div className="mt-3.5 text-[26px] font-bold tracking-tight text-[#1F2430] dark:text-[#F3EEE3]">
+                {fmt(totals[m.key])}
+                <span className="ml-0.5 text-[13px] font-medium text-ink-faint">{m.unit || ""}</span>
+              </div>
+              <div className="mt-1 text-[12.5px] font-medium text-ink-sub dark:text-[#B8AE9C]">{m.label} 합계</div>
+              {prevTotals && (
+                <div className="mt-3">
+                  <ChangeBadge change={change} size="md" />
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
   return (
     <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {primary.map((m) => {
@@ -36,23 +114,7 @@ export function KpiCards({
           <Card key={m.key} className="px-[22px] py-5">
             <div className="flex items-center justify-between gap-2">
               <div className="text-[12.5px] font-medium text-ink-sub dark:text-[#9EACC9]">{m.label} 합계</div>
-              {prevTotals && (
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold",
-                    change == null
-                      ? "bg-bg text-ink-faint dark:bg-[#1C2B4A]"
-                      : change > 0
-                        ? "bg-[#E7F7EE] text-good dark:bg-[#12321F] dark:text-[#4ADE80]"
-                        : change < 0
-                          ? "bg-[#FDECEC] text-bad dark:bg-[#3A1414] dark:text-[#F87171]"
-                          : "bg-bg text-ink-faint dark:bg-[#1C2B4A]",
-                  )}
-                  title="직전 동기간(선택한 기간과 같은 일수의 바로 이전 구간) 대비"
-                >
-                  {change == null ? "—" : `${change > 0 ? "▲" : change < 0 ? "▼" : "–"} ${Math.abs(change).toFixed(1)}%`}
-                </span>
-              )}
+              {prevTotals && <ChangeBadge change={change} />}
             </div>
             <div className="mt-2.5 text-[26px] font-bold tracking-tight">
               {fmt(totals[m.key])}
