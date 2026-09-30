@@ -5,8 +5,13 @@
 export function LoadingOrbModal({ open, label = "데이터 갱신 중…" }: { open: boolean; label?: string }) {
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/45 backdrop-blur-[1px]">
-      <div className="flex flex-col items-center gap-4 rounded-2xl bg-surface px-10 py-9 shadow-[0_24px_60px_rgba(0,0,0,.35)] dark:bg-[#141E33]">
+    // 처음엔 어두운 반투명 + backdrop-blur 로 배경을 톤다운시켰는데, 그 blur
+    // 가 뒤 콘텐츠(표의 hover/sticky 셀 등 자체 배경색이 있는 요소)와 겹쳐
+    // 색이 이상하게 반전/음영져 보이는 합성 버그가 있었다 — 배경은 원래 색
+    // 그대로 두고 팝업 카드만 떠 있게, 오버레이 자체를 투명하게 바꿨다(뒤
+    // 콘텐츠 클릭/스크롤은 계속 막되 색은 전혀 안 건드림).
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-transparent">
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-line bg-surface px-10 py-9 shadow-[0_24px_70px_rgba(15,26,51,.28)] dark:border-[#243352] dark:bg-[#141E33] dark:shadow-[0_24px_70px_rgba(0,0,0,.6)]">
         <div className="orb-wrap">
           <div className="orb-core" />
           <div className="orb-ring orb-ring-1" />
