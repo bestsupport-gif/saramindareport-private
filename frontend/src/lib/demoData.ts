@@ -1,0 +1,147 @@
+// 아직 실제 연동/업로드가 안 된 값(MMP 퍼널 지표, Appier·Inmobi 업로드 전
+// 데이터)을 서비스 오픈 전 미리보기용으로 채우는 데모 데이터 생성기.
+//
+// 원칙: 실제 데이터가 있으면 그게 항상 우선이고, 여기 함수들은 "그 소스가
+// 비어있거나 실패했을 때만" 호출부(SimpleReport/MediaReport)에서 폴백으로
+// 쓴다 — 나중에 실제 연동이 붙으면 그 즉시 이 데모 경로를 안 타게 되므로
+// 별도 구조 변경 없이 자동으로 교체된다.
+//
+// 숫자는 매번 랜덤이면 새로고침마다 값이 바뀌어 마케터가 "실제 값이 바뀌었나?"
+// 헷갈릴 수 있어, 날짜+시드 문자열로 고정한 결정적(deterministic) PRNG 를 쓴다
+// — 같은 입력이면 항상 같은 데모 값이 나온다.
+import type { ReportRow } from "#/lib/api"
+import type { MetricDef } from "#/lib/report"
+
+function hashStr(s: string): number {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+// mulberry32 — 시드 하나로 재현 가능한 의사난수 생성기. 암호화 용도가 아니라
+// "그럴듯한 데모 숫자"만 필요하므로 이 정도로 충분하다.
+function mulberry32(seed: number) {
+  let a = seed
+  return function rand() {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+function randFor(...parts: (string | number)[]) {
+  return mulberry32(hashStr(parts.join("|")))
+}
+
+// 오늘 기준 최근 N일(어제까지) — 수집 스크립트들의 DAYS_BACK=35 관행과 맞춘다.
+export function demoDateRange(days = 35): string[] {
+  const out: string[] = []
+  const end = new Date()
+  for (let i = days; i >= 1; i--) {
+    const d = new Date(end)
+    d.setDate(d.getDate() - i)
+    out.push(d.toISOString().slice(0, 10))
+  }
+  return out
+}
+
+function round(n: number): number {
+  return Math.round(n)
+}
+
+// DA MMP(MMP_FUNNEL_METRIC_DEFS, install 키) 와 CPI MMP(CPI_MMP_METRIC_DEFS,
+// installsApp 키) 는 지표 이름만 다르고 퍼널 모양이 같아 하나의 생성기로
+// 커버한다 — installKey 로 어느 쪽인지만 받는다.
+export function demoMmpFunnelRows(seedKey: string, installKey: "install" | "installsApp", days = 35): ReportRow[] {
+  return demoDateRange(days).map((date) => {
+    const rand = randFor(seedKey, date)
+    const totalOpens = round(1800 + rand() * 2600)
+    const uniqueUsers = round(totalOpens * (0.5 + rand() * 0.18))
+    const installVal = round(uniqueUsers * (0.3 + rand() * 0.15))
+    const login = round(installVal * (0.55 + rand() * 0.2))
+    const signup = round(login * (0.35 + rand() * 0.2))
+    const applyCompleted = round(signup * (0.22 + rand() * 0.14))
+    const resumeReg = round(signup * (0.28 + rand() * 0.14))
+    const onboardingCompleted = round(signup * (0.45 + rand() * 0.2))
+    const uninstalls = round(installVal * (0.04 + rand() * 0.05))
+    const signDelete = round(signup * (0.015 + rand() * 0.025))
+    const purchaseCompleted = round(signup * (0.02 + rand() * 0.035))
+    const purchaseAmount = round(purchaseCompleted * (18000 + rand() * 32000))
+    const row: ReportRow = {
+      date,
+      totalOpens,
+      uniqueUsers,
+      login,
+      signup,
+      applyCompleted,
+      resumeReg,
+      onboardingCompleted,
+      uninstalls,
+      signDelete,
+      purchaseCompleted,
+      purchaseAmount,
+      skanDedupInstall: round(installVal * (0.65 + rand() * 0.2)),
+      skanResumeReg: round(resumeReg * (0.55 + rand() * 0.2)),
+      skanEasyProfile: round(signup * (0.12 + rand() * 0.1)),
+      fortuneCounselTry: round(signup * (0.08 + rand() * 0.1)),
+      storeProductView: round(totalOpens * (0.75 + rand() * 0.3)),
+    }
+    row[installKey] = installVal
+    return row
+  })
+}
+
+// mmpMerge 가 쓰는 channel 필드까지 채워야(SimpleReport 의 채널 매칭을 거치는
+// 경로라면) 실 사용처에서 그대로 mmpRows 자리에 꽂을 수 있다.
+export function demoMmpFunnelRowsWithChannel(
+  seedKey: string, channel: string, installKey: "install" | "installsApp", days = 35,
+): ReportRow[] {
+  return demoMmpFunnelRows(seedKey, installKey, days).map((r) => ({ ...r, channel }))
+}
+
+// Appier/Inmobi — 업로드 전 미리보기용. 실제 매체 리포트와 같은 모양
+// ({date, os, cost, impression, click, action}), os 값도 실제 캠페인 명명
+// 관례(signup_AOS/signup_iOS/install_iOS)를 그대로 써서 화면이 실 데이터와
+// 같은 구조로 보이게 한다.
+const DEMO_OS_BUCKETS = ["signup_AOS", "signup_iOS", "install_iOS"]
+
+export function demoAppierInmobiRows(seedKey: string, days = 35): ReportRow[] {
+  const rows: ReportRow[] = []
+  demoDateRange(days).forEach((date) => {
+    DEMO_OS_BUCKETS.forEach((os) => {
+      const rand = randFor(seedKey, date, os)
+      const impression = round(30000 + rand() * 70000)
+      const click = round(impression * (0.015 + rand() * 0.02))
+      const action = round(click * (0.03 + rand() * 0.05))
+      const cost = round(impression * (3.5 + rand() * 4.5))
+      rows.push({ date, os, cost, impression, click, action })
+    })
+  })
+  return rows
+}
+
+// 이중축 막대 차트(그룹명별 성과)의 오른쪽 축 데모 값 — MMP 지표 하나만
+// 필요할 때(전체 퍼널 로우를 안 만들어도 될 때) 쓰는 가벼운 버전.
+export function demoDailyMetric(seedKey: string, metricKey: string, days = 35): { date: string; value: number }[] {
+  return demoDateRange(days).map((date) => {
+    const rand = randFor(seedKey, metricKey, date)
+    const base = metricKey === "purchaseAmount" ? 400000 + rand() * 1200000 : 80 + rand() * 420
+    return { date, value: round(base) }
+  })
+}
+
+// effectiveMetricDefs 가 기대하는 raw 필드가 데모 로우에 없으면(생성기가
+// 커버 안 하는 지표) 0 이 아니라 값 자체가 undefined 로 남아 합계가 깨질 수
+// 있다 — 호출부에서 이 유틸로 누락분만 0으로 채워 넣는다.
+export function fillMissingMetrics(rows: ReportRow[], defs: MetricDef[]): ReportRow[] {
+  return rows.map((r) => {
+    const o = { ...r }
+    defs.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
+    return o
+  })
+}

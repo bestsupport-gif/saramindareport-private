@@ -15,6 +15,7 @@ import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 import { ExcelUploadButton } from "#/components/ExcelUploadButton"
 import { toExportRows } from "#/lib/exportXlsx"
 import type { UploadableSource } from "#/lib/api"
+import { demoAppierInmobiRows, demoMmpFunnelRowsWithChannel, fillMissingMetrics } from "#/lib/demoData"
 
 /* 이미 다른 탭이 수집해 정상 동작 중인 소스 여러 개를 한 화면에 합칠 때 쓴다
    (CPI 통합 = ASA + Google Ads). 각 소스를 공통 필드명으로 맞추고 channel 값을
@@ -92,6 +93,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
 
   useEffect(() => {
     let cancelled = false
+    let primaryIsDemo = false
     // 여러 소스를 합칠 때(CPI 통합 = ASA+Google Ads)도 각 소스는 이미 다른 탭이
     // 쓰고 있는 fetchReport 그대로 재사용한다 — 새로 어디서 안 가져온다.
     const primaryPromise: Promise<{ updatedAt: string; rows: ReportRow[] }> = Array.isArray(source)
@@ -106,7 +108,17 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           updatedAt: results.map((r) => r.updatedAt).sort().pop() || "",
           rows: results.flatMap((r) => r.rows),
         }))
-      : fetchReport(source)
+      : fetchReport(source).catch((e) => {
+          // Appier/Inmobi 는 업로드 전엔 백엔드가 404 를 낸다(파일 자체가 없음) —
+          // 서비스 오픈 전 미리보기 목적으로, 업로드 전까지는 데모 데이터를
+          // 대신 보여준다. 업로드하면 다음 로드부턴 이 catch 를 안 타고 실제
+          // 데이터가 그대로 보인다(별도 분기 없이 자동으로 교체됨).
+          if (uploadSource) {
+            primaryIsDemo = true
+            return { updatedAt: new Date().toISOString(), rows: fillMissingMetrics(demoAppierInmobiRows(prefix), metricDefs) }
+          }
+          throw e
+        })
     // MMP 는 "있으면 좋은" 보조 소스다 — 아직 안 돌았거나 실패해도 매체 자체
     // 데이터 표시를 막으면 안 되므로 실패를 삼키고 빈 배열로 취급한다.
     const mmpPromise = mmpMerge
@@ -134,6 +146,26 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           } catch (e) {
             console.error("MMP 병합 실패 — 매체 데이터는 정상 표시하고 MMP 열만 비웁니다:", e)
           }
+          // 실제 MMP 연동이 아직 안 붙었거나(수집 실패) 이 채널로 매칭된 행이
+          // 없으면 — 서비스 오픈 전 미리보기 목적으로 데모 값을 채운다. 실제
+          // 매칭 행이 하나라도 있으면 이 분기를 안 타므로, 연동되는 순간
+          // 자동으로 실제 값으로 교체된다.
+          if (!mmpRows.length) {
+            const installKey = mmpMetricDefs.some((m) => m.key === "installsApp") ? "installsApp" : "install"
+            const demoChannel = mmpMerge.map[0]?.as ?? prefix
+            let demo = fillMissingMetrics(
+              demoMmpFunnelRowsWithChannel(prefix, demoChannel, installKey),
+              mmpMetricDefs,
+            )
+            // dimension(캠페인/OS 등) 이 있는 탭은 이 데모 행에 그 값이 없으면
+            // 표에 "undefined" 행이 생긴다 — MediaReport 의 MMP 합계 행과
+            // 같은 관례로, 특정 캠페인에 귀속시키지 않고 데모임을 밝힌
+            // 합계 한 행으로 표시한다.
+            if (dimension) {
+              demo = demo.map((r) => ({ ...r, [dimension.key]: "MMP(에어브릿지) 합계 · 데모" }))
+            }
+            mmpRows = demo
+          }
         }
         const filteredRows = (d.rows || [])
           .filter((r) => (rowFilter ? rowFilter(r) : true))
@@ -153,7 +185,9 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         else if (excludedKey) setExcluded(new Set((saved && saved[excludedKey]) || []))
         setStatus({
           ok: true,
-          text: `${statusPrefix || ""}최신 데이터 · 갱신 ${new Date(d.updatedAt).toLocaleString("ko-KR")}`,
+          text: primaryIsDemo
+            ? `${statusPrefix || ""}⚠ 데모 데이터 표시 중 — 엑셀 업로드 시 실제 데이터로 교체됩니다`
+            : `${statusPrefix || ""}최신 데이터 · 갱신 ${new Date(d.updatedAt).toLocaleString("ko-KR")}`,
         })
       })
       .catch(() => {

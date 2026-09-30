@@ -3,7 +3,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Helvetica Neue", sans-serif;
+  /* 애플 시스템 폰트(SF Pro) 우선 — 맥/사파리에서는 -apple-system 이 Display/Text
+     굵기를 크기별로 알아서 골라 쓰므로 이미 SF Pro 가 적용된다. 나머지는
+     비-애플 환경 폴백: "SF Pro Text"(그 폰트가 실제로 설치된 드문 경우),
+     한글은 "Apple SD Gothic Neo"(애플 한글 시스템 폰트) → 없으면 각 OS 기본
+     UI 폰트(system-ui, 예: 윈도우 Segoe UI)로, 최후엔 sans-serif. font-weight/
+     font-size 는 요소별 기존 값 그대로 — 여긴 font-family 만 바꾼다. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Apple SD Gothic Neo", system-ui, "Helvetica Neue", sans-serif;
 
   --color-bg: #f4f7fe;
   --color-surface: #ffffff;

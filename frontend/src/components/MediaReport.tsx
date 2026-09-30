@@ -12,6 +12,7 @@ import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 import { toExportRows } from "#/lib/exportXlsx"
+import { demoMmpFunnelRowsWithChannel, fillMissingMetrics } from "#/lib/demoData"
 
 // 소재 이미지 미리보기 툴팁 — 커서에 더 가깝게(6px), 이미지는 기존(660px) 대비 3배(1980px).
 // 실제 이미지 크기를 미리 알 수 없으므로(로드 전) 고정 크기를 가정해 겹침을 계산하지
@@ -99,7 +100,18 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                 MMP_FUNNEL_METRIC_DEFS.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
                 return o
               })
-            setMmpRows(filtered)
+            // 실제 매칭된 MMP 행이 없으면(연동 전·수집 실패·channel/objective
+            // 불일치) 서비스 오픈 전 미리보기용 데모로 채운다 — 실제 행이
+            // 하나라도 잡히면 이 분기를 안 타므로 연동되는 즉시 자동 교체된다.
+            if (filtered.length) {
+              setMmpRows(filtered)
+            } else {
+              const demo = fillMissingMetrics(
+                demoMmpFunnelRowsWithChannel(prefix, mmpMerge.channel, "install"),
+                MMP_FUNNEL_METRIC_DEFS,
+              ).map((r) => ({ ...r, campaign: "MMP(에어브릿지) 합계 · 데모" }))
+              setMmpRows(demo)
+            }
           } catch (e) {
             console.error("MMP 병합 실패 — 매체 데이터는 정상 표시하고 MMP 열만 비웁니다:", e)
           }
