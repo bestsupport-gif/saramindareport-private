@@ -355,8 +355,12 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     ? (selectedGroup && filteredDimValues.includes(selectedGroup) ? selectedGroup : filteredDimValues[0] ?? null)
     : null
   const objectiveMetric = useMemo(
-    () => resolveObjectiveMetric(effectiveGroup ?? "", { installKey: isCpiMmp ? "installsApp" : "install", hasPurchase }),
-    [effectiveGroup, isCpiMmp, hasPurchase],
+    // mmpMerge 가 없는 탭(예: VVC)은 MMP 퍼널 지표 자체가 없으니 오른쪽 축을
+    // 영구히 0으로 비워두는 대신 항상 실측 가능한 클릭수를 쓴다.
+    () => (mmpMerge
+      ? resolveObjectiveMetric(effectiveGroup ?? "", { installKey: isCpiMmp ? "installsApp" : "install", hasPurchase })
+      : { key: "clicks", label: "클릭수", fromClicks: true }),
+    [effectiveGroup, isCpiMmp, hasPurchase, mmpMerge],
   )
   const groupChartData = useMemo(() => {
     if (!effectiveGroup || !dimension) return []
