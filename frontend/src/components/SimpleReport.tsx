@@ -153,7 +153,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           // 보이는) 회귀였다 — 바로 위 주석이 약속한 "MMP 열만 비웁니다"가
           // 이 블록에 한해서는 실제로 지켜지지 않고 있었다.
           try {
-            mmpRows = (mmp.rows || []).flatMap((r) => {
+            const realMatched = (mmp.rows || []).flatMap((r) => {
               const raw = String(r.channel ?? "").toLowerCase()
               const hit = mmpMerge.map.find((e) => e.match.some((m) => m.toLowerCase() === raw))
               if (!hit) return []
@@ -165,34 +165,40 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
               if (dimension && o[dimension.key] == null) o[dimension.key] = MMP_DEMO_DIM_LABEL
               return [o]
             })
-            // 실제 MMP 연동이 아직 안 붙었거나(수집 실패) 이 채널로 매칭된 행이
-            // 없으면 — 서비스 오픈 전 미리보기 목적으로 데모 값을 채운다. 실제
-            // 매칭 행이 하나라도 있으면 이 분기를 안 타므로, 연동되는 순간
-            // 자동으로 실제 값으로 교체된다.
-            if (!mmpRows.length) {
-              const installKey = mmpMetricDefs.some((m) => m.key === "installsApp") ? "installsApp" : "install"
-              const demoChannel = mmpMerge.map[0]?.as ?? prefix
-              // 데모 날짜 범위를 "오늘"이 아니라 실제 매체 데이터(primary)의 최신
-              // 날짜에 맞춘다 — 매체 수집이 뜸한 사이 데모/MMP 쪽만 오늘까지
-              // 뻗어나가면, 실제 데이터가 끝나는 지점부터 매체 지표가 0으로
-              // 뚝 떨어져 "일별 성과 차트가 멈춘 것처럼" 보이는 버그가 있었다
-              // (primaryIsDemo 인 경우 — 즉 매체 데이터 자체도 데모라 — 는 이미
-              // 오늘까지 뻗어 있으니 anchorEnd 없이 그대로 둬도 서로 맞는다).
-              const realDates = primaryIsDemo ? [] : (d.rows || []).map((r) => String(r.date)).sort()
-              const anchorEnd = realDates.length ? realDates[realDates.length - 1] : undefined
-              let demo = fillMissingMetrics(
-                demoMmpFunnelRowsWithChannel(prefix, demoChannel, installKey, 35, anchorEnd),
-                mmpMetricDefs,
-              )
-              // dimension(캠페인/OS 등) 이 있는 탭은 이 데모 행에 그 값이 없으면
-              // 표에 "undefined" 행이 생긴다 — MediaReport 의 MMP 합계 행과
-              // 같은 관례로, 특정 캠페인에 귀속시키지 않고 데모임을 밝힌
-              // 합계 한 행으로 표시한다.
-              if (dimension) {
-                demo = demo.map((r) => ({ ...r, [dimension.key]: "MMP(에어브릿지) 합계 · 데모" }))
-              }
-              mmpRows = demo
+            const installKey = mmpMetricDefs.some((m) => m.key === "installsApp") ? "installsApp" : "install"
+            const demoChannel = mmpMerge.map[0]?.as ?? prefix
+            // 데모 날짜 범위를 "오늘"이 아니라 실제 매체 데이터(primary)의 최신
+            // 날짜에 맞춘다 — 매체 수집이 뜸한 사이 데모/MMP 쪽만 오늘까지
+            // 뻗어나가면, 실제 데이터가 끝나는 지점부터 매체 지표가 0으로
+            // 뚝 떨어져 "일별 성과 차트가 멈춘 것처럼" 보이는 버그가 있었다
+            // (primaryIsDemo 인 경우 — 즉 매체 데이터 자체도 데모라 — 는 이미
+            // 오늘까지 뻗어 있으니 anchorEnd 없이 그대로 둬도 서로 맞는다).
+            const realDates = primaryIsDemo ? [] : (d.rows || []).map((r) => String(r.date)).sort()
+            const anchorEnd = realDates.length ? realDates[realDates.length - 1] : undefined
+            let demo = fillMissingMetrics(
+              demoMmpFunnelRowsWithChannel(prefix, demoChannel, installKey, 35, anchorEnd),
+              mmpMetricDefs,
+            )
+            // dimension(캠페인/OS 등) 이 있는 탭은 이 데모 행에 그 값이 없으면
+            // 표에 "undefined" 행이 생긴다 — MediaReport 의 MMP 합계 행과
+            // 같은 관례로, 특정 캠페인에 귀속시키지 않고 데모임을 밝힌
+            // 합계 한 행으로 표시한다.
+            if (dimension) {
+              demo = demo.map((r) => ({ ...r, [dimension.key]: MMP_DEMO_DIM_LABEL }))
             }
+            // 실제 매칭 + 데모를 "날짜 단위"로 합친다 — 예전엔 실제 매칭 행이
+            // 전체 기간 중 단 하나라도 있으면 데모 생성 자체를 건너뛰었다
+            // ("전부 아니면 전무"). 그런데 실 연동이 이제 막 붙기 시작해서
+            // 일부 날짜만 데이터가 있는 경우(리포팅 지연·특정 구간 수집
+            // 실패 등), 실 매칭이 커버 못 하는 날짜는 "일별 성과" 표에서
+            // 행 자체가 없어 집계가 0으로 찍혔다 — 컬럼이 비거나 undefined
+            // 가 아니라 "0"으로 보여서, 데모 폴백이 전혀 안 걸린 것처럼
+            // 오인되기 쉬운 형태였다. 이제 실제 데이터가 있는 날짜는 실값을,
+            // 없는 날짜는 데모값을 채워 어떤 날짜도 빈 채로 0 처리되지 않게
+            // 한다 — 연동이 날짜별로 점진적으로 붙어도 그 즉시 그 날짜만
+            // 자동으로 실제 값으로 교체된다.
+            const realCoveredDates = new Set(realMatched.map((r) => String(r.date)))
+            mmpRows = [...realMatched, ...demo.filter((r) => !realCoveredDates.has(String(r.date)))]
           } catch (e) {
             console.error("MMP 병합/데모 생성 실패 — 매체 데이터는 정상 표시하고 MMP 열만 비웁니다:", e)
             mmpRows = []

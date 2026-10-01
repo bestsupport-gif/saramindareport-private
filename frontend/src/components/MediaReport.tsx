@@ -96,7 +96,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         // 보이는 회귀가 생긴다.
         if (mmpMerge) {
           try {
-            const filtered = (mmp.rows || [])
+            const realMatched = (mmp.rows || [])
               .filter((r) => String(r.channel ?? "").toLowerCase() === mmpMerge.channel.toLowerCase())
               .filter((r) => !mmpMerge.objective || String(r.objective ?? "").toLowerCase() === mmpMerge.objective!.toLowerCase())
               .map((r) => {
@@ -104,24 +104,23 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                 MMP_FUNNEL_METRIC_DEFS.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
                 return o
               })
-            // 실제 매칭된 MMP 행이 없으면(연동 전·수집 실패·channel/objective
-            // 불일치) 서비스 오픈 전 미리보기용 데모로 채운다 — 실제 행이
-            // 하나라도 잡히면 이 분기를 안 타므로 연동되는 즉시 자동 교체된다.
-            if (filtered.length) {
-              setMmpRows(filtered)
-            } else {
-              // 데모 날짜 범위를 "오늘"이 아니라 실제 매체 데이터의 최신 날짜에
-              // 맞춘다 — 안 그러면 매체 수집이 뜸한 사이 데모/MMP 쪽만 오늘까지
-              // 뻗어나가면서, 실제 데이터가 끝나는 지점부터 매체 지표(지출 등)가
-              // 0으로 뚝 떨어져 "일별 성과 차트가 멈춘 것처럼" 보이는 버그가 있었다.
-              const realDates = (d.rows || []).map((r) => String(r.date)).sort()
-              const anchorEnd = realDates.length ? realDates[realDates.length - 1] : undefined
-              const demo = fillMissingMetrics(
-                demoMmpFunnelRowsWithChannel(prefix, mmpMerge.channel, "install", 35, anchorEnd),
-                MMP_FUNNEL_METRIC_DEFS,
-              ).map((r) => ({ ...r, campaign: "MMP(에어브릿지) 합계 · 데모" }))
-              setMmpRows(demo)
-            }
+            // 데모 날짜 범위를 "오늘"이 아니라 실제 매체 데이터의 최신 날짜에
+            // 맞춘다 — 안 그러면 매체 수집이 뜸한 사이 데모/MMP 쪽만 오늘까지
+            // 뻗어나가면서, 실제 데이터가 끝나는 지점부터 매체 지표(지출 등)가
+            // 0으로 뚝 떨어져 "일별 성과 차트가 멈춘 것처럼" 보이는 버그가 있었다.
+            const realDates = (d.rows || []).map((r) => String(r.date)).sort()
+            const anchorEnd = realDates.length ? realDates[realDates.length - 1] : undefined
+            const demo = fillMissingMetrics(
+              demoMmpFunnelRowsWithChannel(prefix, mmpMerge.channel, "install", 35, anchorEnd),
+              MMP_FUNNEL_METRIC_DEFS,
+            ).map((r) => ({ ...r, campaign: "MMP(에어브릿지) 합계 · 데모" }))
+            // 실제 매칭 + 데모를 "날짜 단위"로 합친다 — 예전엔 실제 매칭 행이
+            // 전체 기간 중 단 하나라도 있으면 데모 생성 자체를 건너뛰었다
+            // ("전부 아니면 전무"). 연동이 이제 막 붙어 일부 날짜만 데이터가
+            // 있으면, 커버 못 하는 날짜는 "일별 성과" 표에서 0으로 찍혔다 —
+            // SimpleReport.tsx 와 동일한 원인·동일한 수정.
+            const realCoveredDates = new Set(realMatched.map((r) => String(r.date)))
+            setMmpRows([...realMatched, ...demo.filter((r) => !realCoveredDates.has(String(r.date)))])
           } catch (e) {
             console.error("MMP 병합 실패 — 매체 데이터는 정상 표시하고 MMP 열만 비웁니다:", e)
           }
