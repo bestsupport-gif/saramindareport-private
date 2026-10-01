@@ -47,8 +47,16 @@ function randFor(...parts: (string | number)[]) {
 // 맞추면 이 단절이 생기지 않는다.
 export function demoDateRange(days = 35, endDate?: string): string[] {
   const out: string[] = []
-  const end = endDate ? new Date(`${endDate}T00:00:00`) : new Date()
-  const startOffset = endDate ? 0 : 1 // endDate 가 있으면 그 날짜 자체를 포함해서 끝낸다
+  let end = endDate ? new Date(`${endDate}T00:00:00`) : new Date()
+  // endDate 가 호출부 기대대로 ISO("YYYY-MM-DD") 가 아니면(실제 매체 데이터의
+  // 날짜 포맷이 예상과 다른 경우) Invalid Date 가 되고, 이 상태로 밑에서
+  // .toISOString() 을 부르면 RangeError 가 던져진다 — 이 예외가 호출부(MMP
+  // 데모 생성 로직)까지 새나가면 "MMP 열만 비는" 게 아니라 탭 전체 데이터
+  // 표시가 날아가는 더 심각한 회귀가 된다. 여기서 선제적으로 걸러
+  // endDate 가 없었던 것처럼(오늘 기준) 안전하게 폴백한다.
+  const endWasValid = !isNaN(end.getTime())
+  if (!endWasValid) end = new Date()
+  const startOffset = endDate && endWasValid ? 0 : 1 // endDate 가 있으면 그 날짜 자체를 포함해서 끝낸다
   for (let i = days; i >= startOffset; i--) {
     const d = new Date(end)
     d.setDate(d.getDate() - i)

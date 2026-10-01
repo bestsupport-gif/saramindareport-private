@@ -144,6 +144,14 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         // 덮여 매체 데이터까지 안 보이는 회귀가 생긴다.
         let mmpRows: ReportRow[] = []
         if (mmpMerge) {
+          // 실제 매칭 + 데모 폴백을 하나의 try 로 묶는다 — 예전엔 데모 생성
+          // 블록(아래 if (!mmpRows.length))이 이 try 밖에 있었다(MediaReport
+          // 는 처음부터 하나로 묶여 있었는데 여기만 갈라져 있었다). 실제
+          // 매칭에서는 거의 안 터지지만 데모 생성 쪽(날짜 anchor 계산 등)에서
+          // 뭔가 터지면 그 예외가 바깥 .catch 까지 새나가 "MMP 열만 비는"
+          // 게 아니라 탭 전체가 emptyText 로 덮이는(매체 데이터까지 안
+          // 보이는) 회귀였다 — 바로 위 주석이 약속한 "MMP 열만 비웁니다"가
+          // 이 블록에 한해서는 실제로 지켜지지 않고 있었다.
           try {
             mmpRows = (mmp.rows || []).flatMap((r) => {
               const raw = String(r.channel ?? "").toLowerCase()
@@ -157,36 +165,37 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
               if (dimension && o[dimension.key] == null) o[dimension.key] = MMP_DEMO_DIM_LABEL
               return [o]
             })
-          } catch (e) {
-            console.error("MMP 병합 실패 — 매체 데이터는 정상 표시하고 MMP 열만 비웁니다:", e)
-          }
-          // 실제 MMP 연동이 아직 안 붙었거나(수집 실패) 이 채널로 매칭된 행이
-          // 없으면 — 서비스 오픈 전 미리보기 목적으로 데모 값을 채운다. 실제
-          // 매칭 행이 하나라도 있으면 이 분기를 안 타므로, 연동되는 순간
-          // 자동으로 실제 값으로 교체된다.
-          if (!mmpRows.length) {
-            const installKey = mmpMetricDefs.some((m) => m.key === "installsApp") ? "installsApp" : "install"
-            const demoChannel = mmpMerge.map[0]?.as ?? prefix
-            // 데모 날짜 범위를 "오늘"이 아니라 실제 매체 데이터(primary)의 최신
-            // 날짜에 맞춘다 — 매체 수집이 뜸한 사이 데모/MMP 쪽만 오늘까지
-            // 뻗어나가면, 실제 데이터가 끝나는 지점부터 매체 지표가 0으로
-            // 뚝 떨어져 "일별 성과 차트가 멈춘 것처럼" 보이는 버그가 있었다
-            // (primaryIsDemo 인 경우 — 즉 매체 데이터 자체도 데모라 — 는 이미
-            // 오늘까지 뻗어 있으니 anchorEnd 없이 그대로 둬도 서로 맞는다).
-            const realDates = primaryIsDemo ? [] : (d.rows || []).map((r) => String(r.date)).sort()
-            const anchorEnd = realDates.length ? realDates[realDates.length - 1] : undefined
-            let demo = fillMissingMetrics(
-              demoMmpFunnelRowsWithChannel(prefix, demoChannel, installKey, 35, anchorEnd),
-              mmpMetricDefs,
-            )
-            // dimension(캠페인/OS 등) 이 있는 탭은 이 데모 행에 그 값이 없으면
-            // 표에 "undefined" 행이 생긴다 — MediaReport 의 MMP 합계 행과
-            // 같은 관례로, 특정 캠페인에 귀속시키지 않고 데모임을 밝힌
-            // 합계 한 행으로 표시한다.
-            if (dimension) {
-              demo = demo.map((r) => ({ ...r, [dimension.key]: "MMP(에어브릿지) 합계 · 데모" }))
+            // 실제 MMP 연동이 아직 안 붙었거나(수집 실패) 이 채널로 매칭된 행이
+            // 없으면 — 서비스 오픈 전 미리보기 목적으로 데모 값을 채운다. 실제
+            // 매칭 행이 하나라도 있으면 이 분기를 안 타므로, 연동되는 순간
+            // 자동으로 실제 값으로 교체된다.
+            if (!mmpRows.length) {
+              const installKey = mmpMetricDefs.some((m) => m.key === "installsApp") ? "installsApp" : "install"
+              const demoChannel = mmpMerge.map[0]?.as ?? prefix
+              // 데모 날짜 범위를 "오늘"이 아니라 실제 매체 데이터(primary)의 최신
+              // 날짜에 맞춘다 — 매체 수집이 뜸한 사이 데모/MMP 쪽만 오늘까지
+              // 뻗어나가면, 실제 데이터가 끝나는 지점부터 매체 지표가 0으로
+              // 뚝 떨어져 "일별 성과 차트가 멈춘 것처럼" 보이는 버그가 있었다
+              // (primaryIsDemo 인 경우 — 즉 매체 데이터 자체도 데모라 — 는 이미
+              // 오늘까지 뻗어 있으니 anchorEnd 없이 그대로 둬도 서로 맞는다).
+              const realDates = primaryIsDemo ? [] : (d.rows || []).map((r) => String(r.date)).sort()
+              const anchorEnd = realDates.length ? realDates[realDates.length - 1] : undefined
+              let demo = fillMissingMetrics(
+                demoMmpFunnelRowsWithChannel(prefix, demoChannel, installKey, 35, anchorEnd),
+                mmpMetricDefs,
+              )
+              // dimension(캠페인/OS 등) 이 있는 탭은 이 데모 행에 그 값이 없으면
+              // 표에 "undefined" 행이 생긴다 — MediaReport 의 MMP 합계 행과
+              // 같은 관례로, 특정 캠페인에 귀속시키지 않고 데모임을 밝힌
+              // 합계 한 행으로 표시한다.
+              if (dimension) {
+                demo = demo.map((r) => ({ ...r, [dimension.key]: "MMP(에어브릿지) 합계 · 데모" }))
+              }
+              mmpRows = demo
             }
-            mmpRows = demo
+          } catch (e) {
+            console.error("MMP 병합/데모 생성 실패 — 매체 데이터는 정상 표시하고 MMP 열만 비웁니다:", e)
+            mmpRows = []
           }
         }
         const filteredRows = (d.rows || [])
