@@ -70,6 +70,12 @@ export interface SimpleReportConfig {
      리포트 엑셀을 직접 올리는 탭에 설정한다. 있으면 필터 Card 줄에 업로드
      버튼이 추가된다(POST /api/upload/{source}). */
   uploadSource?: UploadableSource
+  /* 매체 자체(실제) 행 각각에 파생 필드를 끼워 넣을 때 쓴다(예: ASA 의 날짜별
+     환율 환산 costKRW). mmpRows/데모 행에는 적용하지 않는다 — 아직 데이터가
+     없는 동안(예: 환율 조회 중) 렌더링을 미뤄서, effect 가 한 번만 도는
+     시점(마운트 시)에 이미 완성된 함수를 넘겨야 한다(나중에 값이 바뀌어도
+     다시 반영되지 않는다 — 호출부가 그 전까지 로딩 화면을 보여줘야 함). */
+  rowTransform?: (r: ReportRow) => ReportRow
 }
 
 // MMP 데모/실제 병합 행은 dimension.key 자리에 이 라벨을 채워 넣는다 —
@@ -83,7 +89,7 @@ const MMP_DEMO_DIM_LABEL = "MMP(에어브릿지) 합계 · 데모"
 export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const {
     prefix, source, title, badge, desc, logo, logoScale, metricDefs, dimension, dimensionUi,
-    rowFilter, statusPrefix, emptyText, mmpMerge, extraDimensions, uploadSource,
+    rowFilter, statusPrefix, emptyText, mmpMerge, extraDimensions, uploadSource, rowTransform,
   } = config
   const isMultiSelect = dimensionUi === "multiselect"
   const mmpMetricDefs = mmpMerge?.metricDefs ?? MMP_FUNNEL_METRIC_DEFS
@@ -217,8 +223,9 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         const filteredRows = (d.rows || [])
           .filter((r) => (rowFilter ? rowFilter(r) : true))
           .map((r) => {
-            const o: ReportRow = { ...r }
+            let o: ReportRow = { ...r }
             metricDefs.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
+            if (rowTransform) o = rowTransform(o)
             return o
           })
           .concat(mmpRows)

@@ -30,7 +30,9 @@ import shutil
 import subprocess
 import threading
 import time
-from datetime import datetime, timezone
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import openpyxl
@@ -473,6 +475,132 @@ def set_asa_fx_rate(req: AsaFxRateRequest):
     s["asaFxRateUpdatedAt"] = time.strftime("%Y-%m-%d %H:%M:%S")
     _save_settings(s)
     return {"asaFxRate": s["asaFxRate"], "asaFxRateUpdatedAt": s["asaFxRateUpdatedAt"]}
+
+
+# ---------------------------------------------------------------- ASA 환율(Frankfurter API)
+# 위 월 단위 수동 입력은 "한국수출입은행 API 는 인증키 발급이 번거롭다"는
+# 이유로 선택했던 임시 타협안이었다 — 이후 "일자별 환율을 적용해달라"는
+# 요청에 따라, 인증키가 필요 없는 Frankfurter API(api.frankfurter.app, ECB
+# 환율 기준)로 날짜별 USD→KRW 를 자동 조회한다. 월 수동 입력 값/엔드포인트는
+# 지우지 않고 "API 호출이 통째로 실패했을 때의 최후 폴백"으로 남겨둔다 — 이
+# 프로젝트에서 외부 API(에어브릿지 등)가 K8s egress 정책으로 막히는 사례를
+# 이미 여러 번 봤다. 폴백 없이 이 API 하나에만 의존하면 egress 가 막히는
+# 순간 ASA 탭 전체가 깨진다.
+FX_CACHE_FILE = DATA_DIR / "fx_rates_cache.json"
+_fx_cache_lock = threading.Lock()
+DEFAULT_ASA_FX_RATE = 1400.0
+
+
+def _load_fx_cache() -> dict:
+    if not FX_CACHE_FILE.exists():
+        return {}
+    try:
+        with _fx_cache_lock:
+            return json.loads(FX_CACHE_FILE.read_text(encoding="utf-8"))
+    except Exception as e:
+        print(f"[환율] 캐시 읽기 실패: {e}", flush=True)
+        return {}
+
+
+def _save_fx_cache(cache: dict) -> None:
+    try:
+        with _fx_cache_lock:
+            tmp = FX_CACHE_FILE.with_suffix(".tmp")
+            tmp.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+            tmp.replace(FX_CACHE_FILE)
+    except Exception as e:
+        print(f"[환율] 캐시 저장 실패: {e}", flush=True)
+
+
+def _date_range(start: str, end: str) -> list[str]:
+    d0 = datetime.strptime(start, "%Y-%m-%d").date()
+    d1 = datetime.strptime(end, "%Y-%m-%d").date()
+    out = []
+    d = d0
+    while d <= d1:
+        out.append(d.isoformat())
+        d += timedelta(days=1)
+    return out
+
+
+def _fetch_frankfurter_range(start: str, end: str) -> dict:
+    """Frankfurter 가 실제로 값을 갖고 있는 날짜(영업일)만 {date: rate} 로
+    돌려준다 — 주말·공휴일은 응답에서 통째로 빠진다(호출부가 직전 영업일
+    환율로 보간한다). 키 불필요, ECB 매매기준율 기반 무료 공개 API."""
+    url = f"https://api.frankfurter.app/{start}..{end}?from=USD&to=KRW"
+    req = urllib.request.Request(url, headers={"User-Agent": "saramindareport/1.0"})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+    out = {}
+    for date, rates in (payload.get("rates") or {}).items():
+        krw = (rates or {}).get("KRW")
+        if krw is not None:
+            out[date] = float(krw)
+    return out
+
+
+@app.get("/api/fx-rates")
+def get_fx_rates(start: str, end: str):
+    """ASA 지출(USD)의 일자별 원화 환산용 — 요청 범위의 모든 날짜를
+    채워서 돌려준다:
+      - 영업일: Frankfurter 실측값(디스크 캐시에 누적 저장, 재조회 안 함)
+      - 주말/공휴일(Frankfurter 에 값이 없는 날짜): 직전 영업일 환율로 보간
+      - 캐시에도 없고 API 호출도 실패한 날짜: "연동 설정"에 저장된 고정
+        환율(없으면 1,400원)로 채운다 — 이 경우에도 반드시 원화로 환산해서
+        보여주기 위함이다. isFallback 은 "요청 범위 전체가 이 고정값으로만
+        채워졌다"는 뜻이고, 일부 날짜만 폴백됐으면 partialFallbackDates 에
+        그 날짜만 따로 담는다.
+    """
+    try:
+        datetime.strptime(start, "%Y-%m-%d")
+        datetime.strptime(end, "%Y-%m-%d")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="start/end must be YYYY-MM-DD")
+    if end < start:
+        raise HTTPException(status_code=400, detail="end must be >= start")
+
+    wanted_dates = _date_range(start, end)
+    cache = _load_fx_cache()
+
+    # 요청 구간 첫 날짜부터 보간이 되게, 과거 쪽으로 10일 더 넓혀 조회한다
+    # (연휴가 길어도 직전 영업일을 찾을 수 있게).
+    padded_start = (datetime.strptime(start, "%Y-%m-%d").date() - timedelta(days=10)).isoformat()
+    missing = [d for d in _date_range(padded_start, end) if d not in cache]
+
+    api_ok = True
+    if missing:
+        try:
+            fetched = _fetch_frankfurter_range(padded_start, end)
+            if fetched:
+                cache.update(fetched)
+                _save_fx_cache(cache)
+        except Exception as e:
+            print(f"[환율] Frankfurter 조회 실패 — 캐시/폴백으로 대체: {e}", flush=True)
+            api_ok = False
+
+    s = _load_settings()
+    fallback_rate = s.get("asaFxRate") or DEFAULT_ASA_FX_RATE
+
+    out: dict[str, float] = {}
+    fallback_dates: list[str] = []
+    last_rate = None
+    for d in _date_range(padded_start, end):
+        if d in cache:
+            last_rate = cache[d]
+        if d >= start:
+            if last_rate is not None:
+                out[d] = last_rate
+            else:
+                out[d] = fallback_rate
+                fallback_dates.append(d)
+
+    return {
+        "rates": out,
+        "source": "frankfurter" if api_ok else ("cache" if len(fallback_dates) < len(wanted_dates) else "fallback"),
+        "isFallback": len(fallback_dates) == len(wanted_dates),
+        "partialFallbackDates": fallback_dates,
+        "fallbackRate": fallback_rate,
+    }
 
 
 # "현재 필터 저장" — 원래는 브라우저 localStorage 라 저장한 사람 자신에게만

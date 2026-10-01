@@ -44,6 +44,24 @@ export async function fetchSettings(): Promise<AppSettings> {
   return res.json()
 }
 
+// ASA 지출(USD) 원화 환산용 날짜별 환율 — 백엔드가 Frankfurter API(ECB 기준,
+// 인증키 불필요)로 조회해 디스크 캐시에 누적한다. rates 는 요청 범위의 모든
+// 날짜를 덮는다(주말/공휴일은 직전 영업일 환율로 보간, API 자체가 실패하면
+// 고정 폴백 환율로 채움 — isFallback 이 그 경우를 알린다).
+export interface FxRatesResponse {
+  rates: Record<string, number>
+  source: "frankfurter" | "cache" | "fallback"
+  isFallback: boolean
+  partialFallbackDates: string[]
+  fallbackRate: number
+}
+
+export async function fetchFxRates(start: string, end: string): Promise<FxRatesResponse> {
+  const res = await fetch(`${API_BASE}/fx-rates?start=${start}&end=${end}`, { cache: "no-store" })
+  if (!res.ok) throw new Error("failed to fetch fx rates")
+  return res.json()
+}
+
 export async function saveAsaFxRate(rate: number): Promise<AppSettings> {
   const res = await fetch(`${API_BASE}/settings/asa-fx-rate`, {
     method: "POST",

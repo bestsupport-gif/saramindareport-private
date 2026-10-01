@@ -40,12 +40,13 @@ function AsaFxRateSetting() {
 
   return (
     <Card className="mt-4">
-      <div className="text-[13px] font-semibold">ASA 지출 원화 환산 — 이번 달 환율</div>
+      <div className="text-[13px] font-semibold">ASA 지출 원화 환산 — 최후 수단 폴백 환율</div>
       <div className="mt-1.5 text-[11.5px] leading-relaxed text-ink-faint">
-        매일 환율을 API로 조회하지 않고, 한 달에 한 번 정해지는 고정 환율값을 여기 입력하면
-        ASA 탭의 지출(USD) 합계에 곱해서 원화 환산액을 같이 보여줍니다. 비워두면 폴백
-        추정 환율(1,400원/달러)로 계산해 "지출(원화 환산·추정)"이라고 표시합니다 — 화면이
-        USD 금액만 보이는 상태로 방치되지 않습니다. 정확한 값은 여기서 입력해주세요.
+        ASA 탭은 기본적으로 Frankfurter API(api.frankfurter.app, 인증키 불필요)로
+        날짜별 USD→KRW 환율을 자동 조회해서 그날그날 다른 환율로 환산합니다(주말·
+        공휴일은 직전 영업일 환율로 채움). 여기 입력하는 값은 그 API 호출 자체가
+        완전히 실패했을 때만 쓰이는 최후 폴백입니다 — 비워두면 그 경우 1,400원/달러로
+        계산해 "지출(원화 환산·추정)"이라고 표시합니다. 평소엔 이 값을 몰라도 됩니다.
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2.5">
         <input

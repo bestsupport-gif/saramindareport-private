@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { useEffect, useMemo, useState } from "react"
 import { SimpleReport } from "#/components/SimpleReport"
-import { fetchSettings } from "#/lib/api"
+import { Card, TopBar } from "#/components/ui"
+import { fetchFxRates, type ReportRow } from "#/lib/api"
 import { CPI_MMP_METRIC_DEFS, type MetricDef } from "#/lib/report"
 
 // 기존 index.html setupCampaignReport('asa') 지표 그대로
@@ -12,43 +13,74 @@ const ASA_BASE_METRIC_DEFS: MetricDef[] = [
   { key: "impressions", label: "노출", unit: "건", color: "#3E9A63", raw: true },
 ]
 
-// "연동 설정" 페이지에서 아무도 이번 달 환율을 아직 입력하지 않았을 때 쓰는
-// 폴백 추정치 — 예전엔 이 경우 원화 환산 열 자체를 안 만들어서 화면이
-// "USD 금액만" 보이는 상태로 무기한 방치됐다(설정 페이지를 들어가 직접
-// 입력하기 전까진 자동으로 안 고쳐짐). "최후 수단으로라도 반드시 원화로
-// 환산해서 보여달라"는 요청에 따라, 설정값이 없을 때도 이 추정 환율로
-// 일단 계산해서 보여주고(라벨에 "추정" 표시), 실제 환율을 입력하는 순간
-// 그 값으로 자동 교체되게 한다.
+// Frankfurter API 호출 자체가 통째로 실패했고(네트워크 차단 등) "연동 설정"에
+// 저장된 폴백 환율도 없을 때 쓰는 최후의 최후 — 백엔드 DEFAULT_ASA_FX_RATE 와
+// 같은 값으로 맞춘다.
 const DEFAULT_ASA_FX_RATE = 1400
 
+// ASA 데이터가 있을 법한 범위를 넉넉히 잡아 한 번에 조회한다 — 날짜별 환율은
+// 선택한 기간과 무관하게 "이 탭에 있는 모든 행"에 필요하므로, 전역 날짜
+// 필터가 바뀔 때마다 다시 부를 필요가 없다(한 번 불러오면 백엔드가 디스크에
+// 캐싱하므로 다음 방문은 거의 즉시 끝난다).
+const FX_RANGE_START = "2025-01-01"
+
 function AsaPage() {
-  // 지출(USD) 원화 환산 — 날짜별로 API를 부르지 않고, "연동 설정"에서 마케터가
-  // 직접 입력한 이번 달 고정 환율을 지출 합계에 곱한다. 설정값이 없으면 위
-  // DEFAULT_ASA_FX_RATE 폴백을 쓴다(라벨로 "추정"임을 밝힘) — compute 로
-  // 두면 raw 필드(cost)가 먼저 합산된 뒤 계산되므로 KPI·캠페인별·일별 표
-  // 어느 단위에서도 그 단위의 지출 합계 × 환율이 된다.
-  const [fxRate, setFxRate] = useState<number | null>(null)
+  // 지출(USD) 원화 환산 — Frankfurter API(ECB 기준, 인증키 불필요)로 날짜별
+  // USD→KRW 환율을 백엔드에서 조회해온다(캐싱·주말 보간·완전 실패 시 고정
+  // 폴백은 백엔드 /api/fx-rates 가 전담). 날짜마다 환율이 달라서 집계 후
+  // compute 로 곱하는 방식(이전 월-고정 환율 때의 방식)은 더 이상 못 쓴다 —
+  // 캠페인별/일별 등 여러 행이 합쳐진 뒤에는 그 합계가 어느 날짜들로
+  // 이루어졌는지 알 수 없어 "그 날짜들의 올바른 환율"을 거꾸로 알아낼 수
+  // 없기 때문이다. 그래서 집계 전, 원본 행 하나하나에 그 행의 날짜 환율로
+  // 이미 계산된 costKRW 를 raw 필드로 끼워 넣는다(SimpleReport 의
+  // rowTransform) — 그러면 어느 단위로 합쳐도(KPI 합계/캠페인별/일별) 그냥
+  // costKRW 끼리 더하기만 하면 된다.
+  const [fx, setFx] = useState<{ rates: Record<string, number>; isFallback: boolean; fallbackRate: number } | null>(null)
   useEffect(() => {
-    fetchSettings().then((s) => setFxRate(s.asaFxRate)).catch(() => {})
+    const end = new Date().toISOString().slice(0, 10)
+    fetchFxRates(FX_RANGE_START, end)
+      .then((r) => setFx({ rates: r.rates, isFallback: r.isFallback, fallbackRate: r.fallbackRate }))
+      .catch(() => setFx({ rates: {}, isFallback: true, fallbackRate: DEFAULT_ASA_FX_RATE }))
   }, [])
+
   const metricDefs = useMemo(() => {
-    const isFallback = fxRate == null
-    const rate = fxRate ?? DEFAULT_ASA_FX_RATE
+    const isFallback = !!fx?.isFallback
     // KRW 환산 열을 지출(USD) 바로 옆(2번째 컬럼)에 둔다 — 맨 끝에 붙이면
     // 설치/클릭/노출, 그리고 그 뒤에 이어지는 MMP 컬럼들에 가려 화면
     // 오른쪽으로 많이 스크롤해야 보여서, 실제로는 환산값이 있는데도
-    // "전부 달러로만 보인다"고 오인하기 쉬웠다.
+    // "전부 달러로만 보인다"고 오인하기 쉬웠다. raw: true — rowTransform 이
+    // 이미 원본 행마다 계산해 둔 값이라, compute 처럼 집계 후 다시 계산하면
+    // (서로 다른 날짜 환율이 섞인) 틀린 값이 나온다.
     return [
       ASA_BASE_METRIC_DEFS[0],
       {
         key: "costKRW",
         label: isFallback ? "지출(원화 환산·추정)" : "지출(원화 환산)",
-        unit: "원", color: "#8B5CF6",
-        compute: (o: Record<string, number>) => (o.cost ?? 0) * rate,
+        unit: "원", color: "#8B5CF6", raw: true,
       },
       ...ASA_BASE_METRIC_DEFS.slice(1),
     ]
-  }, [fxRate])
+  }, [fx])
+
+  // 환율을 아직 못 불러온 상태에서 SimpleReport 를 먼저 마운트하면, 그 안의
+  // 데이터 로딩 effect 는 마운트 시점 한 번만 돌기 때문에(라우트 설정은
+  // 상수로 취급) rowTransform 이 빈 rates 를 영구히 들고 가 버린다. 그래서
+  // 환율이 준비되기 전까지는 SimpleReport 자체를 그리지 않는다.
+  if (!fx) {
+    return (
+      <section>
+        <TopBar title="ASA (Apple Search Ads)" badge="CPI" desc="Apple Search Ads API 실시간 연동" logo="/logos/asa.png" />
+        <Card>
+          <div className="py-10 text-center text-[12.5px] text-ink-faint">환율 정보를 불러오는 중...</div>
+        </Card>
+      </section>
+    )
+  }
+
+  const rowTransform = (r: ReportRow): ReportRow => {
+    const rate = fx.rates[String(r.date)] ?? fx.fallbackRate
+    return { ...r, costKRW: (Number(r.cost) || 0) * rate }
+  }
 
   return (
     <SimpleReport
@@ -60,6 +92,7 @@ function AsaPage() {
         logo: "/logos/asa.png",
         desc: "Apple Search Ads API 실시간 연동",
         metricDefs,
+        rowTransform,
         dimension: { key: "campaign", label: "캠페인" },
         dimensionUi: "multiselect",
         // ⚠ CPI_Raw_Fin 시트의 Channel 값이 실제로 이 문자열들인지 확인 못 했다.
