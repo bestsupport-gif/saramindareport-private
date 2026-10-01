@@ -10,7 +10,6 @@ import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRang
 import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
 import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
-import { DailyChart } from "#/components/DailyChart"
 import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
 import { GroupSelectButtons } from "#/components/GroupSelectButtons"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
@@ -356,6 +355,24 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     })
   }, [filtered, allDates, dimension, effectiveGroup, objectiveMetric])
 
+  // "일별 성과" 섹션의 차트 — 위 그룹칩 차트와 같은 이중축 막대 포맷(왼쪽=광고비,
+  // 오른쪽=MMP 지표)으로 보이게, 특정 그룹에 묶지 않고 전체 합계로 뽑는다.
+  const dailyChartData = useMemo(() => {
+    return allDates.map((date) => {
+      const dayRows = filtered.filter((r) => r.date === date)
+      const spend = dayRows.reduce((s, r) => s + (Number(r.spend) || Number(r.cost) || 0), 0)
+      let right = 0
+      if (objectiveMetric.fromClicks) {
+        right = dayRows.reduce((s, r) => s + (Number(r.clicks) || Number(r.click) || 0), 0)
+      } else if (dimension) {
+        right = dayRows
+          .filter((r) => String(r[dimension.key]) === MMP_DEMO_DIM_LABEL)
+          .reduce((s, r) => s + Number(r[objectiveMetric.key] ?? 0), 0)
+      }
+      return { date, spend, right }
+    })
+  }, [filtered, allDates, dimension, objectiveMetric])
+
   const [extraSorts, setExtraSorts] = useState<Record<string, SortState>>({})
   const extraDimLists = useMemo(() => {
     return (extraDimensions ?? [])
@@ -380,8 +397,6 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       })
       .filter((x) => x.list.length > 0) // 이 매체 데이터엔 해당 차원이 없으면 섹션 자체를 스킵
   }, [filtered, extraDimensions, metricDefs, extraSorts, mmpScopeTotals, mmpMetricDefs, prefix])
-
-  const chartData = useMemo(() => dailyList.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), [dailyList])
 
   const toggleSort = (sort: SortState, set: (s: SortState) => void) => (key: string) => {
     if (sort.key === key) set({ key, dir: sort.dir === "asc" ? "desc" : "asc" })
@@ -486,7 +501,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
 
       <CollapsibleSection title="일별 성과" hint={dimension ? `선택한 기간·${dimension.label} 기준` : "선택한 기간 기준, 헤더 클릭으로 정렬"}>
         <Card>
-          <DailyChart data={chartData} metricDefs={effectiveMetricDefs} />
+          <DualAxisGroupedBarChart data={dailyChartData} rightLabel={objectiveMetric.label} />
         </Card>
         <Card className="px-0 py-2">
           <SortableTable

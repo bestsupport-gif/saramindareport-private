@@ -10,7 +10,6 @@ import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRang
 import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
 import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
-import { DailyChart } from "#/components/DailyChart"
 import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
 import { GroupSelectButtons } from "#/components/GroupSelectButtons"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
@@ -254,6 +253,22 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   const cStart = creativeStart ?? creativeDates[0] ?? null
   const cEnd = creativeEnd ?? creativeDates[creativeDates.length - 1] ?? null
 
+  // "일별 성과" 섹션의 차트 — 그룹명별 성과 차트와 같은 이중축 막대 포맷(왼쪽=
+  // 광고비, 오른쪽=MMP 지표)으로, 특정 캠페인에 묶지 않고 전체 합계로 뽑는다.
+  const dailyChartData = useMemo(() => {
+    return creativeDates.map((date) => {
+      const dayRows = filtered.filter((r) => r.date === date)
+      const spend = dayRows.reduce((s, r) => s + Number(r.spend ?? 0), 0)
+      let right = 0
+      if (objectiveMetric.fromClicks) {
+        right = dayRows.reduce((s, r) => s + Number(r.clicks ?? 0), 0)
+      } else if (mmpMerge) {
+        right = mmpFiltered.filter((r) => r.date === date).reduce((s, r) => s + Number(r[objectiveMetric.key] ?? 0), 0)
+      }
+      return { date, spend, right }
+    })
+  }, [filtered, mmpFiltered, creativeDates, objectiveMetric, mmpMerge])
+
   const mergedImages = useMemo(() => {
     void overrideVersion
     return { ...(data?.creativeImages || {}), ...loadImageOverrides(prefix) } // 직접 업로드한 이미지가 우선
@@ -463,7 +478,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       <CollapsibleSection title="일별 성과"
         hint={mmpMerge ? "선택한 기간 기준 (MMP 퍼널은 캠페인 선택과 무관하게 기간 전체 합계)" : "선택한 기간·캠페인 기준"}>
         <Card>
-          <DailyChart data={dailyList} metricDefs={effectiveMetricDefs} />
+          <DualAxisGroupedBarChart data={dailyChartData} rightLabel={objectiveMetric.label} />
         </Card>
         <Card className="px-0 py-2">
           <SortableTable

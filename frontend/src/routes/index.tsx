@@ -5,7 +5,7 @@ import {
 } from "lucide-react"
 import { TopBar, Card, KpiCards, SectionRow, StatusPill } from "#/components/ui"
 import { SortableTable, type Column } from "#/components/SortableTable"
-import { DailyChart } from "#/components/DailyChart"
+import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
 import { aggregateMetrics, fmtMetric, getPreviousPeriod, sortList, type MetricDef, type SortState } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { normalizeDate } from "#/lib/api"
@@ -169,8 +169,9 @@ function SummaryPage() {
   // 범위는 그 매체 자체 데이터의 최신 날짜에 맞춘다 — 안 그러면 일별 성과
   // 탭에서 고친 것과 같은 "데모만 오늘까지 뻗어서 단절돼 보이는" 문제가
   // 여기도 생긴다.
-  const { map: mmpByMedia, anyDemo: usedMmpDemo } = useMemo(() => {
+  const { map: mmpByMedia, anyDemo: usedMmpDemo, dailyInstalls: mmpDailyInstalls } = useMemo(() => {
     const map = new Map<string, Record<string, number> | null>()
+    const dailyInstalls = new Map<string, number>()
     let anyDemo = false
     filteredPerMedia.forEach((m) => {
       const cfg = MEDIA_MMP_CONFIG[m.source]
@@ -192,14 +193,17 @@ function SummaryPage() {
       }
       const totals: Record<string, number> = { install: 0, signup: 0, applyCompleted: 0, purchaseCompleted: 0 }
       sourceRows.forEach((r) => {
-        totals.install += Number(r[cfg.installKey] ?? 0)
+        const install = Number(r[cfg.installKey] ?? 0)
+        totals.install += install
         totals.signup += Number(r.signup ?? 0)
         totals.applyCompleted += Number(r.applyCompleted ?? 0)
         totals.purchaseCompleted += Number(r.purchaseCompleted ?? 0)
+        const d = normalizeDate(String(r.date ?? ""))
+        dailyInstalls.set(d, (dailyInstalls.get(d) ?? 0) + install)
       })
       map.set(m.source, totals)
     })
-    return { map, anyDemo }
+    return { map, anyDemo, dailyInstalls }
   }, [filteredPerMedia, mmpRawRows, start, end])
 
   const mediaList = useMemo(
@@ -239,6 +243,17 @@ function SummaryPage() {
     const dates = [...new Set(allRows.map((r) => r.date))].filter(Boolean).sort()
     return dates.map((d) => ({ date: d, ...aggregateMetrics(allRows.filter((r) => r.date === d), SUMMARY_METRIC_DEFS) }))
   }, [filteredPerMedia])
+
+  // "전체 일별 추이" 차트 — 다른 탭의 "일별 성과"와 같은 이중축 막대 포맷
+  // (왼쪽=전체 지출, 오른쪽=MMP 설치수 합산).
+  const dailyChartData = useMemo(
+    () => dailyList.map((d) => ({
+      date: d.date,
+      spend: Number((d as Record<string, any>).spend) || 0,
+      right: mmpDailyInstalls.get(d.date) ?? 0,
+    })),
+    [dailyList, mmpDailyInstalls],
+  )
 
   const mediaColumns: Column<Record<string, any>>[] = [
     {
@@ -283,7 +298,7 @@ function SummaryPage() {
 
       <SectionRow title="전체 일별 추이" hint="연동된 모든 매체 합산, 선택한 기간 기준" />
       <Card className="mb-6">
-        <DailyChart data={dailyList} metricDefs={SUMMARY_METRIC_DEFS} />
+        <DualAxisGroupedBarChart data={dailyChartData} rightLabel="MMP 설치수" />
       </Card>
 
       <SectionRow

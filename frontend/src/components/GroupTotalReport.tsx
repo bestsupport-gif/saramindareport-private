@@ -11,7 +11,7 @@ import { demoAppierInmobiRows } from "#/lib/demoData"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
 import { SortableTable, type Column } from "#/components/SortableTable"
-import { DailyChart } from "#/components/DailyChart"
+import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 
 export interface GroupMediaSpec {
@@ -147,11 +147,23 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
       const dayRows = allCommon.filter((r) => r.date === d)
       return {
         date: d,
+        spend: dayRows.reduce((s, r) => s + r.spend, 0),
         clicks: dayRows.reduce((s, r) => s + r.clicks, 0),
         impressions: dayRows.reduce((s, r) => s + r.impressions, 0),
       }
     })
   }, [filteredPerMedia])
+
+  // "전체 일별 추이" 차트 — 다른 탭과 같은 이중축 막대 포맷. 통화가 섞이는
+  // CPI(blendSpend=false)는 지출을 더할 수 없어 클릭/노출을 대신 쓴다.
+  const dailyChartData = useMemo(
+    () => dailyList.map((d) => ({
+      date: d.date,
+      spend: blendSpend ? d.spend : d.clicks,
+      right: blendSpend ? d.clicks : d.impressions,
+    })),
+    [dailyList, blendSpend],
+  )
 
   const kpiMetricDefs: MetricDef[] = blendSpend
     ? [
@@ -217,7 +229,11 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
 
       <CollapsibleSection title="전체 일별 추이" hint="선택한 기간·연동된 매체 합산">
         <Card>
-          <DailyChart data={dailyList} metricDefs={CLICKS_IMPRESSIONS_DEFS} />
+          <DualAxisGroupedBarChart
+            data={dailyChartData}
+            spendLabel={blendSpend ? "지출" : "클릭"}
+            rightLabel={blendSpend ? "클릭" : "노출"}
+          />
         </Card>
       </CollapsibleSection>
 
