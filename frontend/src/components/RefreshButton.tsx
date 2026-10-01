@@ -120,7 +120,16 @@ export function RefreshButton({ className }: { className?: string }) {
   const disabled = phase === "running"
   const sourceNames = Object.keys(sources)
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    // w-full: 이 루트 div 는 "flex px-2.5 pb-3"(부모, row 방향 flex) 안의 유일한
+    // 자식이라 flex-grow 가 없으면 기본적으로 "내용 기준" 너비로만 잡힌다 —
+    // 즉 버튼 줄(flex-1)과 그 아래 상세 패널(매체별 결과, 줄바꿈 안 되는 긴
+    // 라벨+타임스탬프 한 줄) 중 "그 순간 더 넓은 쪽"이 전체 폭을 정했다.
+    // 화살표를 눌러 패널이 열리면 패널의 더 넓은 내용 기준 폭으로 늘어났다가
+    // (버튼도 같이 넓어짐), 패널을 닫으면 버튼 줄의 좁은 내용 기준 폭으로
+    // 줄어드는(버튼도 같이 좁아짐) 게 "화살표 클릭 전/후 버튼 크기가 달라진다"
+    // 버그의 정체였다. w-full 로 폭을 부모(사이드바)가 준 자리에 고정하면
+    // 아래 패널이 있든 없든 버튼 줄의 너비가 항상 같다.
+    <div className={cn("flex w-full flex-col gap-1.5", className)}>
       <WorkingBadge open={phase === "running"} />
       <div className="flex gap-1.5">
         <button
