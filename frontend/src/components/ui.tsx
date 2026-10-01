@@ -21,28 +21,34 @@ export function Card({ className, children }: { className?: string; children: Re
 }
 
 // 증감율 배지 — "default"/"stat" 두 변형이 공유한다. change==null 은 비교
-//불가(직전 동기간 값이 0/없음, 0으로 나누기 방지) 상태.
+// 불가(직전 동기간 값이 0/없음, 0으로 나누기 방지) 상태. 색상은 국내 증권
+// 시세 관례(상승=빨강, 하락=파랑)를 따른다 — 서구권의 초록/빨강과 반대라
+// 헷갈리기 쉬워, 배지에 "직전 동기간 대비" 라벨을 항상 같이 보여준다
+// (title 툴팁만으로는 hover 전엔 안 보여서 불충분하다는 피드백 반영).
 function ChangeBadge({ change, size = "sm" }: { change: number | null; size?: "sm" | "md" }) {
   const up = change != null && change > 0
   const down = change != null && change < 0
   const Icon = up ? TrendingUp : down ? TrendingDown : null
   return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full font-bold",
-        size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-[12px]",
-        change == null
-          ? "bg-bg text-ink-faint dark:bg-[#1C2B4A]"
-          : up
-            ? "bg-[#E7F7EE] text-good dark:bg-[#12321F] dark:text-[#4ADE80]"
-            : down
-              ? "bg-[#FDECEC] text-bad dark:bg-[#3A1414] dark:text-[#F87171]"
-              : "bg-bg text-ink-faint dark:bg-[#1C2B4A]",
-      )}
-      title="직전 동기간(선택한 기간과 같은 일수의 바로 이전 구간) 대비"
-    >
-      {Icon && <Icon size={size === "sm" ? 11 : 12} strokeWidth={2.75} />}
-      {change == null ? "—" : `${Math.abs(change).toFixed(1)}%`}
+    <span className="inline-flex flex-col items-end gap-0.5">
+      <span
+        className={cn(
+          "inline-flex shrink-0 items-center gap-1 rounded-full font-bold",
+          size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-[12px]",
+          change == null
+            ? "bg-bg text-ink-faint dark:bg-[#1C2B4A]"
+            : up
+              ? "bg-[#FDECEC] text-[#EF4444] dark:bg-[#3A1414] dark:text-[#F87171]"
+              : down
+                ? "bg-[#EAF2FF] text-[#3B82F6] dark:bg-[#132A4D] dark:text-[#60A5FA]"
+                : "bg-bg text-ink-faint dark:bg-[#1C2B4A]",
+        )}
+        title="직전 동기간(선택한 기간과 같은 일수의 바로 이전 구간) 대비"
+      >
+        {Icon && <Icon size={size === "sm" ? 11 : 12} strokeWidth={2.75} />}
+        {change == null ? "—" : `${Math.abs(change).toFixed(1)}%`}
+      </span>
+      <span className="whitespace-nowrap text-[9.5px] font-medium text-ink-faint">직전 동기간 대비</span>
     </span>
   )
 }
@@ -60,11 +66,21 @@ function statIconFor(key: string) {
   return STAT_ICON_MAP.find((e) => e.keys.includes(key)) ?? { icon: BarChart3, iconCls: "text-[#D6488B] dark:text-[#F9A8D4]", bgCls: "bg-[#FDE2ED] dark:bg-[#3A1F2C]" }
 }
 
+// variant="stat" 카드 배경 — 대시보드 키컬러(이중축 차트의 광고비 막대
+// #6C5CE7 인디고/퍼플 계열)에서 뽑은 톤. 카드 3장이 전부 같은 색이면
+// 밋밋해서, 같은 색상군 안에서 명도만 다른 그라데이션 3종을 순서대로
+// 돌려쓴다.
+const STAT_CARD_GRADIENTS = [
+  "bg-gradient-to-br from-[#F1EEFC] to-[#E1D9F9] dark:from-[#241F3D] dark:to-[#2C2650]",
+  "bg-gradient-to-br from-[#E9E3FB] to-[#D2C5F5] dark:from-[#282152] dark:to-[#332A62]",
+  "bg-gradient-to-br from-[#E1D9F9] to-[#C3B2F0] dark:from-[#2C2456] dark:to-[#3B2F72]",
+]
+
 // prevTotals 를 주면(선택한 기간이 명시적일 때만, GlobalDateRangeControl 의
 // "전체 기간" 상태에선 비교 기준이 없어 호출부가 null 을 준다) 카드마다
-// "직전 동기간 대비" 증감율 배지를 같이 보여준다. variant="stat" 은 크림톤
-// 배경 + 좌상단 파스텔 아이콘 사각형 + 하단 증감율 pill 로 된 디자인
-// 개편본(Summary 페이지 참고 스크린샷 스펙) — 다른 탭은 기존 "default" 그대로.
+// "직전 동기간 대비" 증감율 배지를 같이 보여준다. variant="stat" 은 브랜드
+// 키컬러 그라데이션 배경 + 좌상단 파스텔 아이콘 사각형 + 하단 증감율 pill
+// 로 된 디자인 개편본 — 전체 탭 상단 요약 카드에 공통 적용한다.
 export function KpiCards({
   metricDefs, totals, prevTotals, variant = "default",
 }: {
@@ -78,22 +94,25 @@ export function KpiCards({
   if (variant === "stat") {
     return (
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {primary.map((m) => {
+        {primary.map((m, i) => {
           const change = prevTotals ? pctChange(totals[m.key], prevTotals[m.key]) : null
           const { icon: Icon, iconCls, bgCls } = statIconFor(m.key)
           return (
             <div
               key={m.key}
-              className="rounded-[20px] bg-[#F5F1E8] px-[22px] py-5 shadow-[0_1px_2px_rgba(15,26,51,.03)] dark:bg-[#221D17]"
+              className={cn(
+                "rounded-[20px] px-[22px] py-5 shadow-[0_1px_2px_rgba(15,26,51,.03)]",
+                STAT_CARD_GRADIENTS[i % STAT_CARD_GRADIENTS.length],
+              )}
             >
               <div className={cn("flex h-11 w-11 items-center justify-center rounded-2xl", bgCls)}>
                 <Icon size={22} strokeWidth={2.25} className={iconCls} />
               </div>
-              <div className="mt-3.5 text-[26px] font-bold tracking-tight text-[#1F2430] dark:text-[#F3EEE3]">
+              <div className="mt-3.5 text-[26px] font-bold tracking-tight text-[#28224A] dark:text-[#F3EEFC]">
                 {fmt(totals[m.key])}
                 <span className="ml-0.5 text-[13px] font-medium text-ink-faint">{m.unit || ""}</span>
               </div>
-              <div className="mt-1 text-[12.5px] font-medium text-ink-sub dark:text-[#B8AE9C]">{m.label} 합계</div>
+              <div className="mt-1 text-[12.5px] font-medium text-[#5B5480] dark:text-[#C3B8E8]">{m.label} 합계</div>
               {prevTotals && (
                 <div className="mt-3">
                   <ChangeBadge change={change} size="md" />

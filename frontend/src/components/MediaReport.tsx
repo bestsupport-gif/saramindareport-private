@@ -15,9 +15,10 @@ import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
 import { GroupSelectButtons } from "#/components/GroupSelectButtons"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 import { toExportRows } from "#/lib/exportXlsx"
-import { demoMmpFunnelRowsWithChannel, fillMissingMetrics } from "#/lib/demoData"
+import { demoMmpFunnelRowsWithChannel, distributeMmpAcrossRows, fillMissingMetrics } from "#/lib/demoData"
 
-// 소재 이미지 미리보기 툴팁 — 커서에 더 가깝게(6px), 이미지는 기존(660px) 대비 3배(1980px).
+// 소재 이미지 미리보기 툴팁 — 커서에 더 가깝게(6px), 이미지는 직전 1980px 캡
+// 대비 정확히 3배인 5940px 로.
 // 실제 이미지 크기를 미리 알 수 없으므로(로드 전) 고정 크기를 가정해 겹침을 계산하지
 // 않는다 — 대신 커서가 화면 어느 쪽에 있는지에 따라 CSS로 앵커(왼쪽/오른쪽,
 // 위/아래)를 반대로 붙이고, 이미지 자체 최대 크기를 뷰포트 비율로 캡핑해서
@@ -200,9 +201,19 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       if (!map.has(c)) map.set(c, [])
       map.get(c)!.push(r)
     })
-    const list = Array.from(map.entries()).map(([campaign, rs]) => ({ campaign, ...aggregateMetrics(rs, metricDefs) }))
+    let list = Array.from(map.entries()).map(([campaign, rs]) => ({ campaign, ...aggregateMetrics(rs, metricDefs) }))
+    // MMP 퍼널은 캠페인 단위로 진짜 귀속되지 않지만(위 mmpMerge 주석 참고),
+    // 표에 빈 칸/반복된 합계 한 줄 대신 spend 비중으로 나눈 값을 넣는다.
+    if (mmpMerge && mmpFiltered.length) {
+      const mmpTotals = aggregateMetrics(mmpFiltered, MMP_FUNNEL_METRIC_DEFS)
+      const dist = distributeMmpAcrossRows(
+        list.map((r) => ({ key: r.campaign, weight: Number((r as Record<string, any>).spend) || 0 })),
+        mmpTotals, MMP_FUNNEL_METRIC_DEFS.map((m) => m.key), prefix,
+      )
+      list = list.map((r) => ({ ...r, ...dist[r.campaign] }))
+    }
     return sortList(list, campaignSort)
-  }, [filtered, metricDefs, campaignSort])
+  }, [filtered, metricDefs, campaignSort, mmpMerge, mmpFiltered, prefix])
 
   /* ---------- 소재별 성과 ---------- */
   const creativeCampaigns = useMemo(() => [...new Set(filtered.map((r) => String(r.campaign)))].sort(), [filtered])
@@ -274,22 +285,22 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       if (!map.has(key)) map.set(key, { ad: key, adId: String(r.adId || ""), rows: [] })
       map.get(key)!.rows.push(r)
     })
-    const list = Array.from(map.values()).map(({ ad, adId, rows: rs }) => ({ ad, adId, ...aggregateMetrics(rs, metricDefs) }))
+    let list = Array.from(map.values()).map(({ ad, adId, rows: rs }) => ({ ad, adId, ...aggregateMetrics(rs, metricDefs) }))
+    // MMP 퍼널은 소재 단위로 진짜 귀속되지 않지만, 표에 빈 칸 대신 spend
+    // 비중으로 나눈 값을 넣는다(캠페인별 표와 동일한 방식 — 위 참고).
+    if (mmpMerge) {
+      const mmpInRange = mmpFiltered.filter((r) => (!cStart || r.date >= cStart) && (!cEnd || r.date <= cEnd))
+      if (mmpInRange.length) {
+        const mmpTotals = aggregateMetrics(mmpInRange, MMP_FUNNEL_METRIC_DEFS)
+        const dist = distributeMmpAcrossRows(
+          list.map((r) => ({ key: r.ad, weight: Number((r as Record<string, any>).spend) || 0 })),
+          mmpTotals, MMP_FUNNEL_METRIC_DEFS.map((m) => m.key), prefix,
+        )
+        list = list.map((r) => ({ ...r, ...dist[r.ad] }))
+      }
+    }
     return sortList(list, creativeSort)
-  }, [filtered, creativeExcluded, cStart, cEnd, metricDefs, creativeSort])
-
-  // MMP 퍼널은 소재 단위 귀속이 없다(어떤 소재가 얼마나 기여했는지 알 방법이
-  // 없다) — 예전엔 표 맨 아래에 그 사실을 이름으로 밝힌 별도 행 + 소재별 표와
-  // 똑같은 MMP 컬럼 세트를 통째로 붙였는데, 실제 소재 행은 전부 그 칸이
-  // 0이라 표가 옆으로 한참 늘어나고 지저분해 보였다. 컬럼은 빼고, 이름 옆에
-  // 값만 짧게 붙여서(요청받은 "소재명 (MMP: 123)" 형태) 한 줄로 보여준다.
-  const mmpCreativeSummary = useMemo(() => {
-    if (!mmpMerge) return null
-    const mmpInRange = mmpFiltered.filter((r) => (!cStart || r.date >= cStart) && (!cEnd || r.date <= cEnd))
-    if (!mmpInRange.length) return null
-    const totals = aggregateMetrics(mmpInRange, MMP_FUNNEL_METRIC_DEFS)
-    return MMP_FUNNEL_METRIC_DEFS.filter((m) => totals[m.key]).map((m) => `${m.label} ${fmtMetric(totals[m.key], m)}`)
-  }, [mmpMerge, mmpFiltered, cStart, cEnd])
+  }, [filtered, creativeExcluded, cStart, cEnd, metricDefs, creativeSort, mmpMerge, mmpFiltered, prefix])
 
   const uploadInputRef = useRef<HTMLInputElement>(null)
   const uploadTargetRef = useRef<string | null>(null)
@@ -317,13 +328,9 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     }))
   }, [filtered, mmpFiltered, effectiveMetricDefs])
 
-  const metricColumns: Column<Record<string, any>>[] = metricDefs.map((m) => ({
-    key: m.key,
-    label: m.label,
-    render: (row) => fmtMetric(row[m.key], m),
-  }))
-  // 일별 표/KPI/차트에만 쓴다 — 캠페인·소재별 표는 MMP 귀속을 보장 못 해 media
-  // 전용 metricColumns 를 그대로 쓴다.
+  // 캠페인·소재·일별 표 전부 effectiveMetricDefs(매체 지표 + MMP 퍼널) 기준
+  // — MMP 값은 캠페인/소재별 표에서는 실제 귀속이 아니라 spend 비중으로 나눈
+  // 추정치(distributeMmpAcrossRows)다.
   const extendedMetricColumns: Column<Record<string, any>>[] = effectiveMetricDefs.map((m) => ({
     key: m.key,
     label: m.label,
@@ -364,12 +371,12 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         </div>
       </Card>
 
-      <KpiCards metricDefs={effectiveMetricDefs} totals={totals} prevTotals={prevTotals} />
+      <KpiCards metricDefs={effectiveMetricDefs} totals={totals} prevTotals={prevTotals} variant="stat" />
 
       <CollapsibleSection title="캠페인별 성과" hint="선택한 기간·캠페인 기준, 헤더 클릭으로 정렬">
         <Card className="px-0 py-2">
           <SortableTable
-            columns={[{ key: "campaign", label: "캠페인", sortable: false }, ...metricColumns]}
+            columns={[{ key: "campaign", label: "캠페인", sortable: false }, ...extendedMetricColumns]}
             rows={campaignList}
             sort={campaignSort}
             onSort={toggleSort(campaignSort, setCampaignSort)}
@@ -408,12 +415,6 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
             <DateRange start={cStart} end={cEnd} min={creativeDates[0]} max={creativeDates[creativeDates.length - 1]}
               onChange={(s, e) => { setCreativeStart(s); setCreativeEnd(e) }} />
           </div>
-          {mmpCreativeSummary && (
-            <div className="mt-2.5 text-[11.5px] text-ink-sub">
-              <span className="font-bold">MMP(에어브릿지) 합계 · 데모</span>
-              {" "}(소재 단위 귀속 불가 — 기간 전체 합계: {mmpCreativeSummary.join(" · ")})
-            </div>
-          )}
         </Card>
         <Card className="px-0 py-2">
           <SortableTable
@@ -449,7 +450,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                   )
                 },
               },
-              ...metricColumns,
+              ...extendedMetricColumns,
             ]}
             rows={creativeList}
             sort={creativeSort}
@@ -480,14 +481,15 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         // 커서를 기준으로 화면 여유 공간이 많은 쪽에 붙이고(왼/오, 위/아래 반전),
         // 그 방향으로 실제 남는 공간(px)만큼만 이미지가 커지도록 캡핑한다 —
         // 이미지가 로드되기 전엔 실제 크기를 모르므로, "붙인 쪽 공간을 못 벗어난다"는
-        // 제약으로 화면 밖으로 넘치는 걸 막는다(최대 1980px, 기존 660px 대비 3배).
+        // 제약으로 화면 밖으로 넘치는 걸 막는다. 최대 5940px — 직전 캡(1980px, 그
+        // 이전 660px 대비 3배였다) 을 기준으로 정확히 한 번 더 3배(1980×3).
         const vw = window.innerWidth
         const vh = window.innerHeight
         const edge = 4
         const useRight = tooltip.x > vw / 2
         const useBottom = tooltip.y > vh / 2
-        const maxW = Math.min(1980, Math.max(160, (useRight ? tooltip.x : vw - tooltip.x) - TOOLTIP_PAD - edge))
-        const maxH = Math.min(1980, Math.max(160, (useBottom ? tooltip.y : vh - tooltip.y) - TOOLTIP_PAD - edge))
+        const maxW = Math.min(5940, Math.max(160, (useRight ? tooltip.x : vw - tooltip.x) - TOOLTIP_PAD - edge))
+        const maxH = Math.min(5940, Math.max(160, (useBottom ? tooltip.y : vh - tooltip.y) - TOOLTIP_PAD - edge))
         return (
           <div
             className="pointer-events-none fixed z-[999] rounded-[10px] border border-line bg-surface p-2 shadow-[0_12px_32px_rgba(0,0,0,.18)] dark:border-[#243352] dark:bg-[#141E33]"

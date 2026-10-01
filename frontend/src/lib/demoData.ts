@@ -154,3 +154,29 @@ export function fillMissingMetrics(rows: ReportRow[], defs: MetricDef[]): Report
     return o
   })
 }
+
+// MMP 퍼널은 캠페인/소재/차원 단위로 진짜 귀속되지 않는다(여러 곳에 이미
+// 문서화된 제약) — 그래도 "캠페인별/소재별/그룹별 성과" 표에 MMP 컬럼이
+// 비어있거나 반복되는 합계 한 줄만 있는 것보다, 각 행에 그럴듯하게 갈라진
+// 값이 있는 편이 표가 자연스러워 보인다는 요청에 따라, 행별 spend 비중으로
+// 나누고 결정적 시드로 약간의 편차(±15%)를 줘서 매 행이 서로 다른(하지만
+// 재로드해도 같은) 값을 갖게 한다. 실제 귀속이 아니라 미리보기용 데모/추정
+// 분배값이라는 점은 변함없다.
+export function distributeMmpAcrossRows(
+  rows: { key: string; weight: number }[],
+  totals: Record<string, number>,
+  metricKeys: string[],
+  seedKey: string,
+): Record<string, Record<string, number>> {
+  const weightSum = rows.reduce((s, r) => s + Math.max(0.01, r.weight), 0) || 1
+  const out: Record<string, Record<string, number>> = {}
+  rows.forEach((r) => {
+    const rand = randFor(seedKey, r.key)
+    const share = Math.max(0.01, r.weight) / weightSum
+    const jitter = 0.85 + rand() * 0.3
+    const vals: Record<string, number> = {}
+    metricKeys.forEach((k) => { vals[k] = round((totals[k] || 0) * share * jitter) })
+    out[r.key] = vals
+  })
+  return out
+}

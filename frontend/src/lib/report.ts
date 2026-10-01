@@ -213,14 +213,21 @@ export interface ObjectiveMetric {
   // 캠페인 무관 기간 합계로만 보여준다 — mmpMerge 가 이미 그렇게 쓰고 있다).
   fromClicks?: boolean
 }
-const OBJECTIVE_METRIC_RULES: { test: RegExp; metric: ObjectiveMetric }[] = [
-  { test: /APPLY/i, metric: { key: "applyCompleted", label: "MMP 지원수" } },
-  { test: /TRAFFIC/i, metric: { key: "clicks", label: "클릭수", fromClicks: true } },
-  { test: /INSTALL/i, metric: { key: "install", label: "MMP 설치수" } },
-  { test: /CONVERSION/i, metric: { key: "purchaseAmount", label: "MMP 매출" } },
-]
-const DEFAULT_OBJECTIVE_METRIC: ObjectiveMetric = { key: "install", label: "MMP 설치수" }
-export function resolveObjectiveMetric(groupName: string): ObjectiveMetric {
-  const hit = OBJECTIVE_METRIC_RULES.find((r) => r.test.test(groupName))
-  return hit ? hit.metric : DEFAULT_OBJECTIVE_METRIC
+// installKey: DA MMP(MMP_FUNNEL_METRIC_DEFS)는 "install", CPI MMP
+// (CPI_MMP_METRIC_DEFS)는 "installsApp" — 매체 탭마다 다른 스프레드시트의
+// 필드명을 쓴다(ASA/Google Ads 는 CPI MMP). hasPurchase: CPI MMP 는 구매
+// 지표 자체가 없어(다른 퍼널) CONVERSION 규칙을 installKey 로 대체한다.
+export function resolveObjectiveMetric(
+  groupName: string, opts?: { installKey?: "install" | "installsApp"; hasPurchase?: boolean },
+): ObjectiveMetric {
+  const installKey = opts?.installKey ?? "install"
+  const installMetric: ObjectiveMetric = { key: installKey, label: "MMP 설치수" }
+  const rules: { test: RegExp; metric: ObjectiveMetric }[] = [
+    { test: /APPLY/i, metric: { key: "applyCompleted", label: "MMP 지원수" } },
+    { test: /TRAFFIC/i, metric: { key: "clicks", label: "클릭수", fromClicks: true } },
+    { test: /INSTALL/i, metric: installMetric },
+    { test: /CONVERSION/i, metric: opts?.hasPurchase === false ? installMetric : { key: "purchaseAmount", label: "MMP 매출" } },
+  ]
+  const hit = rules.find((r) => r.test.test(groupName))
+  return hit ? hit.metric : installMetric
 }

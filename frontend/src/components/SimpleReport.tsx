@@ -3,19 +3,21 @@
 import { useEffect, useMemo, useState } from "react"
 import { fetchReport, type ReportRow, type ReportSource } from "#/lib/api"
 import {
-  MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmtMetric, getPreviousPeriod, loadSavedState, persistState, sortList,
-  type MetricDef, type SavedView, type SortState,
+  MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmtMetric, getPreviousPeriod, loadSavedState, persistState,
+  resolveObjectiveMetric, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
 import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DailyChart } from "#/components/DailyChart"
+import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
+import { GroupSelectButtons } from "#/components/GroupSelectButtons"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 import { ExcelUploadButton } from "#/components/ExcelUploadButton"
 import { toExportRows } from "#/lib/exportXlsx"
 import type { UploadableSource } from "#/lib/api"
-import { demoAppierInmobiRows, demoMmpFunnelRowsWithChannel, fillMissingMetrics } from "#/lib/demoData"
+import { demoAppierInmobiRows, demoMmpFunnelRowsWithChannel, distributeMmpAcrossRows, fillMissingMetrics } from "#/lib/demoData"
 
 /* 이미 다른 탭이 수집해 정상 동작 중인 소스 여러 개를 한 화면에 합칠 때 쓴다
    (CPI 통합 = ASA + Google Ads). 각 소스를 공통 필드명으로 맞추고 channel 값을
@@ -68,6 +70,14 @@ export interface SimpleReportConfig {
   uploadSource?: UploadableSource
 }
 
+// MMP 데모/실제 병합 행은 dimension.key 자리에 이 라벨을 채워 넣는다 —
+// 캠페인/OS 단위 귀속이 없다는 뜻이라, 필터 칩·드롭다운이나 차원별 표에
+// 실제 값인 것처럼 섞여 나오면 안 된다(컴포넌트 바깥에 둬서 데이터 로드
+// useEffect 와 표시용 useMemo 양쪽에서 같은 상수를 쓸 수 있게 한다 — 실제
+// MMP 채널 매칭이 붙었을 때 원본 CSV 행에 dimension 필드 자체가 없어서
+// String(undefined) 가 "undefined" 로 화면에 노출되는 걸 막는 안전망).
+const MMP_DEMO_DIM_LABEL = "MMP(에어브릿지) 합계 · 데모"
+
 export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const {
     prefix, source, title, badge, desc, logo, logoScale, metricDefs, dimension, dimensionUi,
@@ -87,6 +97,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const [campaignFilters, setCampaignFilters] = useState<string[]>([])
   const [dimSort, setDimSort] = useState<SortState>({ key: "cost", dir: "desc" })
   const [dailySort, setDailySort] = useState<SortState>({ key: "date", dir: "asc" })
+  const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
 
   // localStorage 저장 키. 기존 저장분(osExcluded/networkExcluded)과 호환된다.
   const excludedKey = dimension ? `${dimension.key}Excluded` : null
@@ -141,6 +152,10 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
               if (!hit) return []
               const o: ReportRow = { ...r, channel: hit.as }
               mmpMetricDefs.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
+              // 실제 MMP CSV 원본 행엔 이 탭의 dimension 필드(캠페인/OS 등)가
+              // 아예 없다 — 비워두면 String(undefined) 가 "undefined" 로
+              // 화면에 그대로 노출된다(데모 분기는 이미 이렇게 채워왔다).
+              if (dimension && o[dimension.key] == null) o[dimension.key] = MMP_DEMO_DIM_LABEL
               return [o]
             })
           } catch (e) {
@@ -212,11 +227,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     persistState(prefix, state)
   }
 
-  // MMP 데모/실제 병합 행은 dimension.key 자리에 이 라벨을 채워 넣는다(위 useEffect
-  // 참고) — 캠페인/OS 단위 귀속이 없다는 뜻이라, 필터 칩·드롭다운이나 차원별
-  // 표에 실제 값인 것처럼 섞여 나오면 안 된다. 날짜별 합계(KPI·일별 표)에는
-  // 그대로 포함해야 하므로 rows/filtered 에서는 안 뺀다 — 표시 단계에서만 뺀다.
-  const MMP_DEMO_DIM_LABEL = "MMP(에어브릿지) 합계 · 데모"
+  // (MMP_DEMO_DIM_LABEL 은 컴포넌트 바깥 모듈 스코프에 정의 — 위 참고)
 
   const dimValues = useMemo(
     () => (dimension ? [...new Set(rows.map((r) => String(r[dimension.key])))].filter((v) => v !== MMP_DEMO_DIM_LABEL).sort() : []),
@@ -268,15 +279,17 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     label: m.label,
     render: (row) => fmtMetric(row[m.key], m),
   }))
-  // 차원(OS/캠페인/네트워크 등)별 표는 MMP 열을 안 붙인다 — MMP 는 그 차원에
-  // 귀속되지 않아(위 MMP_DEMO_DIM_LABEL 처리 참고) 실제 값 행은 항상 0으로만
-  // 찍혀서 표만 옆으로 길어지고 지저분해 보였다. 매체 자체 지표만 보여주고,
-  // MMP 합계는 아래 mmpDimSummary 로 이름 옆에 한 줄 요약해서 보여준다.
-  const dimMetricColumns: Column<Record<string, any>>[] = metricDefs.map((m) => ({
-    key: m.key,
-    label: m.label,
-    render: (row) => fmtMetric(row[m.key], m),
-  }))
+
+  // 이 탭의 현재 필터 범위에서 MMP(에어브릿지) 합계 — 차원/추가차원 표 모두
+  // 이 값을 spend 비중으로 나눠서 쓴다(distributeMmpAcrossRows, MediaReport
+  // 의 캠페인·소재별 표와 동일한 방식). 실제 귀속이 아니라 미리보기용 추정
+  // 분배값이다.
+  const mmpScopeTotals = useMemo(() => {
+    if (!mmpMerge) return null
+    const mmpRows = filtered.filter((r) => (dimension ? String(r[dimension.key]) === MMP_DEMO_DIM_LABEL : false))
+    if (!mmpRows.length) return null
+    return aggregateMetrics(mmpRows, mmpMetricDefs)
+  }, [filtered, dimension, mmpMerge, mmpMetricDefs])
 
   const dimList = useMemo(() => {
     if (!dimension) return []
@@ -287,23 +300,61 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       if (!map.has(v)) map.set(v, [])
       map.get(v)!.push(r)
     })
-    const list = Array.from(map.entries()).map(([v, rs]) => ({ [dimension.key]: v, ...aggregateMetrics(rs, metricDefs) }))
+    let list = Array.from(map.entries()).map(([v, rs]) => ({ [dimension.key]: v, ...aggregateMetrics(rs, metricDefs) }))
+    if (mmpScopeTotals) {
+      const dist = distributeMmpAcrossRows(
+        list.map((r) => ({ key: String(r[dimension.key]), weight: Number((r as Record<string, any>).spend ?? (r as Record<string, any>).cost) || 0 })),
+        mmpScopeTotals, mmpMetricDefs.map((m) => m.key), `${prefix}-${dimension.key}`,
+      )
+      list = list.map((r) => ({ ...r, ...dist[String(r[dimension.key])] }))
+    }
     return sortList(list, dimSort)
-  }, [filtered, dimension, metricDefs, dimSort])
+  }, [filtered, dimension, metricDefs, dimSort, mmpScopeTotals, mmpMetricDefs, prefix])
 
-  const mmpDimSummary = useMemo(() => {
-    if (!dimension || !mmpMerge) return null
-    const mmpInRange = filtered.filter((r) => String(r[dimension.key]) === MMP_DEMO_DIM_LABEL)
-    if (!mmpInRange.length) return null
-    const totalsMmp = aggregateMetrics(mmpInRange, mmpMetricDefs)
-    return mmpMetricDefs.filter((m) => totalsMmp[m.key]).map((m) => `${m.label} ${fmtMetric(totalsMmp[m.key], m)}`)
-  }, [filtered, dimension, mmpMerge, mmpMetricDefs])
+  const allDates = useMemo(() => [...new Set(filtered.map((r) => r.date))].sort(), [filtered])
 
   const dailyList = useMemo(() => {
-    const dates = [...new Set(filtered.map((r) => r.date))].sort()
-    const list = dates.map((d) => ({ date: d, ...aggregateMetrics(filtered.filter((r) => r.date === d), effectiveMetricDefs) }))
+    const list = allDates.map((d) => ({ date: d, ...aggregateMetrics(filtered.filter((r) => r.date === d), effectiveMetricDefs) }))
     return sortList(list, dailySort)
-  }, [filtered, effectiveMetricDefs, dailySort])
+  }, [filtered, allDates, effectiveMetricDefs, dailySort])
+
+  // "그룹명별 성과"(이중축 막대 차트) — MediaReport(Meta/Taboola)와 동일한
+  // 패턴을 dimension 이 있는 모든 탭(ASA/Criteo/Google Ads/VVC 의 "캠페인",
+  // Appier/Inmobi/RTBH 의 "OS")에 재사용한다. Reward 계열(rCPA/rCPE/rCPY)
+  // 은 dimension 이 "network"(제휴사 이름)라 목적 키워드 개념 자체가 안
+  // 맞아 스킵한다.
+  const showGroupChart = !!dimension && dimension.key !== "network"
+  const isCpiMmp = mmpMetricDefs.some((m) => m.key === "installsApp")
+  const hasPurchase = mmpMetricDefs.some((m) => m.key === "purchaseAmount")
+  const effectiveGroup = showGroupChart
+    ? (selectedGroup && dimValues.includes(selectedGroup) ? selectedGroup : dimValues[0] ?? null)
+    : null
+  const objectiveMetric = useMemo(
+    () => resolveObjectiveMetric(effectiveGroup ?? "", { installKey: isCpiMmp ? "installsApp" : "install", hasPurchase }),
+    [effectiveGroup, isCpiMmp, hasPurchase],
+  )
+  const groupChartData = useMemo(() => {
+    if (!effectiveGroup || !dimension) return []
+    // x축 날짜는 선택된 그룹이 아니라 현재 필터 전체 기준으로 고정한다 —
+    // 그룹마다 활동 날짜 수가 달라 그룹별로 다시 구하면, 그룹을 바꿀 때마다
+    // 막대 개수가 바뀌며 차트가 좌우로 밀리는 버그가 생긴다(MediaReport 에서
+    // 실측 확인된 동일 버그를 여기서도 선제 방지).
+    return allDates.map((date) => {
+      const groupRows = filtered.filter((r) => String(r[dimension.key]) === effectiveGroup && r.date === date)
+      const spend = groupRows.reduce((s, r) => s + (Number(r.spend) || Number(r.cost) || 0), 0)
+      let right = 0
+      if (objectiveMetric.fromClicks) {
+        right = groupRows.reduce((s, r) => s + (Number(r.clicks) || Number(r.click) || 0), 0)
+      } else {
+        // MMP 퍼널은 차원 단위 귀속이 안 돼(위 MMP_DEMO_DIM_LABEL 처리 참고)
+        // 이 탭의 그 날짜 MMP 합계를 그대로 쓴다.
+        right = filtered
+          .filter((r) => String(r[dimension.key]) === MMP_DEMO_DIM_LABEL && r.date === date)
+          .reduce((s, r) => s + Number(r[objectiveMetric.key] ?? 0), 0)
+      }
+      return { date, spend, right }
+    })
+  }, [filtered, allDates, dimension, effectiveGroup, objectiveMetric])
 
   const [extraSorts, setExtraSorts] = useState<Record<string, SortState>>({})
   const extraDimLists = useMemo(() => {
@@ -317,11 +368,18 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           map.get(v)!.push(r)
         })
         const sort = extraSorts[ed.key] ?? { key: "date", dir: "desc" as const }
-        const list = Array.from(map.entries()).map(([v, rs]) => ({ [ed.key]: v, ...aggregateMetrics(rs, effectiveMetricDefs) }))
+        let list = Array.from(map.entries()).map(([v, rs]) => ({ [ed.key]: v, ...aggregateMetrics(rs, metricDefs) }))
+        if (mmpScopeTotals) {
+          const dist = distributeMmpAcrossRows(
+            list.map((r) => ({ key: String(r[ed.key]), weight: Number((r as Record<string, any>).spend ?? (r as Record<string, any>).cost) || 0 })),
+            mmpScopeTotals, mmpMetricDefs.map((m) => m.key), `${prefix}-${ed.key}`,
+          )
+          list = list.map((r) => ({ ...r, ...dist[String(r[ed.key])] }))
+        }
         return { dim: ed, list: sortList(list, sort), sort }
       })
       .filter((x) => x.list.length > 0) // 이 매체 데이터엔 해당 차원이 없으면 섹션 자체를 스킵
-  }, [filtered, extraDimensions, effectiveMetricDefs, extraSorts])
+  }, [filtered, extraDimensions, metricDefs, extraSorts, mmpScopeTotals, mmpMetricDefs, prefix])
 
   const chartData = useMemo(() => dailyList.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), [dailyList])
 
@@ -373,8 +431,8 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           <ExportXlsxButton
             filename={`${prefix}_${new Date().toISOString().slice(0, 10)}.xlsx`}
             sheets={[
-              ...(dimension ? [{ name: `${dimension.label}별 성과`, rows: toExportRows(dimList, dimension, metricDefs) }] : []),
-              ...extraDimLists.map(({ dim, list }) => ({ name: `${dim.label}별 성과`, rows: toExportRows(list, dim, metricDefs) })),
+              ...(dimension ? [{ name: `${dimension.label}별 성과`, rows: toExportRows(dimList, dimension, effectiveMetricDefs) }] : []),
+              ...extraDimLists.map(({ dim, list }) => ({ name: `${dim.label}별 성과`, rows: toExportRows(list, dim, effectiveMetricDefs) })),
               { name: "일별 성과", rows: toExportRows(dailyList, { key: "date", label: "날짜" }, effectiveMetricDefs) },
             ]}
           />
@@ -382,21 +440,13 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         </div>
       </Card>
 
-      <KpiCards metricDefs={effectiveMetricDefs} totals={totals} prevTotals={prevTotals} />
+      <KpiCards metricDefs={effectiveMetricDefs} totals={totals} prevTotals={prevTotals} variant="stat" />
 
       {dimension && (
         <CollapsibleSection title={`${dimension.label}별 성과`} hint={`선택한 기간·${dimension.label} 기준, 헤더 클릭으로 정렬`}>
-          {mmpDimSummary && (
-            <Card>
-              <span className="text-[11.5px] text-ink-sub">
-                <span className="font-bold">MMP(에어브릿지) 합계 · 데모</span>
-                {" "}({dimension.label} 단위 귀속 불가 — 기간 전체 합계: {mmpDimSummary.join(" · ")})
-              </span>
-            </Card>
-          )}
           <Card className="px-0 py-2">
             <SortableTable
-              columns={[{ key: dimension.key, label: dimension.label }, ...dimMetricColumns]}
+              columns={[{ key: dimension.key, label: dimension.label }, ...metricColumns]}
               rows={dimList}
               sort={dimSort}
               onSort={toggleSort(dimSort, setDimSort)}
@@ -406,11 +456,25 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         </CollapsibleSection>
       )}
 
+      {showGroupChart && dimValues.length > 0 && (
+        <CollapsibleSection
+          title="그룹명별 성과"
+          hint={`그룹명(${dimension!.label})에 포함된 목적 키워드(APPLY/TRAFFIC/INSTALL/CONVERSION)에 따라 오른쪽 축 지표가 자동으로 바뀝니다`}
+        >
+          <Card>
+            <GroupSelectButtons groups={dimValues} selected={effectiveGroup} onSelect={setSelectedGroup} />
+          </Card>
+          <Card>
+            <DualAxisGroupedBarChart data={groupChartData} rightLabel={objectiveMetric.label} />
+          </Card>
+        </CollapsibleSection>
+      )}
+
       {extraDimLists.map(({ dim, list, sort }) => (
         <CollapsibleSection key={dim.key} title={`${dim.label}별 성과`} hint={`선택한 기간·${dim.label} 기준, 헤더 클릭으로 정렬`}>
           <Card className="px-0 py-2">
             <SortableTable
-              columns={[{ key: dim.key, label: dim.label }, ...dimMetricColumns]}
+              columns={[{ key: dim.key, label: dim.label }, ...metricColumns]}
               rows={list}
               sort={sort}
               onSort={toggleSort(sort, (s) => setExtraSorts((prev) => ({ ...prev, [dim.key]: s })))}

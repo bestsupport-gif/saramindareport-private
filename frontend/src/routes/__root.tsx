@@ -131,7 +131,7 @@ function RootComponent() {
                   key={it.to}
                   to={it.to}
                   className={cn(
-                    "flex select-none items-center gap-2.5 whitespace-nowrap rounded-[10px] px-3 py-2.5 text-[13.5px] font-medium text-[#B4BDCC] hover:text-primary-dark",
+                    "flex select-none items-center gap-2.5 whitespace-nowrap rounded-[10px] px-3 py-2.5 text-[13.5px] font-bold text-[#B4BDCC] hover:text-primary-dark",
                     collapsed && "md:justify-center md:px-0 md:py-3",
                   )}
                   activeProps={{ className: "font-bold text-primary" }}

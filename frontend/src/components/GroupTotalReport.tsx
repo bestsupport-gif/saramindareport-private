@@ -207,7 +207,7 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
         </div>
       </Card>
 
-      <KpiCards metricDefs={kpiMetricDefs} totals={combinedTotals} prevTotals={prevCombinedTotals} />
+      <KpiCards metricDefs={kpiMetricDefs} totals={combinedTotals} prevTotals={prevCombinedTotals} variant="stat" />
       {!blendSpend && (
         <div className="mb-6 -mt-3 flex items-start gap-1 text-[11.5px] text-ink-faint">
           <Info size={13} strokeWidth={2} className="mt-[1px] shrink-0" />
