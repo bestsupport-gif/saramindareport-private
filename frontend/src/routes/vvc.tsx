@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { SimpleReport } from "#/components/SimpleReport"
-import type { MetricDef } from "#/lib/report"
+import { CPI_MMP_METRIC_DEFS, type MetricDef } from "#/lib/report"
 
 // "유튜브 동영상 캠페인" 밑에 배치하는 VVC 탭 — Google Ads 탭(google-ads.tsx)의
 // 완전한 복제본이다. 구조/로직은 그대로고 prefix/title/route 경로만 다르다
@@ -26,6 +26,12 @@ export const Route = createFileRoute("/vvc")({
         metricDefs: VVC_METRIC_DEFS,
         dimension: { key: "campaign", label: "캠페인" },
         dimensionUi: "multiselect",
+        // Google Ads 탭과 데이터 소스가 같아(위 주석) MMP 매칭도 그대로 재사용한다.
+        mmpMerge: {
+          map: [{ match: ["google ads", "googleads"], as: "google-ads" }],
+          source: "cpi-mmp",
+          metricDefs: CPI_MMP_METRIC_DEFS,
+        },
         emptyText: "※ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",
       }}
     />
