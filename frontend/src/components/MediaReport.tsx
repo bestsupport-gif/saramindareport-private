@@ -14,7 +14,9 @@ import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
 import { GroupSelectButtons } from "#/components/GroupSelectButtons"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 import { toExportRows } from "#/lib/exportXlsx"
-import { demoMmpFunnelRowsWithChannel, distributeMmpAcrossRows, fillMissingMetrics } from "#/lib/demoData"
+import {
+  demoMmpFunnelRowsForDatesWithChannel, demoMmpFunnelRowsWithChannel, distributeMmpAcrossRows, fillMissingMetrics,
+} from "#/lib/demoData"
 
 // 소재 이미지 미리보기 툴팁 — 커서에 더 가깝게(6px), 이미지는 직전 1980px 캡
 // 대비 정확히 3배인 5940px 로.
@@ -104,14 +106,18 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                 MMP_FUNNEL_METRIC_DEFS.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
                 return o
               })
-            // 데모 날짜 범위를 "오늘"이 아니라 실제 매체 데이터의 최신 날짜에
-            // 맞춘다 — 안 그러면 매체 수집이 뜸한 사이 데모/MMP 쪽만 오늘까지
-            // 뻗어나가면서, 실제 데이터가 끝나는 지점부터 매체 지표(지출 등)가
-            // 0으로 뚝 떨어져 "일별 성과 차트가 멈춘 것처럼" 보이는 버그가 있었다.
-            const realDates = (d.rows || []).map((r) => String(r.date)).sort()
-            const anchorEnd = realDates.length ? realDates[realDates.length - 1] : undefined
+            // 데모 날짜 범위를 "오늘 기준 최근 35일" 고정폭 창이 아니라 실제
+            // 매체 데이터에 존재하는 날짜 집합 그대로로 맞춘다 — anchorEnd
+            // (최신 날짜 하나) 기준으로 35일만 역산하면, 실제 수집 데이터가
+            // 그보다 넓은 기간에 걸쳐 있을 때 그 창 밖 날짜는 매체 지표는
+            // 정상인데 MMP 열만 데모조차 없이 전부 0으로 보였다(SimpleReport.tsx
+            // 와 동일한 원인·동일한 수정). 실제 날짜가 하나도 없을 때만 기존
+            // "오늘 기준 35일" 창으로 폴백한다.
+            const uniqueRealDates = [...new Set((d.rows || []).map((r) => String(r.date)))].sort()
             const demo = fillMissingMetrics(
-              demoMmpFunnelRowsWithChannel(prefix, mmpMerge.channel, "install", 35, anchorEnd),
+              uniqueRealDates.length
+                ? demoMmpFunnelRowsForDatesWithChannel(prefix, mmpMerge.channel, "install", uniqueRealDates)
+                : demoMmpFunnelRowsWithChannel(prefix, mmpMerge.channel, "install", 35),
               MMP_FUNNEL_METRIC_DEFS,
             ).map((r) => ({ ...r, campaign: "MMP(에어브릿지) 합계 · 데모" }))
             // 실제 매칭 + 데모를 "날짜 단위"로 합친다 — 예전엔 실제 매칭 행이

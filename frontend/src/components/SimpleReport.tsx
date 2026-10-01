@@ -16,7 +16,10 @@ import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 import { ExcelUploadButton } from "#/components/ExcelUploadButton"
 import { toExportRows } from "#/lib/exportXlsx"
 import type { UploadableSource } from "#/lib/api"
-import { demoAppierInmobiRows, demoMmpFunnelRowsWithChannel, distributeMmpAcrossRows, fillMissingMetrics } from "#/lib/demoData"
+import {
+  demoAppierInmobiRows, demoMmpFunnelRowsForDatesWithChannel, demoMmpFunnelRowsWithChannel,
+  distributeMmpAcrossRows, fillMissingMetrics,
+} from "#/lib/demoData"
 
 /* 이미 다른 탭이 수집해 정상 동작 중인 소스 여러 개를 한 화면에 합칠 때 쓴다
    (CPI 통합 = ASA + Google Ads). 각 소스를 공통 필드명으로 맞추고 channel 값을
@@ -167,16 +170,23 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
             })
             const installKey = mmpMetricDefs.some((m) => m.key === "installsApp") ? "installsApp" : "install"
             const demoChannel = mmpMerge.map[0]?.as ?? prefix
-            // 데모 날짜 범위를 "오늘"이 아니라 실제 매체 데이터(primary)의 최신
-            // 날짜에 맞춘다 — 매체 수집이 뜸한 사이 데모/MMP 쪽만 오늘까지
-            // 뻗어나가면, 실제 데이터가 끝나는 지점부터 매체 지표가 0으로
-            // 뚝 떨어져 "일별 성과 차트가 멈춘 것처럼" 보이는 버그가 있었다
-            // (primaryIsDemo 인 경우 — 즉 매체 데이터 자체도 데모라 — 는 이미
-            // 오늘까지 뻗어 있으니 anchorEnd 없이 그대로 둬도 서로 맞는다).
-            const realDates = primaryIsDemo ? [] : (d.rows || []).map((r) => String(r.date)).sort()
-            const anchorEnd = realDates.length ? realDates[realDates.length - 1] : undefined
+            // 데모 날짜 범위를 "오늘 기준 최근 35일"이라는 고정폭 창이 아니라
+            // 실제 매체 데이터(primary)에 존재하는 날짜 집합 그대로로 맞춘다.
+            // 예전엔 anchorEnd(실제 데이터의 "최신" 날짜 하나) 기준으로 거기서
+            // 35일만 역산해 창을 만들었는데, 실제 수집 데이터가 그보다 더
+            // 넓은 기간(예: 여러 달치가 누적)에 걸쳐 있으면 그 창 밖으로
+            // 벗어난 날짜는 매체 지표는 정상인데 MMP 열만 데모조차 없이
+            // 전부 0으로 보이는 버그가 있었다("노출/클릭/전환/비용은 정상인데
+            // 특정 달 MMP 열만 전부 0" 반복 리포트의 실제 원인). 실제 날짜
+            // 집합을 그대로 넘기면 그 범위 안 어떤 날짜를 봐도 MMP 데모값이
+            // 빠짐없이 채워진다(primaryIsDemo — 즉 매체 데이터 자체도 데모라
+            // 쓸 실제 날짜가 없는 경우만 기존 "오늘 기준 35일" 창으로 둔다).
+            const realDates = primaryIsDemo ? [] : (d.rows || []).map((r) => String(r.date))
+            const uniqueRealDates = [...new Set(realDates)].sort()
             let demo = fillMissingMetrics(
-              demoMmpFunnelRowsWithChannel(prefix, demoChannel, installKey, 35, anchorEnd),
+              uniqueRealDates.length
+                ? demoMmpFunnelRowsForDatesWithChannel(prefix, demoChannel, installKey, uniqueRealDates)
+                : demoMmpFunnelRowsWithChannel(prefix, demoChannel, installKey, 35),
               mmpMetricDefs,
             )
             // dimension(캠페인/OS 등) 이 있는 탭은 이 데모 행에 그 값이 없으면

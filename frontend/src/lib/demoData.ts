@@ -75,7 +75,23 @@ function round(n: number): number {
 export function demoMmpFunnelRows(
   seedKey: string, installKey: "install" | "installsApp", days = 35, endDate?: string,
 ): ReportRow[] {
-  return demoDateRange(days, endDate).map((date) => {
+  return demoMmpFunnelRowsForDates(seedKey, installKey, demoDateRange(days, endDate))
+}
+
+// 위 demoMmpFunnelRows 는 "오늘(또는 endDate) 기준 최근 35일"이라는 고정
+// 폭의 창만 채운다 — 그런데 실제 매체 데이터(d.rows)의 날짜 폭이 그보다
+// 넓으면(예: 집계가 여러 달째 쌓여 realDates 가 35일보다 긴 경우, 혹은
+// 최신 날짜가 "오늘"보다 한참 전이라 그 날짜를 기준으로 35일을 역산해도
+// realDates 앞쪽 구간을 못 덮는 경우), 창 밖으로 벗어난 실제 날짜들은
+// MMP 열이 "데모조차 없이" 전부 0으로 보인다 — 실측 광고 지표(노출/클릭
+// /전환/비용)는 정상인데 MMP 퍼널만 특정 달 전체가 0이라는 반복 리포트의
+// 근본 원인이 바로 이 고정폭 창이었다. 호출부가 실제 데이터에 존재하는
+// 날짜 집합을 그대로 넘기면, 그 범위 안 어떤 날짜를 봐도 MMP 데모값이
+// 빠짐없이 채워진다.
+export function demoMmpFunnelRowsForDates(
+  seedKey: string, installKey: "install" | "installsApp", dates: string[],
+): ReportRow[] {
+  return dates.map((date) => {
     const rand = randFor(seedKey, date)
     const totalOpens = round(1800 + rand() * 2600)
     const uniqueUsers = round(totalOpens * (0.5 + rand() * 0.18))
@@ -119,6 +135,12 @@ export function demoMmpFunnelRowsWithChannel(
   seedKey: string, channel: string, installKey: "install" | "installsApp", days = 35, endDate?: string,
 ): ReportRow[] {
   return demoMmpFunnelRows(seedKey, installKey, days, endDate).map((r) => ({ ...r, channel }))
+}
+
+export function demoMmpFunnelRowsForDatesWithChannel(
+  seedKey: string, channel: string, installKey: "install" | "installsApp", dates: string[],
+): ReportRow[] {
+  return demoMmpFunnelRowsForDates(seedKey, installKey, dates).map((r) => ({ ...r, channel }))
 }
 
 // Appier/Inmobi — 업로드 전 미리보기용. 실제 매체 리포트와 같은 모양
