@@ -43,8 +43,9 @@ function AsaFxRateSetting() {
       <div className="text-[13px] font-semibold">ASA 지출 원화 환산 — 이번 달 환율</div>
       <div className="mt-1.5 text-[11.5px] leading-relaxed text-ink-faint">
         매일 환율을 API로 조회하지 않고, 한 달에 한 번 정해지는 고정 환율값을 여기 입력하면
-        ASA 탭의 지출(USD) 합계에 곱해서 원화 환산액을 같이 보여줍니다. 비워두면 기존처럼
-        USD 금액만 표시됩니다(에러 없이 자연스럽게 생략).
+        ASA 탭의 지출(USD) 합계에 곱해서 원화 환산액을 같이 보여줍니다. 비워두면 폴백
+        추정 환율(1,400원/달러)로 계산해 "지출(원화 환산·추정)"이라고 표시합니다 — 화면이
+        USD 금액만 보이는 상태로 방치되지 않습니다. 정확한 값은 여기서 입력해주세요.
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2.5">
         <input
