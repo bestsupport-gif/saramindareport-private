@@ -137,16 +137,23 @@ export function RefreshButton({ className }: { className?: string }) {
           <RefreshCw size={13} strokeWidth={2.25} className={phase === "running" ? "animate-spin" : undefined} />
           {label}
         </button>
-        {sourceNames.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setShowDetail((v) => !v)}
-            title="매체별 마지막 수집 결과 보기"
-            className="flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-surface text-[12px] text-ink-sub hover:border-transparent hover:bg-primary-tint hover:text-primary-dark dark:border-[#243352] dark:bg-[#141E33] dark:text-[#9EACC9]"
-          >
-            {showDetail ? "▲" : "▾"}
-          </button>
-        )}
+        {/* 이 토글 버튼을 sourceNames 유무에 따라 아예 안 그리면(이전 구현),
+            그게 나타나는 순간 "지금 갱신" 버튼이 flex-1 로 다시 계산되며 폭이
+            바뀐다 — 누르기 전/후 버튼 크기가 달라지는 버그였다. sources 가
+            없을 때도 자리(공간)는 항상 차지하되 안 보이게(invisible)만 해서
+            옆 버튼의 flex-1 폭 계산이 항상 같게 유지되도록 고쳤다. */}
+        <button
+          type="button"
+          onClick={() => setShowDetail((v) => !v)}
+          disabled={sourceNames.length === 0}
+          title="매체별 마지막 수집 결과 보기"
+          className={cn(
+            "flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-surface text-[12px] text-ink-sub hover:border-transparent hover:bg-primary-tint hover:text-primary-dark dark:border-[#243352] dark:bg-[#141E33] dark:text-[#9EACC9]",
+            sourceNames.length === 0 && "invisible",
+          )}
+        >
+          {showDetail ? "▲" : "▾"}
+        </button>
       </div>
       {showDetail && sourceNames.length > 0 && (
         <div className="flex flex-col gap-1 rounded-[10px] border border-line bg-bg p-2 text-[10.5px] leading-snug dark:border-[#243352] dark:bg-[#0C1424]">

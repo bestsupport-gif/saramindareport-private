@@ -6,6 +6,7 @@ import {
 } from "lucide-react"
 import { cn } from "#/lib/utils"
 import { RefreshButton } from "#/components/RefreshButton"
+import { OnboardingGuide } from "#/components/OnboardingGuide"
 import { GlobalDateRangeProvider } from "#/lib/globalDateRange"
 
 import "../styles.css"
@@ -157,6 +158,7 @@ function RootComponent() {
           가로로 스크롤되는 대신 여기서 잘린다("도표가 박스 밖을 침범하면 안 된다"). */}
       <main className="min-w-0 flex-1 overflow-x-hidden px-5 pb-[60px] pt-[26px] md:px-[34px]">
         <GlobalDateRangeProvider>
+          <OnboardingGuide />
           <Outlet />
         </GlobalDateRangeProvider>
       </main>
