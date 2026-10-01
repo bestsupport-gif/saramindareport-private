@@ -249,6 +249,17 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     [rows, start, end, excluded, campaignFilters, isMultiSelect, dimension],
   )
 
+  // "그룹명별 성과" 버튼 목록 전용 — 위 dimValues(캠페인 선택 드롭다운 후보
+  // 목록)는 선택 가능한 전체 후보를 보여줘야 해서 일부러 rows(필터 전)
+  // 기준이다. 그룹 버튼은 반대로 "지금 선택된 캠페인에 실제로 속한 그룹만"
+  // 보여야 하므로 filtered(캠페인 필터 적용 후) 기준으로 따로 뽑는다 —
+  // 안 그러면 캠페인을 2개만 골라도 그룹 버튼엔 나머지 캠페인까지 전부
+  // 나오는 버그가 생긴다(MediaReport 의 creativeCampaigns 와 동일 패턴).
+  const filteredDimValues = useMemo(
+    () => (dimension ? [...new Set(filtered.map((r) => String(r[dimension.key])))].filter((v) => v !== MMP_DEMO_DIM_LABEL).sort() : []),
+    [filtered, dimension],
+  )
+
   const totals = useMemo(() => aggregateMetrics(filtered, effectiveMetricDefs), [filtered, effectiveMetricDefs])
 
   // KPI 카드의 "직전 동기간 대비" 증감율 — 선택한 기간과 같은 일수의 바로
@@ -326,7 +337,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const isCpiMmp = mmpMetricDefs.some((m) => m.key === "installsApp")
   const hasPurchase = mmpMetricDefs.some((m) => m.key === "purchaseAmount")
   const effectiveGroup = showGroupChart
-    ? (selectedGroup && dimValues.includes(selectedGroup) ? selectedGroup : dimValues[0] ?? null)
+    ? (selectedGroup && filteredDimValues.includes(selectedGroup) ? selectedGroup : filteredDimValues[0] ?? null)
     : null
   const objectiveMetric = useMemo(
     () => resolveObjectiveMetric(effectiveGroup ?? "", { installKey: isCpiMmp ? "installsApp" : "install", hasPurchase }),
@@ -471,13 +482,13 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         </CollapsibleSection>
       )}
 
-      {showGroupChart && dimValues.length > 0 && (
+      {showGroupChart && filteredDimValues.length > 0 && (
         <CollapsibleSection
           title="그룹명별 성과"
-          hint={`그룹명(${dimension!.label})에 포함된 목적 키워드(APPLY/TRAFFIC/INSTALL/CONVERSION)에 따라 오른쪽 축 지표가 자동으로 바뀝니다`}
+          hint={`그룹명(${dimension!.label})에 포함된 목적 키워드(APPLY/TRAFFIC/INSTALL/CONVERSION)에 따라 오른쪽 축 지표가 자동으로 바뀝니다 — 상단에서 캠페인을 선택하면 그 캠페인에 속한 그룹만 표시됩니다`}
         >
           <Card>
-            <GroupSelectButtons groups={dimValues} selected={effectiveGroup} onSelect={setSelectedGroup} />
+            <GroupSelectButtons groups={filteredDimValues} selected={effectiveGroup} onSelect={setSelectedGroup} />
           </Card>
           <Card>
             <DualAxisGroupedBarChart data={groupChartData} rightLabel={objectiveMetric.label} />
