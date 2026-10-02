@@ -7,8 +7,7 @@ const YT_METRIC_DEFS = COST_METRIC_DEFS.map((m) => (m.key === "action" ? { ...m,
 
 // 요약 카드 3개: 지출 합계 / 전환수(action 필드) / CPA.
 // ⚠ CPA 정의가 관례(지출÷전환)와 반대다 — 요청 원문이 "전환수 ÷ 지출금액"
-// 으로 명시해서 그대로 구현한다. 이 탭은 dimension 이 없어(network 단일
-// 필터) "최적화 제안" 배너는 자동으로 안 뜬다.
+// 으로 명시해서 그대로 구현한다.
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
   const cpa = totals.cost ? totals.action / totals.cost : 0
   const prevCpa = prevTotals?.cost ? prevTotals.action / prevTotals.cost : null
@@ -31,6 +30,12 @@ export const Route = createFileRoute("/youtube-video")({
         desc: "버즈빌 CPY 캠페인 (사람인_CPY_ALL 계열)",
         metricDefs: YT_METRIC_DEFS,
         kpiCards,
+        optimization: { conversionKey: "action", conversionLabel: "전환" },
+        // rCPA/rCPE 와 같은 패턴 — 이 탭은 버즈빌 CPY 단일 네트워크만 다뤄
+        // "매체" 차원 값이 사실상 하나뿐이지만(귀속 비교용은 아님), 이 값이
+        // 있어야 "최적화 제안" 배너가 켜진다.
+        dimension: { key: "network", label: "매체" },
+        dimensionUi: "multiselect",
         // 버즈빌 CPY(유튜브 동영상 구독형) 캠페인만 이 탭에서 다룸
         rowFilter: (r) => r.network === "Buzzvil_CPY",
         // ⚠ MMP_DA 시트의 Channel 값이 실제로 이 문자열들인지 확인 못 했다 — 다르면

@@ -440,7 +440,10 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
             <GroupSelectButtons groups={creativeCampaigns} selected={effectiveGroup} onSelect={setSelectedGroup} />
           </Card>
           <Card>
-            <DualAxisGroupedBarChart data={groupChartData} rightLabel={objectiveMetric.label} />
+            {/* SimpleReport 와 동일한 이유로 key 를 그룹에 묶어 그룹 전환마다
+                새로 마운트 — 값 보간 대신 항상 "아래→위로 자라는" 진입
+                애니메이션이 된다. */}
+            <DualAxisGroupedBarChart key={effectiveGroup} data={groupChartData} rightLabel={objectiveMetric.label} />
           </Card>
         </CollapsibleSection>
       )}

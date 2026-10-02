@@ -459,7 +459,12 @@ def status():
 @app.get("/api/settings")
 def get_settings():
     s = _load_settings()
-    return {"asaFxRate": s.get("asaFxRate"), "asaFxRateUpdatedAt": s.get("asaFxRateUpdatedAt")}
+    return {
+        "asaFxRate": s.get("asaFxRate"),
+        "asaFxRateUpdatedAt": s.get("asaFxRateUpdatedAt"),
+        "youtubeSubscriberFallback": s.get("youtubeSubscriberFallback"),
+        "youtubeSubscriberFallbackUpdatedAt": s.get("youtubeSubscriberFallbackUpdatedAt"),
+    }
 
 
 class AsaFxRateRequest(BaseModel):
@@ -475,6 +480,29 @@ def set_asa_fx_rate(req: AsaFxRateRequest):
     s["asaFxRateUpdatedAt"] = time.strftime("%Y-%m-%d %H:%M:%S")
     _save_settings(s)
     return {"asaFxRate": s["asaFxRate"], "asaFxRateUpdatedAt": s["asaFxRateUpdatedAt"]}
+
+
+class YoutubeSubscriberFallbackRequest(BaseModel):
+    count: int
+
+
+@app.post("/api/settings/youtube-subscriber-fallback")
+def set_youtube_subscriber_fallback(req: YoutubeSubscriberFallbackRequest):
+    # YOUTUBE_API_KEY 가 없거나 호출이 실패했을 때 보여줄 구독자 수를 직접
+    # 입력받는다 — 하드코딩된 더미값(12000)이 실제 채널 구독자 수와 너무
+    # 동떨어져 보인다는 피드백에 따라, 마케터가 아는 현재 값으로 덮어쓸 수
+    # 있게 한다(ASA 환율 수동입력과 같은 패턴). API 가 정상 동작하면 이 값
+    # 대신 실시간 조회값이 우선한다.
+    if not (req.count > 0):
+        raise HTTPException(status_code=400, detail="count must be a positive number")
+    s = _load_settings()
+    s["youtubeSubscriberFallback"] = req.count
+    s["youtubeSubscriberFallbackUpdatedAt"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    _save_settings(s)
+    return {
+        "youtubeSubscriberFallback": s["youtubeSubscriberFallback"],
+        "youtubeSubscriberFallbackUpdatedAt": s["youtubeSubscriberFallbackUpdatedAt"],
+    }
 
 
 # ---------------------------------------------------------------- ASA 환율(Frankfurter API)
@@ -633,6 +661,11 @@ def get_youtube_subscribers():
     """VVC 탭 요약 카드 3번째("유튜브 채널 실시간 구독자 수")용. 60분 캐싱 —
     탭을 열 때마다 호출하지 않는다. 키 없음/호출 실패는 더미값 + isFallback 로 표시."""
     api_key = os.environ.get("YOUTUBE_API_KEY")
+    # 하드코딩된 더미값(12000)이 실제 채널 구독자 수와 동떨어져 보인다는
+    # 피드백에 따라, settings.json 에 마케터가 입력해둔 값이 있으면 그걸
+    # 기본 폴백으로 쓴다(ASA 환율 수동입력과 같은 패턴) — 입력 안 했으면
+    # 기존 더미값 그대로.
+    fallback_count = _load_settings().get("youtubeSubscriberFallback") or DEFAULT_YOUTUBE_SUBSCRIBERS
     cache: dict = {}
     if YOUTUBE_SUB_CACHE_FILE.exists():
         try:
@@ -654,7 +687,7 @@ def get_youtube_subscribers():
 
     if not api_key:
         return {
-            "count": cache.get("count", DEFAULT_YOUTUBE_SUBSCRIBERS),
+            "count": cache.get("count", fallback_count),
             "isFallback": True,
             "fetchedAt": fetched_at,
             "reason": "YOUTUBE_API_KEY 미설정",
@@ -674,7 +707,7 @@ def get_youtube_subscribers():
     except Exception as e:
         print(f"[유튜브] 구독자 수 조회 실패 — 폴백으로 대체: {e}", flush=True)
         return {
-            "count": cache.get("count", DEFAULT_YOUTUBE_SUBSCRIBERS),
+            "count": cache.get("count", fallback_count),
             "isFallback": True,
             "fetchedAt": fetched_at,
             "reason": str(e)[:200],

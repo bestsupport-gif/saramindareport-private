@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
 import { AlertTriangle } from "lucide-react"
 import { Card, TopBar } from "#/components/ui"
-import { fetchSettings, saveAsaFxRate } from "#/lib/api"
+import { fetchSettings, saveAsaFxRate, saveYoutubeSubscriberFallback } from "#/lib/api"
 
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,
@@ -78,6 +78,76 @@ function AsaFxRateSetting() {
   )
 }
 
+function YoutubeSubscriberFallbackSetting() {
+  const [count, setCount] = useState("")
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null)
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle")
+
+  useEffect(() => {
+    fetchSettings()
+      .then((s) => {
+        if (s.youtubeSubscriberFallback != null) setCount(String(s.youtubeSubscriberFallback))
+        setUpdatedAt(s.youtubeSubscriberFallbackUpdatedAt)
+      })
+      .catch(() => {})
+  }, [])
+
+  const onSave = async () => {
+    const n = Number(count)
+    if (!Number.isFinite(n) || n <= 0) {
+      setStatus("error")
+      return
+    }
+    setStatus("saving")
+    try {
+      const s = await saveYoutubeSubscriberFallback(Math.round(n))
+      setUpdatedAt(s.youtubeSubscriberFallbackUpdatedAt)
+      setStatus("saved")
+    } catch {
+      setStatus("error")
+    }
+  }
+
+  return (
+    <Card className="mt-4">
+      <div className="text-[13px] font-semibold">VVC 탭 — 유튜브 구독자 수 폴백 값</div>
+      <div className="mt-1.5 text-[11.5px] leading-relaxed text-ink-faint">
+        VVC 탭은 기본적으로 YouTube Data API로 "사람인" 채널(@ch_saramin)의 실시간 구독자
+        수를 조회합니다(60분 캐싱). 여기 입력하는 값은 YOUTUBE_API_KEY 가 없거나 API 호출이
+        실패했을 때만 쓰이는 폴백입니다 — 비워두면 그 경우 12,000(기존 더미값)으로 표시됩니다.
+        실제 구독자 수를 알고 계시면 여기 입력해두시면 API 연동 전까지도 실제에 가까운 값이
+        보입니다.
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2.5">
+        <input
+          type="number"
+          min="0"
+          step="1"
+          inputMode="numeric"
+          value={count}
+          onChange={(e) => { setCount(e.target.value); setStatus("idle") }}
+          placeholder="예: 48200"
+          className="w-[160px] rounded-lg border border-line bg-surface px-2.5 py-[7px] font-sans text-[12.5px] text-ink dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]"
+        />
+        <span className="text-[11.5px] text-ink-faint">명</span>
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={status === "saving"}
+          className="cursor-pointer rounded-lg border border-primary bg-primary-tint px-3.5 py-[7px] font-sans text-[12.5px] font-bold text-primary-dark disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#1C2B4A] dark:text-[#8AAEFF]"
+        >
+          저장
+        </button>
+        {status === "saved" && <span className="text-[11.5px] font-semibold text-good">저장됐습니다</span>}
+        {status === "error" && <span className="text-bad text-[11.5px] font-semibold">저장 실패 — 값을 확인해주세요</span>}
+      </div>
+      {updatedAt && (
+        <div className="mt-2 text-[11px] text-ink-faint">마지막 저장: {updatedAt}</div>
+      )}
+    </Card>
+  )
+}
+
 function SettingsPage() {
   return (
     <section>
@@ -116,6 +186,7 @@ function SettingsPage() {
         </div>
       </Card>
       <AsaFxRateSetting />
+      <YoutubeSubscriberFallbackSetting />
     </section>
   )
 }

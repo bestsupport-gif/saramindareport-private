@@ -36,6 +36,8 @@ export async function fetchReport(source: ReportSource): Promise<ReportData> {
 export interface AppSettings {
   asaFxRate: number | null
   asaFxRateUpdatedAt: string | null
+  youtubeSubscriberFallback: number | null
+  youtubeSubscriberFallbackUpdatedAt: string | null
 }
 
 export async function fetchSettings(): Promise<AppSettings> {
@@ -85,6 +87,16 @@ export async function saveAsaFxRate(rate: number): Promise<AppSettings> {
     body: JSON.stringify({ rate }),
   })
   if (!res.ok) throw new Error("failed to save asa fx rate")
+  return res.json()
+}
+
+export async function saveYoutubeSubscriberFallback(count: number): Promise<AppSettings> {
+  const res = await fetch(`${API_BASE}/settings/youtube-subscriber-fallback`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ count }),
+  })
+  if (!res.ok) throw new Error("failed to save youtube subscriber fallback")
   return res.json()
 }
 

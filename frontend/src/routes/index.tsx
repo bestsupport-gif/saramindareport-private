@@ -10,6 +10,7 @@ import { aggregateMetrics, fmtMetric, getPreviousPeriod, sortList, type MetricDe
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { normalizeDate } from "#/lib/api"
 import { demoAppierInmobiRows, demoMmpFunnelRowsWithChannel } from "#/lib/demoData"
+import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
 
 export const Route = createFileRoute("/")({
   component: SummaryPage,
@@ -223,6 +224,20 @@ function SummaryPage() {
   )
   const disconnectedMedia = useMemo(() => filteredPerMedia.filter((m) => !m.ok), [filteredPerMedia])
 
+  // "최적화 제안" 배너용 — 다른 탭은 캠페인/OS 단위로 보지만, Summary 는
+  // 그 한 단계 위(매체 단위)로 어느 매체의 지출 대비 설치 효율이 떨어지는지
+  // 짚어준다. install 이 없는 매체(Taboola/Reward 계열 — mmpMerge 미설정)는
+  // conversions 0 으로 들어가 "전환 미집계" 모니터링 포인트로 자동 처리된다.
+  const optimizationItems: OptimizationItem[] = useMemo(
+    () => mediaList.map((m) => ({
+      key: String(m.label),
+      label: String(m.label),
+      spend: Number((m as Record<string, any>).spend) || 0,
+      conversions: Number((m as Record<string, any>).install) || 0,
+    })),
+    [mediaList],
+  )
+
   const grandTotals = useMemo(
     () => aggregateMetrics(filteredPerMedia.flatMap((m) => m.rows), SUMMARY_METRIC_DEFS),
     [filteredPerMedia],
@@ -316,6 +331,8 @@ function SummaryPage() {
           { key: "applyCompleted", label: "지원완료 합계", value: mmpGrandTotals.applyCompleted, unit: "건" },
         ]}
       />
+
+      <OptimizationSuggestions items={optimizationItems} conversionLabel="설치" />
 
       <SectionRow title="전체 일별 추이" hint="연동된 모든 매체 합산, 선택한 기간 기준" />
       <Card className="mb-6">

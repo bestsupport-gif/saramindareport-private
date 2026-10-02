@@ -571,7 +571,12 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
             <GroupSelectButtons groups={filteredDimValues} selected={effectiveGroup} onSelect={setSelectedGroup} />
           </Card>
           <Card>
-            <DualAxisGroupedBarChart data={groupChartData} rightLabel={objectiveMetric.label} />
+            {/* key 를 그룹에 묶어 그룹을 바꿀 때마다 차트를 새로 마운트한다 —
+                안 그러면 recharts 가 이전 막대 높이에서 새 높이로 "값만" 보간해
+                애매하게 움직이는데, 그룹별로 막대 값 차이가 크면 이게 좌우로도
+                같이 흔들리는 것처럼 보인다. 매번 새로 마운트하면 recharts 기본
+                enter 애니메이션(0에서 아래→위로 자라는 것)으로 통일된다. */}
+            <DualAxisGroupedBarChart key={effectiveGroup} data={groupChartData} rightLabel={objectiveMetric.label} />
           </Card>
         </CollapsibleSection>
       )}
