@@ -286,9 +286,16 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         if (end && r.date > end) return false
         if (dimension) {
           const v = String(r[dimension.key])
-          if (isMultiSelect) {
-            if (campaignFilters.length && !campaignFilters.includes(v)) return false
-          } else if (excluded.has(v)) return false
+          // MMP 합계/데모 행은 특정 캠페인·OS 에 귀속된 게 아니라 "이 탭 전체"의
+          // 값이다 — 캠페인 멀티셀렉트로 일부만 골라놓은 상태(화이트리스트
+          // 방식)에서 이 행이 선택 목록에 없다는 이유로 걸러지면, 실측 광고
+          // 지표는 선택한 캠페인 기준으로 정상 표시되는데 MMP 퍼널 컬럼만
+          // 전부 0으로 보이는 버그가 생긴다 — 항상 통과시킨다.
+          if (v !== MMP_DEMO_DIM_LABEL) {
+            if (isMultiSelect) {
+              if (campaignFilters.length && !campaignFilters.includes(v)) return false
+            } else if (excluded.has(v)) return false
+          }
         }
         return true
       }),
@@ -320,9 +327,13 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       if (r.date < prevPeriod.start || r.date > prevPeriod.end) return false
       if (dimension) {
         const v = String(r[dimension.key])
-        if (isMultiSelect) {
-          if (campaignFilters.length && !campaignFilters.includes(v)) return false
-        } else if (excluded.has(v)) return false
+        // filtered 와 동일한 이유로 MMP 합계/데모 행은 캠페인 화이트리스트에서
+        // 항상 예외로 둔다 (위 filtered 주석 참고).
+        if (v !== MMP_DEMO_DIM_LABEL) {
+          if (isMultiSelect) {
+            if (campaignFilters.length && !campaignFilters.includes(v)) return false
+          } else if (excluded.has(v)) return false
+        }
       }
       return true
     })
