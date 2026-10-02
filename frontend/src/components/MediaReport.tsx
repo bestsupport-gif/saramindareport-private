@@ -7,7 +7,8 @@ import {
   persistState, resolveObjectiveMetric, saveImageOverride, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
+import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
+import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
 import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
@@ -42,10 +43,18 @@ export interface MediaReportConfig {
      "Campaign" 값이 이 매체의 캠페인명과 문자열이 정확히 같은지 확인할 방법이
      없어서, 잘못 매칭된 캠페인 단위 귀속을 보여주는 대신 기간 합계로만 쓴다. */
   mmpMerge?: { channel: string; objective?: string }
+  /* SimpleReport 의 같은 이름 옵션과 동일 — 상단 요약 카드 3개를 탭별 지표로 교체. */
+  kpiCards?: (totals: Record<string, number>, prevTotals: Record<string, number> | null) => KpiCardSpec[]
+  /* SimpleReport 의 같은 이름 옵션과 동일 — campaignList(캠페인별 집계, MMP
+     분배분 포함) 기준으로 "최적화 제안" 배너를 계산한다. spendKey 는 안 주면 'spend'. */
+  optimization?: { spendKey?: string; conversionKey: string; conversionLabel: string }
 }
 
 export function MediaReport({ config }: { config: MediaReportConfig }) {
-  const { prefix, source, title, desc, logo, logoScale, liveCampaignsKey, defaultBucket, metricDefs, mmpMerge } = config
+  const {
+    prefix, source, title, desc, logo, logoScale, liveCampaignsKey, defaultBucket, metricDefs, mmpMerge,
+    kpiCards, optimization,
+  } = config
   const effectiveMetricDefs = useMemo(
     () => (mmpMerge ? [...metricDefs, ...MMP_FUNNEL_METRIC_DEFS] : metricDefs),
     [metricDefs, mmpMerge],
@@ -219,6 +228,18 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     return sortList(list, campaignSort)
   }, [filtered, metricDefs, campaignSort, mmpMerge, mmpFiltered, prefix])
 
+  // "최적화 제안" 배너용 — SimpleReport.tsx 와 동일한 패턴.
+  const optimizationItems: OptimizationItem[] = useMemo(() => {
+    if (!optimization) return []
+    const spendKey = optimization.spendKey ?? "spend"
+    return campaignList.map((r) => ({
+      key: String(r.campaign),
+      label: String(r.campaign),
+      spend: Number((r as Record<string, any>)[spendKey]) || 0,
+      conversions: Number((r as Record<string, any>)[optimization.conversionKey]) || 0,
+    }))
+  }, [campaignList, optimization])
+
   /* ---------- 소재별 성과 ---------- */
   const creativeCampaigns = useMemo(() => [...new Set(filtered.map((r) => String(r.campaign)))].sort(), [filtered])
   const creativeDates = useMemo(() => [...new Set(filtered.map((r) => r.date))].sort(), [filtered])
@@ -391,7 +412,12 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         </div>
       </Card>
 
-      <KpiCards metricDefs={effectiveMetricDefs} totals={totals} prevTotals={prevTotals} variant="stat" />
+      {optimization && <OptimizationSuggestions items={optimizationItems} conversionLabel={optimization.conversionLabel} />}
+
+      <KpiCards
+        metricDefs={effectiveMetricDefs} totals={totals} prevTotals={prevTotals} variant="stat"
+        cards={kpiCards ? kpiCards(totals, prevTotals) : undefined}
+      />
 
       <CollapsibleSection title="캠페인별 성과" hint="선택한 기간·캠페인 기준, 헤더 클릭으로 정렬">
         <Card className="px-0 py-2">

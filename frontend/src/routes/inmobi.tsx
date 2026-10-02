@@ -1,8 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { SimpleReport } from "#/components/SimpleReport"
+import type { KpiCardSpec } from "#/components/ui"
 import { COST_METRIC_DEFS } from "#/lib/report"
 
 const INMOBI_METRIC_DEFS = COST_METRIC_DEFS.map((m) => (m.key === "action" ? { ...m, label: "전환" } : m))
+
+// 요약 카드 3개: 지출 합계 / 설치 합계(MMP install) / 평균 CPI(=지출÷설치).
+function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
+  const cpi = totals.install ? totals.cost / totals.install : 0
+  const prevCpi = prevTotals?.install ? prevTotals.cost / prevTotals.install : null
+  return [
+    { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
+    { key: "install", label: "설치 합계", value: totals.install, unit: "건", prevValue: prevTotals?.install },
+    { key: "cpi", label: "평균 CPI", value: cpi, unit: "원", prevValue: prevCpi },
+  ]
+}
 
 export const Route = createFileRoute("/inmobi")({
   component: () => (
@@ -15,6 +27,8 @@ export const Route = createFileRoute("/inmobi")({
         logo: "/logos/inmobi.png",
         desc: "매체 리포트 엑셀 업로드 — OS별 성과",
         metricDefs: INMOBI_METRIC_DEFS,
+        kpiCards,
+        optimization: { conversionKey: "install", conversionLabel: "설치" },
         dimension: { key: "os", label: "OS" },
         dimensionUi: "multiselect",
         // ⚠ MMP_DA 시트의 Channel 값이 실제로 "inmobi"인지 확인 못 했다 — 다르면

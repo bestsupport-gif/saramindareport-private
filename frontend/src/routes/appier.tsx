@@ -1,8 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { SimpleReport } from "#/components/SimpleReport"
+import type { KpiCardSpec } from "#/components/ui"
 import { COST_METRIC_DEFS } from "#/lib/report"
 
 const APPIER_METRIC_DEFS = COST_METRIC_DEFS.map((m) => (m.key === "action" ? { ...m, label: "전환" } : m))
+
+// 요약 카드 3개: 지출 합계 / 설치 합계(MMP install) / 지원완료 합계(MMP applyCompleted).
+function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
+  return [
+    { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
+    { key: "install", label: "설치 합계", value: totals.install, unit: "건", prevValue: prevTotals?.install },
+    { key: "applyCompleted", label: "지원완료 합계", value: totals.applyCompleted, unit: "건", prevValue: prevTotals?.applyCompleted },
+  ]
+}
 
 export const Route = createFileRoute("/appier")({
   component: () => (
@@ -15,6 +25,8 @@ export const Route = createFileRoute("/appier")({
         logo: "/logos/appier.png",
         desc: "매체 리포트 엑셀 업로드 — signup_AOS/iOS·install_iOS 별 성과",
         metricDefs: APPIER_METRIC_DEFS,
+        kpiCards,
+        optimization: { conversionKey: "install", conversionLabel: "설치" },
         dimension: { key: "os", label: "OS" },
         dimensionUi: "multiselect",
         // ⚠ MMP_DA 시트의 Channel 값이 실제로 "appier"인지 확인 못 했다 — 다르면

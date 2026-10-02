@@ -228,6 +228,20 @@ function SummaryPage() {
     [filteredPerMedia],
   )
 
+  // 요약 카드 3번째/4번째 자리에 쓸 "전체 설치/지원완료 합계" — 매체별 MMP
+  // 요약(mmpByMedia)을 전부 더한다(실 매칭 없으면 그 매체는 이미 데모값이
+  // 들어있는 상태 — 다른 탭과 동일한 폴백 원칙).
+  const mmpGrandTotals = useMemo(() => {
+    let install = 0
+    let applyCompleted = 0
+    mmpByMedia.forEach((t) => {
+      if (!t) return
+      install += Number(t.install) || 0
+      applyCompleted += Number(t.applyCompleted) || 0
+    })
+    return { install, applyCompleted }
+  }, [mmpByMedia])
+
   // KPI 카드 "직전 동기간 대비" — 다른 리포트 컴포넌트와 동일한 방식. 여기서는
   // perMediaRows(기간 필터 적용 전 전체 로우)를 직전 구간으로 다시 거른다.
   const prevPeriod = useMemo(() => getPreviousPeriod(start, end), [start, end])
@@ -294,7 +308,14 @@ function SummaryPage() {
         <GlobalDateRangeControl />
       </Card>
 
-      <KpiCards metricDefs={SUMMARY_METRIC_DEFS} totals={grandTotals} prevTotals={prevGrandTotals} variant="stat" />
+      <KpiCards
+        metricDefs={SUMMARY_METRIC_DEFS} totals={grandTotals} prevTotals={prevGrandTotals} variant="stat"
+        cards={[
+          { key: "spend", label: "지출 합계", value: grandTotals.spend, unit: "원", prevValue: prevGrandTotals?.spend },
+          { key: "install", label: "설치 합계", value: mmpGrandTotals.install, unit: "건" },
+          { key: "applyCompleted", label: "지원완료 합계", value: mmpGrandTotals.applyCompleted, unit: "건" },
+        ]}
+      />
 
       <SectionRow title="전체 일별 추이" hint="연동된 모든 매체 합산, 선택한 기간 기준" />
       <Card className="mb-6">

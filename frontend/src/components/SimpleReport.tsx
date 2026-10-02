@@ -7,7 +7,8 @@ import {
   resolveObjectiveMetric, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
+import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
+import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
 import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
@@ -76,6 +77,18 @@ export interface SimpleReportConfig {
      시점(마운트 시)에 이미 완성된 함수를 넘겨야 한다(나중에 값이 바뀌어도
      다시 반영되지 않는다 — 호출부가 그 전까지 로딩 화면을 보여줘야 함). */
   rowTransform?: (r: ReportRow) => ReportRow
+  /* 상단 요약 카드 3개를 탭마다 다른 지표(평균 CPI/CPA/ROAS 등)로 바꿀 때
+     쓴다 — totals/prevTotals(이미 계산된 합계, effectiveMetricDefs 전체
+     기준이라 MMP 필드도 들어있다)를 받아 그대로 보여줄 카드 3장을 만들어
+     돌려준다. 안 주면 기존처럼 metricDefs 의 raw 필드 앞 3개를 자동으로 쓴다. */
+  kpiCards?: (totals: Record<string, number>, prevTotals: Record<string, number> | null) => KpiCardSpec[]
+  /* "최적화 제안" 배너 — 차원(캠페인/OS 등)별 지출 대비 전환 효율이 나쁜
+     항목을 자동으로 찾아 KPI 카드 위에 보여준다. spendKey 는 안 주면 'cost'.
+     conversionKey 는 이 탭에서 "핵심 전환"으로 볼 필드(예: ASA installs,
+     Google Ads 는 MMP installsApp) — dimList 각 행(차원별 집계, MMP 분배분
+     포함)에서 그 값을 읽는다. dimension 이 없는 탭(rCPY 등 일부)은 자동으로
+     배너가 안 뜬다. */
+  optimization?: { spendKey?: string; conversionKey: string; conversionLabel: string }
 }
 
 // MMP 데모/실제 병합 행은 dimension.key 자리에 이 라벨을 채워 넣는다 —
@@ -90,6 +103,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const {
     prefix, source, title, badge, desc, logo, logoScale, metricDefs, dimension, dimensionUi,
     rowFilter, statusPrefix, emptyText, mmpMerge, extraDimensions, uploadSource, rowTransform,
+    kpiCards, optimization,
   } = config
   const isMultiSelect = dimensionUi === "multiselect"
   const mmpMetricDefs = mmpMerge?.metricDefs ?? MMP_FUNNEL_METRIC_DEFS
@@ -353,6 +367,20 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     return sortList(list, dimSort)
   }, [filtered, dimension, metricDefs, dimSort, mmpScopeTotals, mmpMetricDefs, prefix])
 
+  // "최적화 제안" 배너용 — dimList(차원별 집계, MMP 분배분 포함)에서 지출/
+  // 전환 두 숫자만 뽑는다. dimension 이 없거나 optimization 설정이 없으면
+  // 빈 배열 → OptimizationSuggestions 가 알아서 아무것도 안 그린다.
+  const optimizationItems: OptimizationItem[] = useMemo(() => {
+    if (!optimization || !dimension) return []
+    const spendKey = optimization.spendKey ?? "cost"
+    return dimList.map((r) => ({
+      key: String(r[dimension.key]),
+      label: String(r[dimension.key]),
+      spend: Number((r as Record<string, any>)[spendKey]) || 0,
+      conversions: Number((r as Record<string, any>)[optimization.conversionKey]) || 0,
+    }))
+  }, [dimList, dimension, optimization])
+
   const allDates = useMemo(() => [...new Set(filtered.map((r) => r.date))].sort(), [filtered])
 
   const dailyList = useMemo(() => {
@@ -502,7 +530,12 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         </div>
       </Card>
 
-      <KpiCards metricDefs={effectiveMetricDefs} totals={totals} prevTotals={prevTotals} variant="stat" />
+      {optimization && <OptimizationSuggestions items={optimizationItems} conversionLabel={optimization.conversionLabel} />}
+
+      <KpiCards
+        metricDefs={effectiveMetricDefs} totals={totals} prevTotals={prevTotals} variant="stat"
+        cards={kpiCards ? kpiCards(totals, prevTotals) : undefined}
+      />
 
       {dimension && (
         <CollapsibleSection title={`${dimension.label}별 성과`} hint={`선택한 기간·${dimension.label} 기준, 헤더 클릭으로 정렬`}>

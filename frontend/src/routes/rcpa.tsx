@@ -1,6 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { SimpleReport } from "#/components/SimpleReport"
+import type { KpiCardSpec } from "#/components/ui"
 import { COST_METRIC_DEFS } from "#/lib/report"
+
+// 요약 카드 3개: 지출 합계 / 회원가입 전체 합계(MMP signup) / CPA.
+// ⚠ CPA 정의가 관례(지출÷전환)와 반대다 — 요청 원문이 "회원가입수 ÷ 지출금액"
+// 으로 명시해서 그대로 구현한다.
+function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
+  const cpa = totals.cost ? totals.signup / totals.cost : 0
+  const prevCpa = prevTotals?.cost ? prevTotals.signup / prevTotals.cost : null
+  return [
+    { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
+    { key: "signup", label: "회원가입 전체 합계", value: totals.signup, unit: "건", prevValue: prevTotals?.signup },
+    { key: "cpa", label: "CPA", value: cpa, unit: "건/원", decimals: 6, prevValue: prevCpa },
+  ]
+}
 
 // 버즈빌은 캠페인명(os 필드에 저장됨, 예: "사람인_CPA_ALL_2608_AOS")에 과금 타입이
 // 들어있다 — 기존 CPY(유튜브 동영상) 판별과 같은 방식. CPA 타입만 이 탭에서 다룬다.
@@ -14,6 +28,8 @@ export const Route = createFileRoute("/rcpa")({
         badge: "DA",
         desc: "Buzzvil CPA(액션당 과금) 캠페인",
         metricDefs: COST_METRIC_DEFS,
+        kpiCards,
+        optimization: { conversionKey: "signup", conversionLabel: "회원가입" },
         dimension: { key: "network", label: "매체" },
         dimensionUi: "multiselect",
         rowFilter: (r) => r.network === "Buzzvil" && /cpa/i.test(String(r.os ?? "")),

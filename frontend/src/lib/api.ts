@@ -62,6 +62,22 @@ export async function fetchFxRates(start: string, end: string): Promise<FxRatesR
   return res.json()
 }
 
+// VVC 탭 요약 카드 3번째("유튜브 채널 실시간 구독자 수")용 — 백엔드가
+// YouTube Data API 로 조회해 60분 캐싱한다(YOUTUBE_API_KEY 없거나 호출
+// 실패 시 더미 고정값 + isFallback:true 로 폴백).
+export interface YoutubeSubscribersResponse {
+  count: number
+  isFallback: boolean
+  fetchedAt: string | null
+  reason?: string
+}
+
+export async function fetchYoutubeSubscribers(): Promise<YoutubeSubscribersResponse> {
+  const res = await fetch(`${API_BASE}/youtube-subscribers`, { cache: "no-store" })
+  if (!res.ok) throw new Error("failed to fetch youtube subscribers")
+  return res.json()
+}
+
 export async function saveAsaFxRate(rate: number): Promise<AppSettings> {
   const res = await fetch(`${API_BASE}/settings/asa-fx-rate`, {
     method: "POST",

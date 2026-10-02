@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { useEffect, useMemo, useState } from "react"
 import { SimpleReport } from "#/components/SimpleReport"
-import { Card, TopBar } from "#/components/ui"
+import { Card, TopBar, type KpiCardSpec } from "#/components/ui"
 import { fetchFxRates, type ReportRow } from "#/lib/api"
 import { CPI_MMP_METRIC_DEFS, type MetricDef } from "#/lib/report"
 
@@ -82,6 +82,18 @@ function AsaPage() {
     return { ...r, costKRW: (Number(r.cost) || 0) * rate }
   }
 
+  // 요약 카드 3개: 지출 합계 / 설치 합계 / 평균 CPI(=지출 ÷ 설치, 달러 기준
+  // — ASA 는 매체 자체 지출이 달러라 원화 환산액과 섞지 않는다).
+  const kpiCards = (totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] => {
+    const cpi = totals.installs ? totals.cost / totals.installs : 0
+    const prevCpi = prevTotals?.installs ? prevTotals.cost / prevTotals.installs : null
+    return [
+      { key: "cost", label: "지출 합계", value: totals.cost, unit: "달러", decimals: 2, prevValue: prevTotals?.cost },
+      { key: "installs", label: "설치 합계", value: totals.installs, unit: "건", prevValue: prevTotals?.installs },
+      { key: "cpi", label: "평균 CPI", value: cpi, unit: "달러", decimals: 2, prevValue: prevCpi },
+    ]
+  }
+
   return (
     <SimpleReport
       config={{
@@ -93,6 +105,8 @@ function AsaPage() {
         desc: "Apple Search Ads API 실시간 연동",
         metricDefs,
         rowTransform,
+        kpiCards,
+        optimization: { conversionKey: "installs", conversionLabel: "설치" },
         dimension: { key: "campaign", label: "캠페인" },
         dimensionUi: "multiselect",
         // ⚠ CPI_Raw_Fin 시트의 Channel 값이 실제로 이 문자열들인지 확인 못 했다.

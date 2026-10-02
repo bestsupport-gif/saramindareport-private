@@ -76,26 +76,56 @@ const STAT_CARD_GRADIENTS = [
   "bg-gradient-to-br from-[#E1D9F9] to-[#C3B2F0] dark:from-[#2C2456] dark:to-[#3B2F72]",
 ]
 
+// 탭마다 다른 3개 지표(예: ASA 의 "평균 CPI", Meta 스토어의 "ROAS")를 보여줄
+// 때 쓰는 커스텀 카드 한 장의 사양 — metricDefs 의 raw 필드 합계 그대로가
+// 아니라, 호출부가 이미 계산해 둔 임의의 값(비율·평균 등)을 그대로 꽂는다.
+// label 에 이미 "합계"/"평균" 등 단위어를 포함해서 넘긴다(KpiCards 가 자동으로
+// "OOO 합계"를 붙이지 않는다 — ROAS/CPI 같은 비율 지표는 "합계"가 안 맞다).
+export interface KpiCardSpec {
+  key: string
+  label: string
+  value: number
+  unit?: string
+  decimals?: number
+  /* 직전 동기간 값 — 주면 증감율 배지가 같이 뜬다. undefined/null 이면 배지 생략. */
+  prevValue?: number | null
+}
+
+function fmtCardValue(v: number, decimals = 0) {
+  if (v == null || isNaN(v)) return "—"
+  return v.toLocaleString("ko-KR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+}
+
 // prevTotals 를 주면(선택한 기간이 명시적일 때만, GlobalDateRangeControl 의
 // "전체 기간" 상태에선 비교 기준이 없어 호출부가 null 을 준다) 카드마다
 // "직전 동기간 대비" 증감율 배지를 같이 보여준다. variant="stat" 은 브랜드
 // 키컬러 그라데이션 배경 + 좌상단 파스텔 아이콘 사각형 + 하단 증감율 pill
 // 로 된 디자인 개편본 — 전체 탭 상단 요약 카드에 공통 적용한다.
+//
+// cards 를 주면(탭별 커스텀 지표) metricDefs/totals 기반 자동 추출(앞 raw
+// 3개)을 건너뛰고 그 사양 그대로 그린다 — 디자인(카드 모양/그라데이션/
+// 아이콘 배지/증감율 pill)은 완전히 동일하게 유지된다.
 export function KpiCards({
-  metricDefs, totals, prevTotals, variant = "default",
+  metricDefs, totals, prevTotals, variant = "default", cards,
 }: {
   metricDefs: MetricDef[]
   totals: Record<string, number>
   prevTotals?: Record<string, number> | null
   variant?: "default" | "stat"
+  cards?: KpiCardSpec[]
 }) {
-  const primary = metricDefs.filter((m) => m.raw).slice(0, 3)
+  const primary = cards
+    ? cards.map((c) => ({ key: c.key, label: c.label, unit: c.unit, decimals: c.decimals, value: c.value, prevValue: c.prevValue }))
+    : metricDefs.filter((m) => m.raw).slice(0, 3).map((m) => ({
+        key: m.key, label: `${m.label} 합계`, unit: m.unit, decimals: m.decimals, value: totals[m.key], prevValue: prevTotals ? prevTotals[m.key] : undefined,
+      }))
+  const hasPrev = cards ? cards.some((c) => c.prevValue !== undefined) : !!prevTotals
 
   if (variant === "stat") {
     return (
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {primary.map((m, i) => {
-          const change = prevTotals ? pctChange(totals[m.key], prevTotals[m.key]) : null
+          const change = hasPrev && m.prevValue != null ? pctChange(m.value, m.prevValue) : null
           const { icon: Icon, iconCls, bgCls } = statIconFor(m.key)
           return (
             <div
@@ -109,11 +139,11 @@ export function KpiCards({
                 <Icon size={22} strokeWidth={2.25} className={iconCls} />
               </div>
               <div className="mt-3.5 text-[26px] font-bold tracking-tight text-[#28224A] dark:text-[#F3EEFC]">
-                {fmt(totals[m.key])}
+                {cards ? fmtCardValue(m.value, m.decimals) : fmt(m.value)}
                 <span className="ml-0.5 text-[13px] font-medium text-ink-faint">{m.unit || ""}</span>
               </div>
-              <div className="mt-1 text-[12.5px] font-medium text-[#5B5480] dark:text-[#C3B8E8]">{m.label} 합계</div>
-              {prevTotals && (
+              <div className="mt-1 text-[12.5px] font-medium text-[#5B5480] dark:text-[#C3B8E8]">{m.label}</div>
+              {hasPrev && (
                 <div className="mt-3">
                   <ChangeBadge change={change} size="md" />
                 </div>
@@ -128,15 +158,15 @@ export function KpiCards({
   return (
     <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {primary.map((m) => {
-        const change = prevTotals ? pctChange(totals[m.key], prevTotals[m.key]) : null
+        const change = hasPrev && m.prevValue != null ? pctChange(m.value, m.prevValue) : null
         return (
           <Card key={m.key} className="px-[22px] py-5">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[12.5px] font-medium text-ink-sub dark:text-[#9EACC9]">{m.label} 합계</div>
-              {prevTotals && <ChangeBadge change={change} />}
+              <div className="text-[12.5px] font-medium text-ink-sub dark:text-[#9EACC9]">{m.label}</div>
+              {hasPrev && <ChangeBadge change={change} />}
             </div>
             <div className="mt-2.5 text-[26px] font-bold tracking-tight">
-              {fmt(totals[m.key])}
+              {cards ? fmtCardValue(m.value, m.decimals) : fmt(m.value)}
               <span className="ml-0.5 text-[13px] font-medium text-ink-faint">{m.unit || ""}</span>
             </div>
           </Card>

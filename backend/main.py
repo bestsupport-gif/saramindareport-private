@@ -603,6 +603,84 @@ def get_fx_rates(start: str, end: str):
     }
 
 
+# ---------------------------------------------------------------- VVC 탭 — 유튜브 구독자 수
+# "사람인" 유튜브 채널(@ch_saramin) 실시간 구독자 수. YouTube Data API v3 의
+# channels.list(forHandle=...) 로 조회한다 — 공개 통계라 OAuth 없이 API 키
+# 하나로 된다. 키는 YOUTUBE_API_KEY 환경변수(K8S_YOUTUBE_API_KEY 로 시크릿
+# 등록)로 받는다. 키가 없거나 호출이 실패하면 더미 고정값으로 폴백한다 —
+# Frankfurter 와 같은 이유: 이 값 하나 때문에 VVC 탭 전체가 깨지면 안 된다.
+YOUTUBE_CHANNEL_HANDLE = "ch_saramin"
+YOUTUBE_SUB_CACHE_FILE = DATA_DIR / "youtube_subscribers_cache.json"
+DEFAULT_YOUTUBE_SUBSCRIBERS = 12000  # 실제 API 미연동 시 보여주는 더미값
+
+
+def _fetch_youtube_subscribers(api_key: str) -> int:
+    url = (
+        "https://www.googleapis.com/youtube/v3/channels"
+        f"?part=statistics&forHandle={YOUTUBE_CHANNEL_HANDLE}&key={api_key}"
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": "saramindareport/1.0"})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+    items = payload.get("items") or []
+    if not items:
+        raise ValueError("channel not found")
+    return int(items[0]["statistics"]["subscriberCount"])
+
+
+@app.get("/api/youtube-subscribers")
+def get_youtube_subscribers():
+    """VVC 탭 요약 카드 3번째("유튜브 채널 실시간 구독자 수")용. 60분 캐싱 —
+    탭을 열 때마다 호출하지 않는다. 키 없음/호출 실패는 더미값 + isFallback 로 표시."""
+    api_key = os.environ.get("YOUTUBE_API_KEY")
+    cache: dict = {}
+    if YOUTUBE_SUB_CACHE_FILE.exists():
+        try:
+            cache = json.loads(YOUTUBE_SUB_CACHE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            cache = {}
+
+    fetched_at = cache.get("fetchedAt")
+    is_fresh = False
+    if fetched_at:
+        try:
+            age = (datetime.now(timezone.utc) - datetime.fromisoformat(fetched_at)).total_seconds()
+            is_fresh = age < 3600
+        except Exception:
+            is_fresh = False
+
+    if is_fresh and cache.get("count") is not None:
+        return {"count": cache["count"], "isFallback": bool(cache.get("isFallback")), "fetchedAt": fetched_at}
+
+    if not api_key:
+        return {
+            "count": cache.get("count", DEFAULT_YOUTUBE_SUBSCRIBERS),
+            "isFallback": True,
+            "fetchedAt": fetched_at,
+            "reason": "YOUTUBE_API_KEY 미설정",
+        }
+
+    try:
+        count = _fetch_youtube_subscribers(api_key)
+        now_iso = datetime.now(timezone.utc).isoformat()
+        try:
+            YOUTUBE_SUB_CACHE_FILE.write_text(
+                json.dumps({"count": count, "isFallback": False, "fetchedAt": now_iso}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+        except Exception as e:
+            print(f"[유튜브] 캐시 저장 실패: {e}", flush=True)
+        return {"count": count, "isFallback": False, "fetchedAt": now_iso}
+    except Exception as e:
+        print(f"[유튜브] 구독자 수 조회 실패 — 폴백으로 대체: {e}", flush=True)
+        return {
+            "count": cache.get("count", DEFAULT_YOUTUBE_SUBSCRIBERS),
+            "isFallback": True,
+            "fetchedAt": fetched_at,
+            "reason": str(e)[:200],
+        }
+
+
 # "현재 필터 저장" — 원래는 브라우저 localStorage 라 저장한 사람 자신에게만
 # 보였다. 마케터들이 같은 필터를 같이 보길 원해서 이 settings.json(같은
 # PVC/DATA_DIR, ASA 환율과 같은 파일)에 탭(prefix)별로 저장하는 공유 저장소로

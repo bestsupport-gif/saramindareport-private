@@ -1,6 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { SimpleReport } from "#/components/SimpleReport"
+import type { KpiCardSpec } from "#/components/ui"
 import { COST_METRIC_DEFS } from "#/lib/report"
+
+// 요약 카드 3개: 지출 합계 / 앱 오픈 수(MMP totalOpens) / CPE.
+// ⚠ CPE 정의가 관례(지출÷전환)와 반대다 — 요청 원문이 "앱오픈수 ÷ 지출금액"
+// 으로 명시해서 그대로 구현한다.
+function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
+  const cpe = totals.cost ? totals.totalOpens / totals.cost : 0
+  const prevCpe = prevTotals?.cost ? prevTotals.totalOpens / prevTotals.cost : null
+  return [
+    { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
+    { key: "totalOpens", label: "앱 오픈 수", value: totals.totalOpens, unit: "건", prevValue: prevTotals?.totalOpens },
+    { key: "cpe", label: "CPE", value: cpe, unit: "건/원", decimals: 6, prevValue: prevCpe },
+  ]
+}
 
 // 버즈빌 이외 리워드 매체(AdisonOfferwall/CookieOven/Greenp/Pincrux) 전체 + 버즈빌의
 // CPE(참여당 과금) 캠페인. 버즈빌 CPY(유튜브 동영상 구독형)는 "유튜브 동영상 캠페인"
@@ -15,6 +29,8 @@ export const Route = createFileRoute("/rcpe")({
         badge: "DA",
         desc: "AdisonOfferwall · CookieOven · Greenp · Pincrux · Buzzvil CPE(참여당 과금)",
         metricDefs: COST_METRIC_DEFS,
+        kpiCards,
+        optimization: { conversionKey: "totalOpens", conversionLabel: "앱 오픈" },
         dimension: { key: "network", label: "매체" },
         dimensionUi: "multiselect",
         rowFilter: (r) => r.network !== "Buzzvil_CPY" && !(r.network === "Buzzvil" && /cpa/i.test(String(r.os ?? ""))),

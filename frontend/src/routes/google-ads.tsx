@@ -1,6 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { SimpleReport } from "#/components/SimpleReport"
+import type { KpiCardSpec } from "#/components/ui"
 import { CPI_MMP_METRIC_DEFS, type MetricDef } from "#/lib/report"
+
+// 요약 카드 3개: 지출 합계 / 설치 합계(MMP installsApp) / 지원완료 합계(MMP
+// applyCompleted) — 둘 다 매체 자체 지표엔 없고 mmpMerge(CPI MMP)로만 들어온다.
+function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
+  return [
+    { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
+    { key: "installsApp", label: "설치 합계", value: totals.installsApp, unit: "건", prevValue: prevTotals?.installsApp },
+    { key: "applyCompleted", label: "지원완료 합계", value: totals.applyCompleted, unit: "건", prevValue: prevTotals?.applyCompleted },
+  ]
+}
 
 // 기존 index.html setupCampaignReport('gads') 지표 그대로.
 // 사람인SA + 사람인_UAC(WB) 두 계정을 합친 값 — MCC 에는 지표를 요청할 수 없어
@@ -25,6 +36,8 @@ export const Route = createFileRoute("/google-ads")({
         logo: "/logos/google-ads.webp",
         desc: "Google Ads API 실시간 연동 (사람인SA · 사람인_UAC 합계)",
         metricDefs: GADS_METRIC_DEFS,
+        kpiCards,
+        optimization: { conversionKey: "installsApp", conversionLabel: "설치" },
         dimension: { key: "campaign", label: "캠페인" },
         dimensionUi: "multiselect",
         // ⚠ CPI_Raw_Fin 시트의 Channel 값이 실제로 이 문자열들인지 확인 못 했다.
