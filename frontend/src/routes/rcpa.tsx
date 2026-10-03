@@ -3,16 +3,15 @@ import { SimpleReport } from "#/components/SimpleReport"
 import type { KpiCardSpec } from "#/components/ui"
 import { COST_METRIC_DEFS } from "#/lib/report"
 
-// 요약 카드 3개: 지출 합계 / 회원가입 전체 합계(MMP signup) / CPA.
-// ⚠ CPA 정의가 관례(지출÷전환)와 반대다 — 요청 원문이 "회원가입수 ÷ 지출금액"
-// 으로 명시해서 그대로 구현한다.
+// 요약 카드 3개: 지출 합계 / 회원가입 전체 합계(MMP signup) / CPA(관례대로
+// 지출÷전환, 원 단위) — 타불라 CPC 와 같은 이유로 관례 방향으로 통일.
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
-  const cpa = totals.cost ? totals.signup / totals.cost : 0
-  const prevCpa = prevTotals?.cost ? prevTotals.signup / prevTotals.cost : null
+  const cpa = totals.signup ? totals.cost / totals.signup : 0
+  const prevCpa = prevTotals?.signup ? prevTotals.cost / prevTotals.signup : null
   return [
     { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
     { key: "signup", label: "회원가입 전체 합계", value: totals.signup, unit: "건", prevValue: prevTotals?.signup },
-    { key: "cpa", label: "CPA", value: cpa, unit: "건/원", decimals: 6, prevValue: prevCpa },
+    { key: "cpa", label: "CPA", value: cpa, unit: "원", prevValue: prevCpa },
   ]
 }
 

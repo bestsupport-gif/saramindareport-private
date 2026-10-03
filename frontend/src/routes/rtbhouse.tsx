@@ -5,17 +5,18 @@ import { COST_METRIC_DEFS } from "#/lib/report"
 
 const RTBH_METRIC_DEFS = COST_METRIC_DEFS.map((m) => (m.key === "action" ? { ...m, label: "전환" } : m))
 
-// 요약 카드 3개: 광고비 합계 / 입사지원 수 합계(MMP applyCompleted) / CPA.
-// ⚠ CPA 정의가 관례(지출÷전환)와 반대다 — 요청 원문이 "입사지원수 합계 ÷
-// 지출 금액 합계"로 명시해서 그대로 구현한다(임의로 "일반적인 정의"로
-// 바꾸지 말라는 지시).
+// 요약 카드 3개: 광고비 합계 / 입사지원 수 합계(MMP applyCompleted) / CPA(관례대로
+// 지출÷전환, 원 단위).
+// ⚠ 한때 "입사지원수 합계 ÷ 지출 금액 합계"(건/원, 예: 0.000223)로 뒤집어
+// 뒀었는데, 화면에서 보면 CPA 값이 왜 이렇게 작냐는 혼란만 준다는 피드백으로
+// 관례적인 방향(지출÷전환, 원)으로 되돌렸다 — 타불라 CPC 와 같은 이유.
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
-  const cpa = totals.cost ? totals.applyCompleted / totals.cost : 0
-  const prevCpa = prevTotals?.cost ? prevTotals.applyCompleted / prevTotals.cost : null
+  const cpa = totals.applyCompleted ? totals.cost / totals.applyCompleted : 0
+  const prevCpa = prevTotals?.applyCompleted ? prevTotals.cost / prevTotals.applyCompleted : null
   return [
     { key: "cost", label: "광고비 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
     { key: "applyCompleted", label: "입사지원 수 합계", value: totals.applyCompleted, unit: "건", prevValue: prevTotals?.applyCompleted },
-    { key: "cpa", label: "CPA", value: cpa, unit: "건/원", decimals: 6, prevValue: prevCpa },
+    { key: "cpa", label: "CPA", value: cpa, unit: "원", prevValue: prevCpa },
   ]
 }
 

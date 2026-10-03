@@ -3,16 +3,17 @@ import { MediaReport } from "#/components/MediaReport"
 import type { KpiCardSpec } from "#/components/ui"
 import { STANDARD_METRIC_DEFS } from "#/lib/report"
 
-// 요약 카드 3개: 지출 합계 / 클릭 합계 / 평균 CPC.
-// ⚠ CPC 정의가 관례(지출÷클릭)와 반대다 — 요청 원문이 "클릭수 합계 ÷ 지출
-// 금액 합계"로 명시해서 그대로 구현한다.
+// 요약 카드 3개: 지출 합계 / 클릭 합계 / 평균 CPC(관례대로 지출÷클릭, 원 단위).
+// ⚠ 한때 요청 원문("클릭수 합계 ÷ 지출금액 합계")을 그대로 따라 분자/분모를
+// 뒤집어뒀었는데(건/원 단위, 예: 0.024), 화면에서 보면 "평균 CPC가 왜 이렇게
+// 작냐"는 혼란만 준다는 피드백으로 관례적인 방향(지출÷클릭, 원)으로 되돌렸다.
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
-  const cpc = totals.spend ? totals.clicks / totals.spend : 0
-  const prevCpc = prevTotals?.spend ? prevTotals.clicks / prevTotals.spend : null
+  const cpc = totals.clicks ? totals.spend / totals.clicks : 0
+  const prevCpc = prevTotals?.clicks ? prevTotals.spend / prevTotals.clicks : null
   return [
     { key: "spend", label: "지출 합계", value: totals.spend, unit: "원", prevValue: prevTotals?.spend },
     { key: "clicks", label: "클릭 합계", value: totals.clicks, unit: "건", prevValue: prevTotals?.clicks },
-    { key: "cpc", label: "평균 CPC", value: cpc, unit: "건/원", decimals: 6, prevValue: prevCpc },
+    { key: "cpc", label: "평균 CPC", value: cpc, unit: "원", prevValue: prevCpc },
   ]
 }
 

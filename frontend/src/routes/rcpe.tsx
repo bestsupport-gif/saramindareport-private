@@ -3,16 +3,15 @@ import { SimpleReport } from "#/components/SimpleReport"
 import type { KpiCardSpec } from "#/components/ui"
 import { COST_METRIC_DEFS } from "#/lib/report"
 
-// 요약 카드 3개: 지출 합계 / 앱 오픈 수(MMP totalOpens) / CPE.
-// ⚠ CPE 정의가 관례(지출÷전환)와 반대다 — 요청 원문이 "앱오픈수 ÷ 지출금액"
-// 으로 명시해서 그대로 구현한다.
+// 요약 카드 3개: 지출 합계 / 앱 오픈 수(MMP totalOpens) / CPE(관례대로
+// 지출÷전환, 원 단위) — 타불라 CPC 와 같은 이유로 관례 방향으로 통일.
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
-  const cpe = totals.cost ? totals.totalOpens / totals.cost : 0
-  const prevCpe = prevTotals?.cost ? prevTotals.totalOpens / prevTotals.cost : null
+  const cpe = totals.totalOpens ? totals.cost / totals.totalOpens : 0
+  const prevCpe = prevTotals?.totalOpens ? prevTotals.cost / prevTotals.totalOpens : null
   return [
     { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
     { key: "totalOpens", label: "앱 오픈 수", value: totals.totalOpens, unit: "건", prevValue: prevTotals?.totalOpens },
-    { key: "cpe", label: "CPE", value: cpe, unit: "건/원", decimals: 6, prevValue: prevCpe },
+    { key: "cpe", label: "CPE", value: cpe, unit: "원", prevValue: prevCpe },
   ]
 }
 

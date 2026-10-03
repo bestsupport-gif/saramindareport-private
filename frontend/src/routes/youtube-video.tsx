@@ -5,16 +5,15 @@ import { COST_METRIC_DEFS } from "#/lib/report"
 
 const YT_METRIC_DEFS = COST_METRIC_DEFS.map((m) => (m.key === "action" ? { ...m, label: "전환" } : m))
 
-// 요약 카드 3개: 지출 합계 / 전환수(action 필드) / CPA.
-// ⚠ CPA 정의가 관례(지출÷전환)와 반대다 — 요청 원문이 "전환수 ÷ 지출금액"
-// 으로 명시해서 그대로 구현한다.
+// 요약 카드 3개: 지출 합계 / 전환수(action 필드) / CPA(관례대로 지출÷전환,
+// 원 단위) — 타불라 CPC 와 같은 이유로 관례 방향으로 통일.
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
-  const cpa = totals.cost ? totals.action / totals.cost : 0
-  const prevCpa = prevTotals?.cost ? prevTotals.action / prevTotals.cost : null
+  const cpa = totals.action ? totals.cost / totals.action : 0
+  const prevCpa = prevTotals?.action ? prevTotals.cost / prevTotals.action : null
   return [
     { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
     { key: "action", label: "전환수", value: totals.action, unit: "건", prevValue: prevTotals?.action },
-    { key: "cpa", label: "CPA", value: cpa, unit: "건/원", decimals: 6, prevValue: prevCpa },
+    { key: "cpa", label: "CPA", value: cpa, unit: "원", prevValue: prevCpa },
   ]
 }
 
