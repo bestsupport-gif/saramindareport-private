@@ -77,6 +77,20 @@ const MMP_SUMMARY_FIELDS: { key: string; label: string }[] = [
   { key: "purchaseCompleted", label: "구매완료" },
 ]
 
+// 채널은 매칭됐는데 설치/회원가입/지원완료/구매완료가 전부 0인 행은 수집
+// 스크립트(fetch-da-mmp.js/fetch-cpi-mmp.js)가 에어브릿지 CSV 의 실제 헤더
+// 이름을 못 찾아 기본값 0으로 채웠을 가능성이 크다(SimpleReport.tsx 등과
+// 동일한 원인 — 광고비는 정상인데 MMP 열만 전부 0으로 찍히는 스크린샷으로
+// 실제 확인됨) — "매칭 안 된 것"과 동일하게 취급해 데모로 대체한다.
+function isUsefulMmpMatch(r: Record<string, any>, cfg: { installKey: string }): boolean {
+  return (
+    Number(r[cfg.installKey] ?? 0) !== 0
+    || Number(r.signup ?? 0) !== 0
+    || Number(r.applyCompleted ?? 0) !== 0
+    || Number(r.purchaseCompleted ?? 0) !== 0
+  )
+}
+
 function normalizeRow(row: Record<string, any>): NormalizedRow {
   return {
     date: normalizeDate(String(row.date ?? "")),
@@ -115,7 +129,8 @@ function summarizeMmpByMedia(
       const ch = String(r.channel ?? "").toLowerCase()
       if (!cfg.match.includes(ch)) return false
       const d = normalizeDate(String(r.date ?? ""))
-      return (!start || d >= start) && (!end || d <= end)
+      if (!((!start || d >= start) && (!end || d <= end))) return false
+      return isUsefulMmpMatch(r, cfg)
     })
     let sourceRows: Record<string, any>[]
     if (matched.length) {
@@ -229,7 +244,8 @@ function SummaryPage() {
         const ch = String(r.channel ?? "").toLowerCase()
         if (!cfg.match.includes(ch)) return false
         const d = normalizeDate(String(r.date ?? ""))
-        return (!start || d >= start) && (!end || d <= end)
+        if (!((!start || d >= start) && (!end || d <= end))) return false
+        return isUsefulMmpMatch(r, cfg)
       })
     }),
     [filteredPerMedia, mmpRawRows, start, end],
@@ -246,6 +262,7 @@ function SummaryPage() {
       const matched = raw.filter((r) => {
         const ch = String(r.channel ?? "").toLowerCase()
         if (!cfg.match.includes(ch)) return false
+        if (!isUsefulMmpMatch(r, cfg)) return false
         const d = normalizeDate(String(r.date ?? ""))
         return (!start || d >= start) && (!end || d <= end)
       })

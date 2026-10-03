@@ -86,7 +86,13 @@ async function fetchInsights(since, until) {
   return fetchAllPages(url);
 }
 
-// 소재(ad) 썸네일 이미지 URL 조회 (ad_id -> thumbnail_url)
+// 소재(ad) 썸네일 이미지 URL 조회 (ad_id -> thumbnail_url). thumbnail_width/
+// height 파라미터 없이 요청하면 Meta 가 기본(아주 작은, 64x64 수준) 썸네일을
+// 내려줘서, 화면에서 호버 미리보기를 크게 띄우면 그 작은 원본을 CSS 로
+// 늘리는 꼴이라 화질이 심하게 깨졌다 — 서버 쪽에서 아예 큰 사이즈로 리사이즈
+// 해서 받도록 파라미터를 붙인다(CSS 업스케일이 아니라 Meta 가 재생성한
+// 고해상도 이미지라 화질이 유지된다).
+const THUMBNAIL_SIZE = 720;
 async function fetchCreativeImages(adIds) {
   const map = {};
   const uniqueIds = [...new Set(adIds)];
@@ -96,7 +102,7 @@ async function fetchCreativeImages(adIds) {
   for (let i = 0; i < uniqueIds.length; i += BATCH) {
     const batch = uniqueIds.slice(i, i + BATCH);
     const url = `https://graph.facebook.com/${API_VERSION}/?ids=${batch.join(',')}`
-      + `&fields=${encodeURIComponent('creative{thumbnail_url}')}&access_token=${ACCESS_TOKEN}`;
+      + `&fields=${encodeURIComponent(`creative.thumbnail_width(${THUMBNAIL_SIZE}).thumbnail_height(${THUMBNAIL_SIZE}){thumbnail_url}`)}&access_token=${ACCESS_TOKEN}`;
     try {
       const json = await fetchJsonWithRetry(url);
       Object.keys(json).forEach((adId) => {
