@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { Facebook, Gamepad2, Gift, Monitor, Newspaper, Smartphone, Target } from "lucide-react"
 import { GroupTotalReport, type GroupMediaSpec } from "#/components/GroupTotalReport"
+import type { KpiCardSpec } from "#/components/ui"
 import { COST_METRIC_DEFS, STANDARD_METRIC_DEFS } from "#/lib/report"
 
 // reward 는 rowFilter 없이 전체(버즈빌 CPY 포함)를 그대로 합산한다 — Reward 탭과
@@ -19,6 +20,14 @@ const DA_MEDIA: GroupMediaSpec[] = [
   { source: "inmobi", label: "Inmobi", icon: Smartphone, metricDefs: COST_METRIC_DEFS, mmp: { source: "da-mmp", match: ["inmobi"], installKey: "install" } },
 ]
 
+// 상단 KPI 카드 3개: 지출 합계 / 설치수 합계 / 입사지원 합계 — 클릭/노출
+// 합계 카드는 안 보여준다(표에는 그대로 남아 있다).
+const kpiCards = (totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] => [
+  { key: "spend", label: "지출 합계", value: totals.spend, unit: "원", prevValue: prevTotals?.spend },
+  { key: "install", label: "설치수 합계", value: totals.install, unit: "건", prevValue: prevTotals?.install },
+  { key: "applyCompleted", label: "입사지원 합계", value: totals.applyCompleted, unit: "건", prevValue: prevTotals?.applyCompleted },
+]
+
 export const Route = createFileRoute("/da-total")({
   component: () => (
     <GroupTotalReport
@@ -28,6 +37,7 @@ export const Route = createFileRoute("/da-total")({
         media: DA_MEDIA,
         // 전부 원화라 지출을 하나로 합산해도 된다.
         blendSpend: true,
+        kpiCards,
       }}
     />
   ),

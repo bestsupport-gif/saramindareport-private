@@ -46,15 +46,64 @@ export function useGlobalDateRange(): GlobalDateRangeValue {
   return ctx
 }
 
+function toISO(d: Date): string {
+  return d.toISOString().slice(0, 10)
+}
+
+// 자주 쓰는 기간을 매번 달력에서 고르지 않도록 바로가기 버튼으로 둔다 —
+// 전부 "오늘"(로컬 기준) 기준으로 계산한다.
+const PRESETS: { label: string; range: () => [string, string] }[] = [
+  { label: "오늘", range: () => { const t = toISO(new Date()); return [t, t] } },
+  { label: "어제", range: () => { const d = new Date(); d.setDate(d.getDate() - 1); const t = toISO(d); return [t, t] } },
+  {
+    label: "지난 7일",
+    range: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setDate(start.getDate() - 6) // 오늘 포함 7일
+      return [toISO(start), toISO(end)]
+    },
+  },
+  {
+    label: "이번 달",
+    range: () => {
+      const now = new Date()
+      const start = new Date(now.getFullYear(), now.getMonth(), 1)
+      return [toISO(start), toISO(now)]
+    },
+  },
+  {
+    label: "지난달",
+    range: () => {
+      const now = new Date()
+      const start = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+      const end = new Date(now.getFullYear(), now.getMonth(), 0) // 이번 달 1일 - 1일 = 지난달 말일
+      return [toISO(start), toISO(end)]
+    },
+  },
+]
+
 // 각 탭의 필터 Card 줄 안에 넣는 전역 기간 선택 컨트롤 — 예전엔 화면 우상단에
 // 따로 한 줄을 차지해서 로고/타이틀 위로 어색한 여백이 생겼다. 이제 탭마다
 // 있는 필터 줄(캠페인 선택 등) 안에 같이 넣어서 그 여백을 없앤다.
 export function GlobalDateRangeControl() {
   const { start, end, setRange } = useGlobalDateRange()
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <span className="text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint">기간</span>
       <DateRange start={start} end={end} onChange={setRange} />
+      <div className="flex flex-wrap items-center gap-1">
+        {PRESETS.map((p) => (
+          <button
+            key={p.label}
+            type="button"
+            onClick={() => { const [s, e] = p.range(); setRange(s, e) }}
+            className="cursor-pointer rounded-md border border-line bg-surface px-2 py-[3px] text-[11px] font-bold text-ink-sub hover:border-primary hover:text-primary-dark dark:border-[#243352] dark:bg-[#141E33] dark:text-[#AEBBD6]"
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
       {(start || end) && (
         <button
           type="button"

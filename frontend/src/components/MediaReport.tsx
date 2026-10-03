@@ -22,13 +22,24 @@ import {
   demoMmpFunnelRowsForDatesWithChannel, demoMmpFunnelRowsWithChannel, distributeMmpAcrossRows, fillMissingMetrics,
 } from "#/lib/demoData"
 
-// 소재 이미지 미리보기 툴팁 — 커서에 더 가깝게(6px), 이미지는 직전 1980px 캡
-// 대비 정확히 3배인 5940px 로.
+// 소재 이미지 미리보기 툴팁 — 커서에 더 가깝게(6px).
+// ⚠ 예전엔 "max-width/max-height 캡 숫자"를 몇 차례(660→1980→5940) 올렸는데도
+// 체감상 안 커졌다 — 진짜 원인은 숫자가 아니라 <img> 에 max-w-full/max-h-full
+// 만 주고 있었던 것이었다. max-* 는 "이 크기를 넘지 마라"는 상한일 뿐이라,
+// 원본 이미지가 그 캡보다 작으면(대부분의 소재 썸네일이 캡보다 훨씬 작다)
+// img 는 그냥 원본 그대로의 작은 크기로 뜨고, 캡 숫자를 아무리 올려도
+// 아무 변화가 없다. 지금은 박스 크기를 실제 width/height 로 고정하고
+// img 에 object-fit: contain + w-full h-full 을 줘서, 작은 원본도 그 박스를
+// 꽉 채우도록 실제로 확대해서 그린다(비율은 유지, 레터박스 허용).
 // 실제 이미지 크기를 미리 알 수 없으므로(로드 전) 고정 크기를 가정해 겹침을 계산하지
 // 않는다 — 대신 커서가 화면 어느 쪽에 있는지에 따라 CSS로 앵커(왼쪽/오른쪽,
-// 위/아래)를 반대로 붙이고, 이미지 자체 최대 크기를 뷰포트 비율로 캡핑해서
+// 위/아래)를 반대로 붙이고, 박스 크기 자체를 뷰포트 여유 공간으로 캡핑해서
 // 어느 쪽에 붙어도 화면을 벗어나지 않게 한다.
 const TOOLTIP_PAD = 6
+// 미리보기 박스의 최대 크기 — 이보다 더 키우면 작은 원본 소재는 과도하게
+// 업스케일되어 화질이 심하게 깨진다. 뷰포트 여유 공간이 이보다 작으면
+// 그 여유 공간이 우선한다(화면 밖으로 넘치지 않게).
+const TOOLTIP_MAX = 900
 
 export interface MediaReportConfig {
   prefix: string
@@ -567,28 +578,29 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
 
       {tooltip && (() => {
         // 커서를 기준으로 화면 여유 공간이 많은 쪽에 붙이고(왼/오, 위/아래 반전),
-        // 그 방향으로 실제 남는 공간(px)만큼만 이미지가 커지도록 캡핑한다 —
-        // 이미지가 로드되기 전엔 실제 크기를 모르므로, "붙인 쪽 공간을 못 벗어난다"는
-        // 제약으로 화면 밖으로 넘치는 걸 막는다. 최대 5940px — 직전 캡(1980px, 그
-        // 이전 660px 대비 3배였다) 을 기준으로 정확히 한 번 더 3배(1980×3).
+        // 그 방향으로 실제 남는 공간(px)만큼만 박스가 커지도록 캡핑한다 — 화면
+        // 밖으로 넘치는 걸 막는다. TOOLTIP_MAX 는 그 박스의 "목표 크기"다(아래
+        // img 가 object-fit:contain 으로 이 박스를 꽉 채운다 — 원본이 작아도
+        // 실제로 확대돼서 보인다. 이게 핵심: 전엔 박스만 크고 img 는 원본
+        // 그대로였다).
         const vw = window.innerWidth
         const vh = window.innerHeight
         const edge = 4
         const useRight = tooltip.x > vw / 2
         const useBottom = tooltip.y > vh / 2
-        const maxW = Math.min(5940, Math.max(160, (useRight ? tooltip.x : vw - tooltip.x) - TOOLTIP_PAD - edge))
-        const maxH = Math.min(5940, Math.max(160, (useBottom ? tooltip.y : vh - tooltip.y) - TOOLTIP_PAD - edge))
+        const boxW = Math.min(TOOLTIP_MAX, Math.max(160, (useRight ? tooltip.x : vw - tooltip.x) - TOOLTIP_PAD - edge))
+        const boxH = Math.min(TOOLTIP_MAX, Math.max(160, (useBottom ? tooltip.y : vh - tooltip.y) - TOOLTIP_PAD - edge))
         return (
           <div
             className="pointer-events-none fixed z-[999] rounded-[10px] border border-line bg-surface p-2 shadow-[0_12px_32px_rgba(0,0,0,.18)] dark:border-[#243352] dark:bg-[#141E33]"
             style={{
               ...(useRight ? { right: Math.max(edge, vw - tooltip.x + TOOLTIP_PAD) } : { left: tooltip.x + TOOLTIP_PAD }),
               ...(useBottom ? { bottom: Math.max(edge, vh - tooltip.y + TOOLTIP_PAD) } : { top: tooltip.y + TOOLTIP_PAD }),
-              maxWidth: maxW,
-              maxHeight: maxH,
+              width: boxW,
+              height: boxH,
             }}
           >
-            <img src={tooltip.url} alt="" className="block max-h-full max-w-full rounded-lg" />
+            <img src={tooltip.url} alt="" className="block h-full w-full rounded-lg object-contain" />
           </div>
         )
       })()}
