@@ -33,7 +33,7 @@ function VvcPage() {
     { key: "clicks", label: "클릭 합계", value: totals.clicks, unit: "건", prevValue: prevTotals?.clicks },
     {
       key: "youtubeSubs",
-      label: subs?.isFallback ? "유튜브 구독자 수(추정)" : "유튜브 구독자 수",
+      label: "유튜브 구독자 수",
       value: subs?.count ?? 0,
       unit: "명",
       // 이 값은 실시간 외부 지표라 "직전 동기간" 개념 자체가 없다 — prevValue

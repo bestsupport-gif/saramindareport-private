@@ -1,7 +1,7 @@
 // 카드/KPI/빈상태 등 화면 공통 조각
 import { useState, type ReactNode } from "react"
 import {
-  BarChart3, Eye, MousePointerClick, TrendingDown, TrendingUp, Wallet, Download,
+  BarChart3, ChevronRight, Eye, MousePointerClick, TrendingDown, TrendingUp, Wallet, Download,
 } from "lucide-react"
 import { cn } from "#/lib/utils"
 import { fmt, pctChange, type MetricDef } from "#/lib/report"
@@ -179,13 +179,16 @@ export function KpiCards({
 export function SectionRow({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-2.5">
-      <h3 className="m-0 text-[15px] font-bold">▶ {title}</h3>
+      <h3 className="m-0 flex items-center gap-1 text-[15px] font-bold">
+        <ChevronRight size={15} strokeWidth={2.5} className="text-ink-faint" />
+        {title}
+      </h3>
       {hint && <span className="text-[11.5px] text-ink-faint">{hint}</span>}
     </div>
   )
 }
 
-// 섹션 제목의 "▶"가 예전엔 장식일 뿐이었다(클릭해도 안 접힘) — 실제로 접고
+// 섹션 제목의 화살표가 예전엔 장식일 뿐이었다(클릭해도 안 접힘) — 실제로 접고
 // 펼 수 있게 만든 버전. 한 탭에 채널별/일별/소재별/그룹별/키워드별 성과가
 // 계속 늘어나면서 다 펼쳐두면 스크롤이 너무 길어져 꼭 필요해졌다.
 export function CollapsibleSection({
@@ -209,8 +212,8 @@ export function CollapsibleSection({
           onClick={() => setOpen((v) => !v)}
           className="cursor-pointer border-0 bg-transparent p-0 text-left"
         >
-          <h3 className="m-0 flex items-center gap-1.5 text-[15px] font-bold">
-            <span className={cn("inline-block text-[12px] transition-transform", open && "rotate-90")}>▶</span>
+          <h3 className="m-0 flex items-center gap-1 text-[15px] font-bold">
+            <ChevronRight size={15} strokeWidth={2.5} className={cn("text-ink-faint transition-transform", open && "rotate-90")} />
             {title}
           </h3>
         </button>

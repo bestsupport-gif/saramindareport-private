@@ -12,7 +12,7 @@ import { OptimizationSuggestions, type OptimizationItem } from "#/components/Opt
 import { GoalProgress } from "#/components/GoalProgress"
 import { BudgetPacing } from "#/components/BudgetPacing"
 import { DailyNotes } from "#/components/DailyNotes"
-import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/filters"
+import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
 import { GroupSelectButtons } from "#/components/GroupSelectButtons"
@@ -36,14 +36,16 @@ import {
 // 위/아래)를 반대로 붙이고, 박스 크기 자체를 뷰포트 여유 공간으로 캡핑해서
 // 어느 쪽에 붙어도 화면을 벗어나지 않게 한다.
 const TOOLTIP_PAD = 6
-// 미리보기 박스의 최대 크기 — 900 이었을 때 원본이 작은 소재가 과도하게
-// 업스케일되어 화질이 심하게 깨진다는 피드백으로 절반(450)으로 줄였다.
-// 화질 저하의 근본 원인은 백엔드가 Meta Graph API 의 기본(작은) thumbnail_url
-// 만 받아오던 것이었다 — fetch-meta.js 에서 thumbnail_width/height 파라미터로
-// 고해상도 썸네일을 요청하도록 같이 고쳤다(다음 "지금 갱신" 이후 적용).
-// 뷰포트 여유 공간이 이보다 작으면 그 여유 공간이 우선한다(화면 밖으로
-// 넘치지 않게).
-const TOOLTIP_MAX = 450
+// 미리보기 박스의 "상한" — 아주 큰 원본 소재가 화면을 가리지 않게 막는
+// 역할만 한다. 실제 박스 크기는 naturalSize(이미지 실제 해상도)를 읽어
+// 그보다 작게는 절대 업스케일하지 않는다(화질 저하 방지) — 이 상한보다
+// 원본이 작으면 원본 크기 그대로 보여준다. 화질 저하의 근본 원인 중
+// 하나였던 백엔드 쪽 기본(작은) thumbnail_url 도 fetch-meta.js 에서
+// thumbnail_width/height 파라미터로 고해상도를 요청하도록 같이 고쳤다
+// (다음 "지금 갱신" 이후 적용 — 기존에 이미 받아둔 캐시는 재갱신 전까지
+// 여전히 작은 원본일 수 있는데, 그래도 이 로직 덕에 "작은 원본을 억지로
+// 키워서 깨지게" 보여주진 않는다).
+const TOOLTIP_MAX = 900
 
 export interface MediaReportConfig {
   prefix: string
@@ -88,12 +90,27 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   const [status, setStatus] = useState<{ ok: boolean; text: string }>({ ok: false, text: "데이터 불러오는 중..." })
   const [campaignFilters, setCampaignFilters] = useState<string[]>([])
   const [creativeExcluded, setCreativeExcluded] = useState<Set<string>>(new Set())
-  const [creativeStart, setCreativeStart] = useState<string | null>(null)
-  const [creativeEnd, setCreativeEnd] = useState<string | null>(null)
   const [campaignSort, setCampaignSort] = useState<SortState>({ key: "spend", dir: "desc" })
   const [creativeSort, setCreativeSort] = useState<SortState>({ key: "spend", dir: "desc" })
   const [overrideVersion, setOverrideVersion] = useState(0)
   const [tooltip, setTooltip] = useState<{ url: string; x: number; y: number } | null>(null)
+  // 미리보기 박스를 고정 크기로 두고 img 를 object-contain 으로 "꽉 채우면"
+  // 원본이 그 박스보다 작을 때 브라우저가 CSS 로 늘려 그리면서 화질이
+  // 깨진다(이전 라운드에서 TOOLTIP_MAX 를 900→450 으로 줄여도 원본 자체가
+  // 더 작으면 여전히 업스케일이라 똑같이 깨졌다 — 근본 원인은 박스 크기가
+  // 원본 해상도와 무관하게 정해진다는 것이었다). 원본 이미지를 실제로
+  // 미리 읽어 naturalWidth/Height 를 알아낸 뒤, 그 크기를 그대로 쓰거나
+  // (원본이 작으면 업스케일하지 않고 원본 그대로) 가용 공간보다 클 때만
+  // 비율 유지한 채 축소한다 — 둘 다 "업스케일로 인한 화질 저하"는 없다.
+  const [naturalSize, setNaturalSize] = useState<{ w: number; h: number } | null>(null)
+  useEffect(() => {
+    if (!tooltip?.url) { setNaturalSize(null); return }
+    let cancelled = false
+    const img = new window.Image()
+    img.onload = () => { if (!cancelled) setNaturalSize({ w: img.naturalWidth || 1, h: img.naturalHeight || 1 }) }
+    img.src = tooltip.url
+    return () => { cancelled = true }
+  }, [tooltip?.url])
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
   // 막대 그래프는 기본으로 "일별 성과"에만 보인다 — SimpleReport.tsx 와
   // 동일한 이유(표가 많은 탭에서 그래프까지 항상 펼쳐두면 스크롤이 길어짐).
@@ -316,8 +333,6 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       return { date, spend, right }
     })
   }, [filtered, mmpFiltered, effectiveGroup, objectiveMetric, creativeDates])
-  const cStart = creativeStart ?? creativeDates[0] ?? null
-  const cEnd = creativeEnd ?? creativeDates[creativeDates.length - 1] ?? null
 
   // "일별 성과" 섹션의 차트 — 그룹명별 성과 차트와 같은 이중축 막대 포맷(왼쪽=
   // 광고비, 오른쪽=MMP 지표)으로, 특정 캠페인에 묶지 않고 전체 합계로 뽑는다.
@@ -368,12 +383,11 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   }, [mergedImages])
 
   const creativeList = useMemo(() => {
-    const creativeRows = filtered.filter((r) => {
-      if (creativeExcluded.has(String(r.campaign))) return false
-      if (cStart && r.date < cStart) return false
-      if (cEnd && r.date > cEnd) return false
-      return true
-    })
+    // 날짜는 화면 우상단 전역 기간 필터 하나만 따른다(filtered/mmpFiltered 가
+    // 이미 그 기간으로 걸러져 있다) — 이 표만 따로 더 좁히는 로컬 날짜
+    // 필터는 모든 데이터가 전역 필터를 참조한다는 원칙과 안 맞고 혼란만
+    // 줘서(캠페인 칩만 남기고) 없앴다.
+    const creativeRows = filtered.filter((r) => !creativeExcluded.has(String(r.campaign)))
     const map = new Map<string, { ad: string; adId: string; rows: ReportRow[] }>()
     creativeRows.forEach((r) => {
       const key = String(r.ad || "(이름 없음)")
@@ -383,19 +397,16 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     let list = Array.from(map.values()).map(({ ad, adId, rows: rs }) => ({ ad, adId, ...aggregateMetrics(rs, metricDefs) }))
     // MMP 퍼널은 소재 단위로 진짜 귀속되지 않지만, 표에 빈 칸 대신 spend
     // 비중으로 나눈 값을 넣는다(캠페인별 표와 동일한 방식 — 위 참고).
-    if (mmpMerge) {
-      const mmpInRange = mmpFiltered.filter((r) => (!cStart || r.date >= cStart) && (!cEnd || r.date <= cEnd))
-      if (mmpInRange.length) {
-        const mmpTotals = aggregateMetrics(mmpInRange, MMP_FUNNEL_METRIC_DEFS)
-        const dist = distributeMmpAcrossRows(
-          list.map((r) => ({ key: r.ad, weight: Number((r as Record<string, any>).spend) || 0 })),
-          mmpTotals, MMP_FUNNEL_METRIC_DEFS.map((m) => m.key), prefix,
-        )
-        list = list.map((r) => ({ ...r, ...dist[r.ad] }))
-      }
+    if (mmpMerge && mmpFiltered.length) {
+      const mmpTotals = aggregateMetrics(mmpFiltered, MMP_FUNNEL_METRIC_DEFS)
+      const dist = distributeMmpAcrossRows(
+        list.map((r) => ({ key: r.ad, weight: Number((r as Record<string, any>).spend) || 0 })),
+        mmpTotals, MMP_FUNNEL_METRIC_DEFS.map((m) => m.key), prefix,
+      )
+      list = list.map((r) => ({ ...r, ...dist[r.ad] }))
     }
     return sortList(list, creativeSort)
-  }, [filtered, creativeExcluded, cStart, cEnd, metricDefs, creativeSort, mmpMerge, mmpFiltered, prefix])
+  }, [filtered, creativeExcluded, metricDefs, creativeSort, mmpMerge, mmpFiltered, prefix])
 
   const uploadInputRef = useRef<HTMLInputElement>(null)
   const uploadTargetRef = useRef<string | null>(null)
@@ -537,7 +548,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         </CollapsibleSection>
       )}
 
-      <CollapsibleSection title="소재별 성과" hint="아래에서 특정 캠페인·날짜만 골라 볼 수 있어요">
+      <CollapsibleSection title="소재별 성과" hint="아래에서 특정 캠페인만 골라 볼 수 있어요 (기간은 상단 전역 필터를 따릅니다)">
         <Card>
           <div className="flex flex-wrap items-center gap-3">
             <span className="min-w-[66px] text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint">Campaign</span>
@@ -547,11 +558,6 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                 if (next.has(c)) next.delete(c); else next.add(c)
                 setCreativeExcluded(next)
               }} />
-          </div>
-          <div className="mt-2.5 flex flex-wrap items-center gap-3">
-            <span className="min-w-[66px] text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint">Date</span>
-            <DateRange start={cStart} end={cEnd} min={creativeDates[0]} max={creativeDates[creativeDates.length - 1]}
-              onChange={(s, e) => { setCreativeStart(s); setCreativeEnd(e) }} />
           </div>
         </Card>
         <Card className="px-0 py-2">
@@ -618,17 +624,21 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       {tooltip && (() => {
         // 커서를 기준으로 화면 여유 공간이 많은 쪽에 붙이고(왼/오, 위/아래 반전),
         // 그 방향으로 실제 남는 공간(px)만큼만 박스가 커지도록 캡핑한다 — 화면
-        // 밖으로 넘치는 걸 막는다. TOOLTIP_MAX 는 그 박스의 "목표 크기"다(아래
-        // img 가 object-fit:contain 으로 이 박스를 꽉 채운다 — 원본이 작아도
-        // 실제로 확대돼서 보인다. 이게 핵심: 전엔 박스만 크고 img 는 원본
-        // 그대로였다).
+        // 밖으로 넘치는 걸 막는다.
         const vw = window.innerWidth
         const vh = window.innerHeight
         const edge = 4
         const useRight = tooltip.x > vw / 2
         const useBottom = tooltip.y > vh / 2
-        const boxW = Math.min(TOOLTIP_MAX, Math.max(160, (useRight ? tooltip.x : vw - tooltip.x) - TOOLTIP_PAD - edge))
-        const boxH = Math.min(TOOLTIP_MAX, Math.max(160, (useBottom ? tooltip.y : vh - tooltip.y) - TOOLTIP_PAD - edge))
+        const maxW = Math.min(TOOLTIP_MAX, Math.max(60, (useRight ? tooltip.x : vw - tooltip.x) - TOOLTIP_PAD - edge))
+        const maxH = Math.min(TOOLTIP_MAX, Math.max(60, (useBottom ? tooltip.y : vh - tooltip.y) - TOOLTIP_PAD - edge))
+        // naturalSize 를 아직 못 읽었으면(막 hover 시작) 캡 크기 그대로 잠깐
+        // 보여주다가, 로드되는 즉시 아래 scale 계산으로 교체된다. scale 은
+        // 1을 절대 넘지 않는다 — 원본이 캡보다 작으면 "축소 안 함"(원본
+        // 그대로, 업스케일 금지), 크면 비율 유지한 채 캡에 맞춰 축소만 한다.
+        const scale = naturalSize ? Math.min(1, maxW / naturalSize.w, maxH / naturalSize.h) : 1
+        const boxW = naturalSize ? Math.round(naturalSize.w * scale) : maxW
+        const boxH = naturalSize ? Math.round(naturalSize.h * scale) : maxH
         return (
           <div
             className="pointer-events-none fixed z-[999] rounded-[10px] border border-line bg-surface p-2 shadow-[0_12px_32px_rgba(0,0,0,.18)] dark:border-[#243352] dark:bg-[#141E33]"

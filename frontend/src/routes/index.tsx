@@ -54,8 +54,11 @@ const MEDIA_SOURCES: { source: string; label: string; icon: LucideIcon }[] = [
 
 // 각 탭이 이미 쓰고 있는 mmpMerge 채널 매칭(appier.tsx/asa.tsx 등)과 같은
 // 후보 문자열로, Summary 의 "매체별 요약" 표에도 매체별 MMP(에어브릿지) 값을
-// 같이 보여준다. Taboola/Reward 계열은 어느 탭도 mmpMerge 가 없어(실제
-// 캠페인 단위 채널 매칭을 확인 못 해 아예 안 붙였다) 여기서도 대상에서 뺀다.
+// 같이 보여준다. Taboola/Reward 도 다른 매체와 똑같이 실제 채널 매칭을
+// 확인 못 한 추정값이다(da-total.tsx 와 동일한 이유로 추가 — "확인 못 했다"는
+// 사실은 criteo/appier 등도 마찬가지라, 이 둘만 빼면 일관성이 없고 MMP 열만
+// 계속 "—"로 비어 보인다). Reward 는 rCPA/rCPE/rCPY 세 네트워크를 합친
+// 소스라 셋 다 후보로 넣는다.
 // Meta 는 install/store 두 탭이 같은 "buzzscreen" 채널을 목적(objective)으로만
 // 나누는데, Summary 는 objective 구분 없이 합산 개요라 목적 구분 없이 합친다.
 const MEDIA_MMP_CONFIG: Record<string, { mmpSource: "da-mmp" | "cpi-mmp"; match: string[]; installKey: "install" | "installsApp" } | undefined> = {
@@ -64,6 +67,8 @@ const MEDIA_MMP_CONFIG: Record<string, { mmpSource: "da-mmp" | "cpi-mmp"; match:
   rtbhouse: { mmpSource: "da-mmp", match: ["rtbhouse"], installKey: "install" },
   appier: { mmpSource: "da-mmp", match: ["appier"], installKey: "install" },
   inmobi: { mmpSource: "da-mmp", match: ["inmobi"], installKey: "install" },
+  taboola: { mmpSource: "da-mmp", match: ["taboola"], installKey: "install" },
+  reward: { mmpSource: "da-mmp", match: ["buzzvil_cpy", "buzzvil_cpa", "buzzvil_cpe", "buzzvil", "reward"], installKey: "install" },
   asa: { mmpSource: "cpi-mmp", match: ["asa", "apple search ads"], installKey: "installsApp" },
   "google-ads": { mmpSource: "cpi-mmp", match: ["google ads", "googleads"], installKey: "installsApp" },
 }
