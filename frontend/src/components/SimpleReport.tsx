@@ -8,7 +8,7 @@ import {
   resolveObjectiveMetric, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
+import { Card, ChartToggleButton, CollapsibleSection, KpiCards, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
 import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
 import { GoalProgress } from "#/components/GoalProgress"
 import { BudgetPacing } from "#/components/BudgetPacing"
@@ -138,6 +138,10 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const [dimSort, setDimSort] = useState<SortState>({ key: "cost", dir: "desc" })
   const [dailySort, setDailySort] = useState<SortState>({ key: "date", dir: "asc" })
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
+  // 막대 그래프는 기본으로 "일별 성과"에만 보인다 — 캠페인별/그룹별 성과는
+  // 표 위주라 평소엔 접어두고, 필요할 때만 이 토글로 그래프를 만들어 본다.
+  const [dimChartVisible, setDimChartVisible] = useState(false)
+  const [groupChartVisible, setGroupChartVisible] = useState(false)
 
   // localStorage 저장 키. 기존 저장분(osExcluded/networkExcluded)과 호환된다.
   const excludedKey = dimension ? `${dimension.key}Excluded` : null
@@ -530,6 +534,23 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     })
   }, [filtered, allDates, dimension, objectiveMetric, chartSpendKey])
 
+  // "{dimension.label}별 성과" 섹션의 그래프 — 날짜가 아니라 캠페인/OS 등
+  // dimList 의 각 행(이미 spend 비중으로 나눈 MMP 분배값 포함)을 그대로
+  // 막대 하나씩으로 보여준다. 기본으로는 안 보이고(dimChartVisible) 버튼을
+  // 눌러야 만들어진다 — 표가 많은 탭에서 그래프까지 항상 펼쳐두면 스크롤이
+  // 너무 길어진다는 피드백.
+  const dimChartData = useMemo(() => {
+    if (!dimension) return []
+    return dimList.map((r) => {
+      const row = r as Record<string, any>
+      const spend = chartSpendKey ? Number(row[chartSpendKey]) || 0 : Number(row.spend) || Number(row.cost) || 0
+      const right = objectiveMetric.fromClicks
+        ? Number(row.clicks) || Number(row.click) || 0
+        : Number(row[objectiveMetric.key] ?? 0)
+      return { date: String(row[dimension.key]), spend, right }
+    })
+  }, [dimList, dimension, objectiveMetric, chartSpendKey])
+
   const [extraSorts, setExtraSorts] = useState<Record<string, SortState>>({})
   const extraDimLists = useMemo(() => {
     return (extraDimensions ?? [])
@@ -624,7 +645,16 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       {notes && <DailyNotes prefix={prefix} />}
 
       {dimension && (
-        <CollapsibleSection title={`${dimension.label}별 성과`} hint={`선택한 기간·${dimension.label} 기준, 헤더 클릭으로 정렬`}>
+        <CollapsibleSection
+          title={`${dimension.label}별 성과`}
+          hint={`선택한 기간·${dimension.label} 기준, 헤더 클릭으로 정렬`}
+          headerExtra={<ChartToggleButton visible={dimChartVisible} onToggle={() => setDimChartVisible((v) => !v)} />}
+        >
+          {dimChartVisible && (
+            <Card>
+              <DualAxisGroupedBarChart data={dimChartData} rightLabel={objectiveMetric.label} categorical />
+            </Card>
+          )}
           <Card className="px-0 py-2">
             <SortableTable
               columns={[{ key: dimension.key, label: dimension.label }, ...metricColumns]}
@@ -641,18 +671,21 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         <CollapsibleSection
           title="그룹명별 성과"
           hint={`그룹명(${dimension!.label})에 포함된 목적 키워드(APPLY/TRAFFIC/INSTALL/CONVERSION)에 따라 오른쪽 축 지표가 자동으로 바뀝니다 — 상단에서 캠페인을 선택하면 그 캠페인에 속한 그룹만 표시됩니다`}
+          headerExtra={<ChartToggleButton visible={groupChartVisible} onToggle={() => setGroupChartVisible((v) => !v)} />}
         >
           <Card>
             <GroupSelectButtons groups={filteredDimValues} selected={effectiveGroup} onSelect={setSelectedGroup} />
           </Card>
-          <Card>
-            {/* key 를 그룹에 묶어 그룹을 바꿀 때마다 차트를 새로 마운트한다 —
-                안 그러면 recharts 가 이전 막대 높이에서 새 높이로 "값만" 보간해
-                애매하게 움직이는데, 그룹별로 막대 값 차이가 크면 이게 좌우로도
-                같이 흔들리는 것처럼 보인다. 매번 새로 마운트하면 recharts 기본
-                enter 애니메이션(0에서 아래→위로 자라는 것)으로 통일된다. */}
-            <DualAxisGroupedBarChart key={effectiveGroup} data={groupChartData} rightLabel={objectiveMetric.label} />
-          </Card>
+          {groupChartVisible && (
+            <Card>
+              {/* key 를 그룹에 묶어 그룹을 바꿀 때마다 차트를 새로 마운트한다 —
+                  안 그러면 recharts 가 이전 막대 높이에서 새 높이로 "값만" 보간해
+                  애매하게 움직이는데, 그룹별로 막대 값 차이가 크면 이게 좌우로도
+                  같이 흔들리는 것처럼 보인다. 매번 새로 마운트하면 recharts 기본
+                  enter 애니메이션(0에서 아래→위로 자라는 것)으로 통일된다. */}
+              <DualAxisGroupedBarChart key={effectiveGroup} data={groupChartData} rightLabel={objectiveMetric.label} />
+            </Card>
+          )}
         </CollapsibleSection>
       )}
 

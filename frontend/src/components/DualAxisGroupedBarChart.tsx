@@ -12,13 +12,16 @@ export interface DualAxisPoint {
 const numFmt = (v: number) => Math.round(v).toLocaleString("ko-KR")
 
 export function DualAxisGroupedBarChart({
-  data, rightLabel, spendLabel = "광고비",
+  data, rightLabel, spendLabel = "광고비", categorical = false,
 }: {
   data: DualAxisPoint[]
   rightLabel: string
   spendLabel?: string
+  // true 면 x축 라벨을 날짜(앞 "YYYY-" 잘라내기)가 아니라 그대로 쓴다 —
+  // 캠페인/그룹명처럼 날짜가 아닌 이름을 카테고리로 쓰는 차트용.
+  categorical?: boolean
 }) {
-  const chartData = data.map((d) => ({ ...d, label: String(d.date).slice(5) }))
+  const chartData = data.map((d) => ({ ...d, label: categorical ? String(d.date) : String(d.date).slice(5) }))
   return (
     <div className="h-[300px] w-full">
       <ResponsiveContainer width="100%" height="100%">

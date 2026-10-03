@@ -189,29 +189,55 @@ export function SectionRow({ title, hint }: { title: string; hint?: string }) {
 // 펼 수 있게 만든 버전. 한 탭에 채널별/일별/소재별/그룹별/키워드별 성과가
 // 계속 늘어나면서 다 펼쳐두면 스크롤이 너무 길어져 꼭 필요해졌다.
 export function CollapsibleSection({
-  title, hint, defaultOpen = true, children,
+  title, hint, defaultOpen = true, headerExtra, children,
 }: {
   title: string
   hint?: string
   defaultOpen?: boolean
+  // 접기/펼치기 버튼(제목+화살표) 옆, 같은 줄 오른쪽에 두는 추가 컨트롤 —
+  // "그래프 만들기" 버튼 등. <button> 안에 또 <button> 을 넣을 수 없어서(HTML
+  // 무효+클릭 충돌) 제목 버튼과 분리된 형제 요소로 둔다.
+  headerExtra?: ReactNode
   children: ReactNode
 }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
     <div>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="mb-3 mt-6 flex w-full cursor-pointer flex-wrap items-center justify-between gap-2.5 border-0 bg-transparent p-0 text-left"
-      >
-        <h3 className="m-0 flex items-center gap-1.5 text-[15px] font-bold">
-          <span className={cn("inline-block text-[12px] transition-transform", open && "rotate-90")}>▶</span>
-          {title}
-        </h3>
-        {hint && <span className="text-[11.5px] text-ink-faint">{hint}</span>}
-      </button>
+      <div className="mb-3 mt-6 flex w-full flex-wrap items-center justify-between gap-2.5">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="cursor-pointer border-0 bg-transparent p-0 text-left"
+        >
+          <h3 className="m-0 flex items-center gap-1.5 text-[15px] font-bold">
+            <span className={cn("inline-block text-[12px] transition-transform", open && "rotate-90")}>▶</span>
+            {title}
+          </h3>
+        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {hint && <span className="text-[11.5px] text-ink-faint">{hint}</span>}
+          {headerExtra}
+        </div>
+      </div>
       {open && <div className="flex flex-col gap-4">{children}</div>}
     </div>
+  )
+}
+
+// CollapsibleSection 의 headerExtra 로 쓰는 "그래프 만들기" 토글 버튼 — 막대
+// 그래프가 기본으로 "일별 성과"에만 보이고, 캠페인별/그룹별 성과처럼 표 위주인
+// 섹션은 필요할 때만 이 버튼으로 그래프를 만들어 보게 한다(항상 펼쳐두면
+// 표가 많은 탭에서 스크롤이 너무 길어진다).
+export function ChartToggleButton({ visible, onToggle }: { visible: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-surface px-2 py-[3px] text-[11px] font-bold text-ink-sub hover:border-primary hover:text-primary-dark dark:border-[#243352] dark:bg-[#141E33] dark:text-[#AEBBD6]"
+    >
+      <BarChart3 size={11} strokeWidth={2.5} />
+      {visible ? "그래프 숨기기" : "그래프 만들기"}
+    </button>
   )
 }
 

@@ -7,7 +7,7 @@ import {
   persistState, resolveObjectiveMetric, saveImageOverride, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
+import { Card, ChartToggleButton, CollapsibleSection, KpiCards, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
 import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
 import { GoalProgress } from "#/components/GoalProgress"
 import { BudgetPacing } from "#/components/BudgetPacing"
@@ -95,6 +95,10 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   const [overrideVersion, setOverrideVersion] = useState(0)
   const [tooltip, setTooltip] = useState<{ url: string; x: number; y: number } | null>(null)
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
+  // 막대 그래프는 기본으로 "일별 성과"에만 보인다 — SimpleReport.tsx 와
+  // 동일한 이유(표가 많은 탭에서 그래프까지 항상 펼쳐두면 스크롤이 길어짐).
+  const [campaignChartVisible, setCampaignChartVisible] = useState(false)
+  const [groupChartVisible, setGroupChartVisible] = useState(false)
 
   const rows = useMemo(() => {
     if (!data) return []
@@ -331,6 +335,20 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     })
   }, [filtered, mmpFiltered, creativeDates, objectiveMetric, mmpMerge])
 
+  // "캠페인별 성과" 섹션의 그래프 — 날짜가 아니라 campaignList 의 각 행(이미
+  // spend 비중으로 나눈 MMP 분배값 포함)을 그대로 막대 하나씩으로 보여준다.
+  // 기본으로는 안 보이고(campaignChartVisible) 버튼을 눌러야 만들어진다.
+  const campaignChartData = useMemo(() => {
+    return campaignList.map((r) => {
+      const row = r as Record<string, any>
+      const spend = Number(row.spend) || 0
+      const right = objectiveMetric.fromClicks
+        ? Number(row.clicks) || 0
+        : Number(row[objectiveMetric.key] ?? 0)
+      return { date: String(row.campaign), spend, right }
+    })
+  }, [campaignList, objectiveMetric])
+
   const mergedImages = useMemo(() => {
     void overrideVersion
     return { ...(data?.creativeImages || {}), ...loadImageOverrides(prefix) } // 직접 업로드한 이미지가 우선
@@ -478,7 +496,16 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       {budget && <BudgetPacing prefix={prefix} monthToDateSpend={monthToDateSpend} />}
       {notes && <DailyNotes prefix={prefix} />}
 
-      <CollapsibleSection title="캠페인별 성과" hint="선택한 기간·캠페인 기준, 헤더 클릭으로 정렬">
+      <CollapsibleSection
+        title="캠페인별 성과"
+        hint="선택한 기간·캠페인 기준, 헤더 클릭으로 정렬"
+        headerExtra={<ChartToggleButton visible={campaignChartVisible} onToggle={() => setCampaignChartVisible((v) => !v)} />}
+      >
+        {campaignChartVisible && (
+          <Card>
+            <DualAxisGroupedBarChart data={campaignChartData} rightLabel={objectiveMetric.label} categorical />
+          </Card>
+        )}
         <Card className="px-0 py-2">
           <SortableTable
             columns={[{ key: "campaign", label: "캠페인", sortable: false }, ...extendedMetricColumns]}
@@ -494,16 +521,19 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         <CollapsibleSection
           title="그룹명별 성과"
           hint="그룹명(캠페인명)에 포함된 목적 키워드(APPLY/TRAFFIC/INSTALL/CONVERSION)에 따라 오른쪽 축 지표가 자동으로 바뀝니다"
+          headerExtra={<ChartToggleButton visible={groupChartVisible} onToggle={() => setGroupChartVisible((v) => !v)} />}
         >
           <Card>
             <GroupSelectButtons groups={creativeCampaigns} selected={effectiveGroup} onSelect={setSelectedGroup} />
           </Card>
-          <Card>
-            {/* SimpleReport 와 동일한 이유로 key 를 그룹에 묶어 그룹 전환마다
-                새로 마운트 — 값 보간 대신 항상 "아래→위로 자라는" 진입
-                애니메이션이 된다. */}
-            <DualAxisGroupedBarChart key={effectiveGroup} data={groupChartData} rightLabel={objectiveMetric.label} />
-          </Card>
+          {groupChartVisible && (
+            <Card>
+              {/* SimpleReport 와 동일한 이유로 key 를 그룹에 묶어 그룹 전환마다
+                  새로 마운트 — 값 보간 대신 항상 "아래→위로 자라는" 진입
+                  애니메이션이 된다. */}
+              <DualAxisGroupedBarChart key={effectiveGroup} data={groupChartData} rightLabel={objectiveMetric.label} />
+            </Card>
+          )}
         </CollapsibleSection>
       )}
 
