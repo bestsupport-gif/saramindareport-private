@@ -32,6 +32,9 @@ export const Route = createFileRoute("/rtbhouse")({
         metricDefs: RTBH_METRIC_DEFS,
         kpiCards,
         optimization: { conversionKey: "applyCompleted", conversionLabel: "입사지원" },
+        goal: { label: "CPA", unit: "원", currentValue: (t) => (t.applyCompleted ? t.cost / t.applyCompleted : 0) },
+        budget: { spendKey: "cost" },
+        notes: true,
         dimension: { key: "os", label: "OS" },
         dimensionUi: "multiselect",
         // ⚠ MMP_DA 시트의 Channel 값이 실제로 "rtbhouse"인지 확인 못 했다 — 다르면

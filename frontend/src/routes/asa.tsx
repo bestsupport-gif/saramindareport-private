@@ -107,6 +107,9 @@ function AsaPage() {
         rowTransform,
         kpiCards,
         optimization: { conversionKey: "installs", conversionLabel: "설치" },
+        goal: { label: "CPI", unit: "달러", currentValue: (t) => (t.installs ? t.cost / t.installs : 0) },
+        budget: { spendKey: "cost" },
+        notes: true,
         dimension: { key: "campaign", label: "캠페인" },
         dimensionUi: "multiselect",
         // ⚠ CPI_Raw_Fin 시트의 Channel 값이 실제로 이 문자열들인지 확인 못 했다.

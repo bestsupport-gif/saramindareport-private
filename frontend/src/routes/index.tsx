@@ -6,11 +6,12 @@ import {
 import { TopBar, Card, KpiCards, SectionRow, StatusPill } from "#/components/ui"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
-import { aggregateMetrics, fmtMetric, getPreviousPeriod, sortList, type MetricDef, type SortState } from "#/lib/report"
+import { aggregateMetrics, fmt, fmtMetric, getPreviousPeriod, sortList, type MetricDef, type SortState } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { normalizeDate } from "#/lib/api"
 import { demoAppierInmobiRows, demoMmpFunnelRowsWithChannel } from "#/lib/demoData"
 import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
+import { SnapshotHistory } from "#/components/SnapshotHistory"
 
 export const Route = createFileRoute("/")({
   component: SummaryPage,
@@ -224,17 +225,41 @@ function SummaryPage() {
   )
   const disconnectedMedia = useMemo(() => filteredPerMedia.filter((m) => !m.ok), [filteredPerMedia])
 
+  // "매체 효율 순위" — MMP 설치수가 집계되는 매체만 CPI(지출÷설치) 기준으로
+  // 오름차순(효율 좋은 순) 랭킹을 매긴다. Taboola/Reward 계열처럼 mmpMerge 가
+  // 없어 install 자체가 없는 매체는 비교 기준이 없어 순위에서 뺀다.
+  const leaderboard = useMemo(() => {
+    const withCpi = mediaList
+      // ASA 는 지출이 달러라 원화 기준 랭킹에 섞으면 안 된다("CPI 합계" 페이지가
+      // blendSpend:false 로 ASA 를 분리하는 것과 같은 이유) — 섞으면 CPI 가
+      // 몇백 분의 1로 작게 나와 "가장 효율 좋은 매체"로 잘못 1위에 오른다.
+      .filter((m) => m.label !== "ASA")
+      .map((m) => {
+        const install = Number((m as Record<string, any>).install) || 0
+        const spend = Number((m as Record<string, any>).spend) || 0
+        return { label: m.label, icon: m.icon, spend, install, cpi: install > 0 ? spend / install : null }
+      })
+      .filter((m) => m.cpi != null)
+      .sort((a, b) => (a.cpi as number) - (b.cpi as number))
+      .map((m, i) => ({ ...m, rank: i + 1 }))
+    return withCpi
+  }, [mediaList])
+
   // "최적화 제안" 배너용 — 다른 탭은 캠페인/OS 단위로 보지만, Summary 는
   // 그 한 단계 위(매체 단위)로 어느 매체의 지출 대비 설치 효율이 떨어지는지
   // 짚어준다. install 이 없는 매체(Taboola/Reward 계열 — mmpMerge 미설정)는
   // conversions 0 으로 들어가 "전환 미집계" 모니터링 포인트로 자동 처리된다.
   const optimizationItems: OptimizationItem[] = useMemo(
-    () => mediaList.map((m) => ({
-      key: String(m.label),
-      label: String(m.label),
-      spend: Number((m as Record<string, any>).spend) || 0,
-      conversions: Number((m as Record<string, any>).install) || 0,
-    })),
+    () => mediaList
+      // leaderboard 와 같은 이유로 ASA(달러 지출)는 원화 기준 지출 비중·CPI
+      // 비교에서 뺀다 — 안 빼면 지출이 몇백 분의 1로 작아 보여 비교가 왜곡된다.
+      .filter((m) => m.label !== "ASA")
+      .map((m) => ({
+        key: String(m.label),
+        label: String(m.label),
+        spend: Number((m as Record<string, any>).spend) || 0,
+        conversions: Number((m as Record<string, any>).install) || 0,
+      })),
     [mediaList],
   )
 
@@ -356,6 +381,26 @@ function SummaryPage() {
           rowKey={(r) => String(r.label)}
         />
       </Card>
+
+      {leaderboard.length >= 2 && (
+        <>
+          <SectionRow title="매체 효율 순위" hint="MMP 설치수가 집계되는 매체만, CPI(지출÷설치) 낮은(효율 좋은) 순" />
+          <Card className="mb-6 px-0 py-2">
+            <SortableTable
+              columns={[
+                { key: "rank", label: "순위", sortable: false, render: (r) => `${r.rank}위` },
+                { key: "label", label: "매체", sortable: false, render: (r) => <span className="inline-flex items-center gap-1.5"><r.icon size={14} strokeWidth={2} />{r.label}</span> },
+                { key: "cpi", label: "CPI (원)", sortable: false, render: (r) => fmt(r.cpi) },
+                { key: "install", label: "설치 (건)", sortable: false, render: (r) => fmt(r.install) },
+              ]}
+              rows={leaderboard}
+              rowKey={(r) => String(r.label)}
+            />
+          </Card>
+        </>
+      )}
+
+      <SnapshotHistory currentTotals={{ spend: grandTotals.spend, install: mmpGrandTotals.install, applyCompleted: mmpGrandTotals.applyCompleted }} />
 
       {disconnectedMedia.length > 0 && (
         <>

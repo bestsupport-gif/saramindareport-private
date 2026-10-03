@@ -148,3 +148,94 @@ export async function uploadReport(source: UploadableSource, file: File): Promis
   }
   return res.json()
 }
+
+// ---------------------------------------------------------------- 목표 지표(목표 CPI/CPA 등)
+export interface GoalTarget {
+  value: number | null
+  updatedAt: string | null
+}
+
+export async function fetchGoalTarget(prefix: string): Promise<GoalTarget> {
+  const res = await fetch(`${API_BASE}/settings/targets/${encodeURIComponent(prefix)}`, { cache: "no-store" })
+  if (!res.ok) throw new Error("failed to fetch goal target")
+  return res.json()
+}
+
+export async function saveGoalTarget(prefix: string, value: number): Promise<GoalTarget> {
+  const res = await fetch(`${API_BASE}/settings/targets/${encodeURIComponent(prefix)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ value }),
+  })
+  if (!res.ok) throw new Error("failed to save goal target")
+  return res.json()
+}
+
+// ---------------------------------------------------------------- 월 예산(예산 페이싱)
+export interface BudgetSetting {
+  monthlyBudget: number | null
+  updatedAt: string | null
+}
+
+export async function fetchBudget(prefix: string): Promise<BudgetSetting> {
+  const res = await fetch(`${API_BASE}/settings/budget/${encodeURIComponent(prefix)}`, { cache: "no-store" })
+  if (!res.ok) throw new Error("failed to fetch budget")
+  return res.json()
+}
+
+export async function saveBudget(prefix: string, monthlyBudget: number): Promise<BudgetSetting> {
+  const res = await fetch(`${API_BASE}/settings/budget/${encodeURIComponent(prefix)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ monthlyBudget }),
+  })
+  if (!res.ok) throw new Error("failed to save budget")
+  return res.json()
+}
+
+// ---------------------------------------------------------------- 날짜별 메모
+export type DailyNotes = Record<string, string>
+
+export async function fetchNotes(prefix: string): Promise<DailyNotes> {
+  const res = await fetch(`${API_BASE}/settings/notes/${encodeURIComponent(prefix)}`, { cache: "no-store" })
+  if (!res.ok) throw new Error("failed to fetch notes")
+  return res.json()
+}
+
+export async function saveNote(prefix: string, date: string, text: string): Promise<DailyNotes> {
+  const res = await fetch(`${API_BASE}/settings/notes/${encodeURIComponent(prefix)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ date, text }),
+  })
+  if (!res.ok) throw new Error("failed to save note")
+  return res.json()
+}
+
+// ---------------------------------------------------------------- Summary 스냅샷(주간 리포트)
+export interface Snapshot {
+  takenAt: string
+  totals: Record<string, number>
+}
+
+export async function fetchSnapshots(): Promise<Snapshot[]> {
+  const res = await fetch(`${API_BASE}/snapshots`, { cache: "no-store" })
+  if (!res.ok) throw new Error("failed to fetch snapshots")
+  return res.json()
+}
+
+export async function saveSnapshot(totals: Record<string, number>): Promise<Snapshot[]> {
+  const res = await fetch(`${API_BASE}/snapshots`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ totals }),
+  })
+  if (!res.ok) throw new Error("failed to save snapshot")
+  return res.json()
+}
+
+export async function deleteSnapshot(index: number): Promise<Snapshot[]> {
+  const res = await fetch(`${API_BASE}/snapshots/${index}`, { method: "DELETE" })
+  if (!res.ok) throw new Error("failed to delete snapshot")
+  return res.json()
+}

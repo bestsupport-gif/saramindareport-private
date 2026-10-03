@@ -1,6 +1,6 @@
 // Meta(스토어/Install)/Taboola 공용 리포트 — 기존 setupMediaReport 로직 이식
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Image as ImageIcon } from "lucide-react"
+import { Image as ImageIcon, Zap } from "lucide-react"
 import { fetchReport, type ReportData, type ReportRow } from "#/lib/api"
 import {
   MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmtMetric, getPreviousPeriod, loadImageOverrides, loadSavedState,
@@ -9,6 +9,9 @@ import {
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
 import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
+import { GoalProgress } from "#/components/GoalProgress"
+import { BudgetPacing } from "#/components/BudgetPacing"
+import { DailyNotes } from "#/components/DailyNotes"
 import { CampaignMultiSelect, Chips, DateRange, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
@@ -48,12 +51,16 @@ export interface MediaReportConfig {
   /* SimpleReport 의 같은 이름 옵션과 동일 — campaignList(캠페인별 집계, MMP
      분배분 포함) 기준으로 "최적화 제안" 배너를 계산한다. spendKey 는 안 주면 'spend'. */
   optimization?: { spendKey?: string; conversionKey: string; conversionLabel: string }
+  /* SimpleReport 의 같은 이름 옵션과 동일. */
+  goal?: { label: string; unit: string; currentValue: (totals: Record<string, number>) => number; lowerIsBetter?: boolean }
+  budget?: { spendKey: string }
+  notes?: boolean
 }
 
 export function MediaReport({ config }: { config: MediaReportConfig }) {
   const {
     prefix, source, title, desc, logo, logoScale, liveCampaignsKey, defaultBucket, metricDefs, mmpMerge,
-    kpiCards, optimization,
+    kpiCards, optimization, goal, budget, notes,
   } = config
   const effectiveMetricDefs = useMemo(
     () => (mmpMerge ? [...metricDefs, ...MMP_FUNNEL_METRIC_DEFS] : metricDefs),
@@ -191,6 +198,15 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     () => aggregateMetrics([...filtered, ...mmpFiltered], effectiveMetricDefs),
     [filtered, mmpFiltered, effectiveMetricDefs],
   )
+
+  // 예산 페이싱용 "이번 달 지출" — SimpleReport 와 동일한 방식, 전역 기간
+  // 필터와 무관하게 rows(필터 전 전체)에서 직접 계산한다.
+  const monthToDateSpend = useMemo(() => {
+    if (!budget) return 0
+    const now = new Date()
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`
+    return rows.filter((r) => r.date.startsWith(ym)).reduce((s, r) => s + (Number((r as Record<string, any>)[budget.spendKey]) || 0), 0)
+  }, [rows, budget])
 
   // KPI 카드 "직전 동기간 대비" — SimpleReport 와 동일한 방식(같은 일수의
   // 바로 이전 구간, 캠페인 필터는 유지). "전체 기간" 상태에선 비교 기준이
@@ -357,25 +373,44 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     reader.readAsDataURL(file)
   }
 
+  // 전일 대비 급등락 하이라이트 대상 필드 — SimpleReport 와 동일한 기준.
+  const spendLikeKey = metricDefs.find((m) => m.raw && (m.key === "cost" || m.key === "spend"))?.key
+
   /* ---------- 일별 성과 ---------- */
   const dailyList = useMemo(() => {
     const dates = [...new Set([...filtered.map((r) => r.date), ...mmpFiltered.map((r) => r.date)])].sort()
-    return dates.map((d) => ({
+    const list = dates.map((d) => ({
       date: d,
       ...aggregateMetrics(
         [...filtered.filter((r) => r.date === d), ...mmpFiltered.filter((r) => r.date === d)],
         effectiveMetricDefs,
       ),
     }))
-  }, [filtered, mmpFiltered, effectiveMetricDefs])
+    if (!spendLikeKey) return list
+    return list.map((row, i) => {
+      if (i === 0) return { ...row, _spike: false }
+      const prev = Number((list[i - 1] as Record<string, any>)[spendLikeKey]) || 0
+      const cur = Number((row as Record<string, any>)[spendLikeKey]) || 0
+      return { ...row, _spike: prev > 0 && Math.abs(cur - prev) / prev >= 0.5 }
+    })
+  }, [filtered, mmpFiltered, effectiveMetricDefs, spendLikeKey])
 
   // 캠페인·소재·일별 표 전부 effectiveMetricDefs(매체 지표 + MMP 퍼널) 기준
   // — MMP 값은 캠페인/소재별 표에서는 실제 귀속이 아니라 spend 비중으로 나눈
-  // 추정치(distributeMmpAcrossRows)다.
+  // 추정치(distributeMmpAcrossRows)다. 지출 계열 컬럼만 _spike 플래그(일별
+  // 표에만 있음)가 있으면 강조한다.
   const extendedMetricColumns: Column<Record<string, any>>[] = effectiveMetricDefs.map((m) => ({
     key: m.key,
     label: m.label,
-    render: (row) => fmtMetric(row[m.key], m),
+    render: (row) =>
+      m.key === spendLikeKey && row._spike ? (
+        <span className="inline-flex items-center gap-1 rounded-md bg-[#FDEDED] px-1.5 py-0.5 font-bold text-bad dark:bg-[#3A1F24]" title="전일 대비 50% 이상 변동">
+          {fmtMetric(row[m.key], m)}
+          <Zap size={11} strokeWidth={2.5} />
+        </span>
+      ) : (
+        fmtMetric(row[m.key], m)
+      ),
   }))
 
   const toggleSort = (sort: SortState, set: (s: SortState) => void) => (key: string) => {
@@ -418,6 +453,10 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         metricDefs={effectiveMetricDefs} totals={totals} prevTotals={prevTotals} variant="stat"
         cards={kpiCards ? kpiCards(totals, prevTotals) : undefined}
       />
+
+      {goal && <GoalProgress prefix={prefix} label={goal.label} unit={goal.unit} current={goal.currentValue(totals)} lowerIsBetter={goal.lowerIsBetter} />}
+      {budget && <BudgetPacing prefix={prefix} monthToDateSpend={monthToDateSpend} />}
+      {notes && <DailyNotes prefix={prefix} />}
 
       <CollapsibleSection title="캠페인별 성과" hint="선택한 기간·캠페인 기준, 헤더 클릭으로 정렬">
         <Card className="px-0 py-2">

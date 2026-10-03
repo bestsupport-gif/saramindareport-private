@@ -1,6 +1,7 @@
 // Reward / RTB House / 유튜브 동영상(버즈빌 CPY) / ASA / Criteo / Google Ads 공용 리포트
 // — 기존 setupReward / setupRtbh / setupYoutubeVideo / setupCampaignReport 로직 이식
 import { useEffect, useMemo, useState } from "react"
+import { Zap } from "lucide-react"
 import { fetchReport, type ReportRow, type ReportSource } from "#/lib/api"
 import {
   MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmtMetric, getPreviousPeriod, loadSavedState, persistState,
@@ -9,6 +10,9 @@ import {
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
 import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
+import { GoalProgress } from "#/components/GoalProgress"
+import { BudgetPacing } from "#/components/BudgetPacing"
+import { DailyNotes } from "#/components/DailyNotes"
 import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
@@ -89,6 +93,16 @@ export interface SimpleReportConfig {
      포함)에서 그 값을 읽는다. dimension 이 없는 탭(rCPY 등 일부)은 자동으로
      배너가 안 뜬다. */
   optimization?: { spendKey?: string; conversionKey: string; conversionLabel: string }
+  /* "목표 CPI/CPA 대비 달성률" — 목표값은 화면에서 직접 입력/저장하고
+     (prefix 별로 백엔드에 저장), 여기서는 "현재 값"을 totals/prevTotals 로
+     계산하는 함수만 준다(보통 kpiCards 의 3번째 카드와 같은 계산식). */
+  goal?: { label: string; unit: string; currentValue: (totals: Record<string, number>) => number; lowerIsBetter?: boolean }
+  /* 예산 페이싱 — 이번 달(달력월) 지출 합계를 어느 필드로 집계할지만 받는다.
+     전역 기간 필터와 무관하게 항상 "오늘이 속한 달" 기준으로 rows(필터 전
+     전체)에서 직접 계산한다. */
+  budget?: { spendKey: string }
+  /* 날짜별 메모 — true 면 이 탭에 "메모" 섹션을 보여준다. */
+  notes?: boolean
 }
 
 // MMP 데모/실제 병합 행은 dimension.key 자리에 이 라벨을 채워 넣는다 —
@@ -103,7 +117,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const {
     prefix, source, title, badge, desc, logo, logoScale, metricDefs, dimension, dimensionUi,
     rowFilter, statusPrefix, emptyText, mmpMerge, extraDimensions, uploadSource, rowTransform,
-    kpiCards, optimization,
+    kpiCards, optimization, goal, budget, notes,
   } = config
   const isMultiSelect = dimensionUi === "multiselect"
   const mmpMetricDefs = mmpMerge?.metricDefs ?? MMP_FUNNEL_METRIC_DEFS
@@ -315,6 +329,15 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
 
   const totals = useMemo(() => aggregateMetrics(filtered, effectiveMetricDefs), [filtered, effectiveMetricDefs])
 
+  // 예산 페이싱용 "이번 달 지출" — 전역 기간 필터(start/end)와 무관하게
+  // rows(필터 전 전체)에서 오늘이 속한 달력월만 직접 걸러 계산한다.
+  const monthToDateSpend = useMemo(() => {
+    if (!budget) return 0
+    const now = new Date()
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`
+    return rows.filter((r) => r.date.startsWith(ym)).reduce((s, r) => s + (Number((r as Record<string, any>)[budget.spendKey]) || 0), 0)
+  }, [rows, budget])
+
   // KPI 카드의 "직전 동기간 대비" 증감율 — 선택한 기간과 같은 일수의 바로
   // 이전 구간. "전체 기간"(start/end 미지정) 상태에선 비교 기준이 없어
   // getPreviousPeriod 가 null 을 돌려주고, 그 경우 KpiCards 에 null 을 넘겨
@@ -340,11 +363,23 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     return aggregateMetrics(prevFiltered, effectiveMetricDefs)
   }, [rows, prevPeriod, excluded, campaignFilters, isMultiSelect, dimension, effectiveMetricDefs])
 
-  // 일별 표는 MMP 열까지 포함(날짜 단위 합계는 의미가 있다).
+  // 일별 표는 MMP 열까지 포함(날짜 단위 합계는 의미가 있다). 이 컬럼들은
+  // 차원별/일별 표에서 공용으로 쓰는데, 지출 계열(항상 첫 번째 raw 지표)
+  // 컬럼만 _spike 플래그(아래 dailyList 참고)가 있으면 눈에 띄게 강조한다 —
+  // 차원별 표의 행엔 _spike 가 없어 자연히 아무 효과가 없다.
+  const spendLikeKey = metricDefs.find((m) => m.raw && (m.key === "cost" || m.key === "spend"))?.key ?? metricDefs[0]?.key
   const metricColumns: Column<Record<string, any>>[] = effectiveMetricDefs.map((m) => ({
     key: m.key,
     label: m.label,
-    render: (row) => fmtMetric(row[m.key], m),
+    render: (row) =>
+      m.key === spendLikeKey && row._spike ? (
+        <span className="inline-flex items-center gap-1 rounded-md bg-[#FDEDED] px-1.5 py-0.5 font-bold text-bad dark:bg-[#3A1F24]" title="전일 대비 50% 이상 변동">
+          {fmtMetric(row[m.key], m)}
+          <Zap size={11} strokeWidth={2.5} />
+        </span>
+      ) : (
+        fmtMetric(row[m.key], m)
+      ),
   }))
 
   // 이 탭의 현재 필터 범위에서 MMP(에어브릿지) 합계 — 차원/추가차원 표 모두
@@ -396,8 +431,19 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
 
   const dailyList = useMemo(() => {
     const list = allDates.map((d) => ({ date: d, ...aggregateMetrics(filtered.filter((r) => r.date === d), effectiveMetricDefs) }))
-    return sortList(list, dailySort)
-  }, [filtered, allDates, effectiveMetricDefs, dailySort])
+    // 전일 대비 급등락 하이라이트 — allDates 는 이미 날짜 오름차순이라 i-1 이
+    // 바로 전날이다. 사용자가 표를 다른 기준으로 정렬해도(dailySort) 플래그
+    // 자체는 날짜 순서 기준으로 미리 계산해둔 값이라 바뀌지 않는다.
+    const flagged = spendLikeKey
+      ? list.map((row, i) => {
+          if (i === 0) return { ...row, _spike: false }
+          const prev = Number((list[i - 1] as Record<string, any>)[spendLikeKey]) || 0
+          const cur = Number((row as Record<string, any>)[spendLikeKey]) || 0
+          return { ...row, _spike: prev > 0 && Math.abs(cur - prev) / prev >= 0.5 }
+        })
+      : list
+    return sortList(flagged, dailySort)
+  }, [filtered, allDates, effectiveMetricDefs, dailySort, spendLikeKey])
 
   // "그룹명별 성과"(이중축 막대 차트) — MediaReport(Meta/Taboola)와 동일한
   // 패턴을 dimension 이 있는 모든 탭(ASA/Criteo/Google Ads/VVC 의 "캠페인",
@@ -547,6 +593,10 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         metricDefs={effectiveMetricDefs} totals={totals} prevTotals={prevTotals} variant="stat"
         cards={kpiCards ? kpiCards(totals, prevTotals) : undefined}
       />
+
+      {goal && <GoalProgress prefix={prefix} label={goal.label} unit={goal.unit} current={goal.currentValue(totals)} lowerIsBetter={goal.lowerIsBetter} />}
+      {budget && <BudgetPacing prefix={prefix} monthToDateSpend={monthToDateSpend} />}
+      {notes && <DailyNotes prefix={prefix} />}
 
       {dimension && (
         <CollapsibleSection title={`${dimension.label}별 성과`} hint={`선택한 기간·${dimension.label} 기준, 헤더 클릭으로 정렬`}>

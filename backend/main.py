@@ -505,6 +505,142 @@ def set_youtube_subscriber_fallback(req: YoutubeSubscriberFallbackRequest):
     }
 
 
+# ---------------------------------------------------------------- 탭별 목표 지표(목표 CPI/CPA 등)
+# "목표 대비 달성률"을 보여주려면 탭마다 다른 목표값이 필요하다 — 한 곳에
+# 고정값으로 둘 수 없어 ASA 환율/유튜브 폴백과 같은 패턴으로 설정 저장소에
+# prefix 별로 둔다. settings.json 의 "targets" 키 아래 { [prefix]: {...} }.
+class GoalTargetRequest(BaseModel):
+    value: float
+
+
+@app.get("/api/settings/targets/{prefix}")
+def get_goal_target(prefix: str):
+    s = _load_settings()
+    t = (s.get("targets") or {}).get(prefix)
+    if not t:
+        return {"value": None, "updatedAt": None}
+    return {"value": t.get("value"), "updatedAt": t.get("updatedAt")}
+
+
+@app.post("/api/settings/targets/{prefix}")
+def set_goal_target(prefix: str, req: GoalTargetRequest):
+    if not (req.value > 0):
+        raise HTTPException(status_code=400, detail="value must be a positive number")
+    s = _load_settings()
+    targets = s.setdefault("targets", {})
+    targets[prefix] = {"value": req.value, "updatedAt": time.strftime("%Y-%m-%d %H:%M:%S")}
+    _save_settings(s)
+    return {"value": targets[prefix]["value"], "updatedAt": targets[prefix]["updatedAt"]}
+
+
+# ---------------------------------------------------------------- 탭별 월 예산(예산 페이싱)
+class BudgetRequest(BaseModel):
+    monthlyBudget: float
+
+
+@app.get("/api/settings/budget/{prefix}")
+def get_budget(prefix: str):
+    s = _load_settings()
+    b = (s.get("budgets") or {}).get(prefix)
+    if not b:
+        return {"monthlyBudget": None, "updatedAt": None}
+    return {"monthlyBudget": b.get("monthlyBudget"), "updatedAt": b.get("updatedAt")}
+
+
+@app.post("/api/settings/budget/{prefix}")
+def set_budget(prefix: str, req: BudgetRequest):
+    if not (req.monthlyBudget > 0):
+        raise HTTPException(status_code=400, detail="monthlyBudget must be a positive number")
+    s = _load_settings()
+    budgets = s.setdefault("budgets", {})
+    budgets[prefix] = {"monthlyBudget": req.monthlyBudget, "updatedAt": time.strftime("%Y-%m-%d %H:%M:%S")}
+    _save_settings(s)
+    return {"monthlyBudget": budgets[prefix]["monthlyBudget"], "updatedAt": budgets[prefix]["updatedAt"]}
+
+
+# ---------------------------------------------------------------- 날짜별 메모("이날 왜 이랬는지")
+# 광고주 공유용 화면이라, 급등락이 있었던 날짜에 맥락을 남겨두면 보는 사람이
+# 따로 안 물어봐도 된다. "현재 필터 저장"과 같은 이유로 팀 전체 공유 저장소
+# (settings.json)에 둔다 — 개인 브라우저에만 보이면 의미가 없다.
+class NoteRequest(BaseModel):
+    date: str
+    text: str
+
+
+@app.get("/api/settings/notes/{prefix}")
+def get_notes(prefix: str):
+    s = _load_settings()
+    return (s.get("notes") or {}).get(prefix) or {}
+
+
+@app.post("/api/settings/notes/{prefix}")
+def set_note(prefix: str, req: NoteRequest):
+    s = _load_settings()
+    notes = s.setdefault("notes", {})
+    tab_notes = notes.setdefault(prefix, {})
+    if req.text.strip():
+        tab_notes[req.date] = req.text.strip()
+    else:
+        tab_notes.pop(req.date, None)  # 빈 텍스트로 저장하면 그 날짜 메모 삭제
+    _save_settings(s)
+    return tab_notes
+
+
+# ---------------------------------------------------------------- Summary 스냅샷(주간 리포트용)
+# 진짜 PDF/이미지 렌더링은 헤드리스 브라우저 같은 무거운 의존성이 새로 필요해
+# 이 배포 이미지 범위를 벗어난다 — 대신 "지금 상태"를 숫자로 기록해두는
+# 가벼운 스냅샷 로그를 둔다. 매주 한 번 "스냅샷 저장"을 눌러두면 Summary
+# 페이지에서 그 시점들을 나란히 비교할 수 있다. 최대 52개(1년치 주간)만
+# 보관 — 그 이상은 가장 오래된 것부터 버린다.
+SNAPSHOTS_FILE = DATA_DIR / "snapshots.json"
+MAX_SNAPSHOTS = 52
+
+
+def _load_snapshots() -> list:
+    if not SNAPSHOTS_FILE.exists():
+        return []
+    try:
+        with _settings_lock:
+            return json.loads(SNAPSHOTS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def _save_snapshots(data: list) -> None:
+    with _settings_lock:
+        tmp = SNAPSHOTS_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(SNAPSHOTS_FILE)
+
+
+class SnapshotRequest(BaseModel):
+    totals: dict
+
+
+@app.get("/api/snapshots")
+def list_snapshots():
+    return _load_snapshots()
+
+
+@app.post("/api/snapshots")
+def create_snapshot(req: SnapshotRequest):
+    snapshots = _load_snapshots()
+    snapshots.append({"takenAt": time.strftime("%Y-%m-%d %H:%M:%S"), "totals": req.totals})
+    snapshots = snapshots[-MAX_SNAPSHOTS:]
+    _save_snapshots(snapshots)
+    return snapshots
+
+
+@app.delete("/api/snapshots/{index}")
+def delete_snapshot(index: int):
+    snapshots = _load_snapshots()
+    if not (0 <= index < len(snapshots)):
+        raise HTTPException(status_code=404, detail="snapshot not found")
+    snapshots.pop(index)
+    _save_snapshots(snapshots)
+    return snapshots
+
+
 # ---------------------------------------------------------------- ASA 환율(Frankfurter API)
 # 위 월 단위 수동 입력은 "한국수출입은행 API 는 인증키 발급이 번거롭다"는
 # 이유로 선택했던 임시 타협안이었다 — 이후 "일자별 환율을 적용해달라"는

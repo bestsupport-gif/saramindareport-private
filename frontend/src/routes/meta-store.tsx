@@ -29,6 +29,9 @@ export const Route = createFileRoute("/meta-store")({
         metricDefs: STANDARD_METRIC_DEFS,
         kpiCards,
         optimization: { conversionKey: "purchaseCompleted", conversionLabel: "구매완료" },
+        goal: { label: "ROAS", unit: "%", lowerIsBetter: false, currentValue: (t) => (t.spend ? (t.purchaseAmount / t.spend) * 100 : 0) },
+        budget: { spendKey: "spend" },
+        notes: true,
         // ⚠ MMP_DA 시트에서 Meta 의 Channel 값이 "meta"가 아니라 "buzzscreen"으로
         // 적재된다는 힌트가 있었다(요청 원문의 제외 규칙 설명 참고) — 확인 못 했다.
         // objective 로 스토어/Install 버킷을 가른다(정확한 문자열도 가정).

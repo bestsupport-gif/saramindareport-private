@@ -31,6 +31,9 @@ export const Route = createFileRoute("/taboola")({
         metricDefs: STANDARD_METRIC_DEFS,
         kpiCards,
         optimization: { spendKey: "spend", conversionKey: "install", conversionLabel: "설치" },
+        goal: { label: "CPC", unit: "원", currentValue: (t) => (t.clicks ? t.spend / t.clicks : 0) },
+        budget: { spendKey: "spend" },
+        notes: true,
         // ⚠ MMP_DA 시트의 Channel 값이 실제로 "taboola"인지 확인 못 했다 — 다르면
         // 실 매칭 전까지는 데모 값만 보인다(다른 DA 탭과 동일한 폴백).
         mmpMerge: { channel: "taboola" },

@@ -53,6 +53,8 @@ function VvcPage() {
         metricDefs: VVC_METRIC_DEFS,
         kpiCards,
         optimization: { conversionKey: "conversions", conversionLabel: "전환" },
+        budget: { spendKey: "cost" },
+        notes: true,
         dimension: { key: "campaign", label: "캠페인" },
         dimensionUi: "multiselect",
         emptyText: "※ 아직 수집된 데이터가 없습니다 (Secrets 등록 및 수집 실행 필요)",

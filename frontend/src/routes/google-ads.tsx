@@ -38,6 +38,9 @@ export const Route = createFileRoute("/google-ads")({
         metricDefs: GADS_METRIC_DEFS,
         kpiCards,
         optimization: { conversionKey: "installsApp", conversionLabel: "설치" },
+        goal: { label: "CPI", unit: "원", currentValue: (t) => (t.installsApp ? t.cost / t.installsApp : 0) },
+        budget: { spendKey: "cost" },
+        notes: true,
         dimension: { key: "campaign", label: "캠페인" },
         dimensionUi: "multiselect",
         // ⚠ CPI_Raw_Fin 시트의 Channel 값이 실제로 이 문자열들인지 확인 못 했다.

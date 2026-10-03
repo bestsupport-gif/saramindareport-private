@@ -30,6 +30,9 @@ export const Route = createFileRoute("/youtube-video")({
         metricDefs: YT_METRIC_DEFS,
         kpiCards,
         optimization: { conversionKey: "action", conversionLabel: "전환" },
+        goal: { label: "CPA", unit: "원", currentValue: (t) => (t.action ? t.cost / t.action : 0) },
+        budget: { spendKey: "cost" },
+        notes: true,
         // rCPA/rCPE 와 같은 패턴 — 이 탭은 버즈빌 CPY 단일 네트워크만 다뤄
         // "매체" 차원 값이 사실상 하나뿐이지만(귀속 비교용은 아님), 이 값이
         // 있어야 "최적화 제안" 배너가 켜진다.

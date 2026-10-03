@@ -29,6 +29,9 @@ export const Route = createFileRoute("/inmobi")({
         metricDefs: INMOBI_METRIC_DEFS,
         kpiCards,
         optimization: { conversionKey: "install", conversionLabel: "설치" },
+        goal: { label: "CPI", unit: "원", currentValue: (t) => (t.install ? t.cost / t.install : 0) },
+        budget: { spendKey: "cost" },
+        notes: true,
         dimension: { key: "os", label: "OS" },
         dimensionUi: "multiselect",
         // ⚠ MMP_DA 시트의 Channel 값이 실제로 "inmobi"인지 확인 못 했다 — 다르면

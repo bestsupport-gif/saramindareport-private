@@ -29,6 +29,9 @@ export const Route = createFileRoute("/meta-install")({
         metricDefs: STANDARD_METRIC_DEFS,
         kpiCards,
         optimization: { conversionKey: "install", conversionLabel: "설치" },
+        goal: { label: "CPI", unit: "원", currentValue: (t) => (t.install ? t.spend / t.install : 0) },
+        budget: { spendKey: "spend" },
+        notes: true,
         // ⚠ meta-store.tsx 와 같은 가정 — 확인 못 했다.
         mmpMerge: { channel: "buzzscreen", objective: "install" },
       }}
