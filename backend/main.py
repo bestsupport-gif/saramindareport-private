@@ -332,7 +332,7 @@ def health():
     # BUILD_MARKER: 배포가 최신 커밋을 반영했는지 확인하는 용도. 커밋할 때마다
     # 사람이 직접 바꾼다(자동 계산 아님 — 이미지에 .git 이 없을 수도 있어서
     # 커밋 SHA 를 신뢰 못 함). 이 값이 바뀌어 보이면 배포가 이 커밋까지 온 것.
-    return {"status": "ok", "build": "2026-10-03-group-kpi-cards-fix-v16"}
+    return {"status": "ok", "build": "2026-10-03-mmp-dimension-label-youtube-scrape-v17"}
 
 
 def _read(source: str):
@@ -769,14 +769,60 @@ def get_fx_rates(start: str, end: str):
 
 
 # ---------------------------------------------------------------- VVC 탭 — 유튜브 구독자 수
-# "사람인" 유튜브 채널(@ch_saramin) 실시간 구독자 수. YouTube Data API v3 의
-# channels.list(forHandle=...) 로 조회한다 — 공개 통계라 OAuth 없이 API 키
-# 하나로 된다. 키는 YOUTUBE_API_KEY 환경변수(K8S_YOUTUBE_API_KEY 로 시크릿
-# 등록)로 받는다. 키가 없거나 호출이 실패하면 더미 고정값으로 폴백한다 —
-# Frankfurter 와 같은 이유: 이 값 하나 때문에 VVC 탭 전체가 깨지면 안 된다.
+# "사람인" 유튜브 채널(공식 핸들 @ch_saramin, 채널명 "채널 사람인") 실시간
+# 구독자 수. 두 방법을 쓴다:
+#  1) 공개 채널 페이지 HTML 스크레이핑 — API 키가 전혀 필요 없다. YouTube
+#     채널 페이지는 서버사이드 렌더링된 HTML 안에 ytInitialData JSON 을
+#     그대로 박아두는데, 여기 subscriberCountText 가 공개 구독자 수다.
+#     K8S_YOUTUBE_API_KEY 시크릿 등록(인프라 작업이라 이 세션에서 직접 할
+#     수 없다)을 안 기다려도 "실시간"이 바로 된다 — 1번을 기본 경로로 쓴다.
+#  2) YouTube Data API v3 의 channels.list(forHandle=...) — 키가 설정돼
+#     있으면(YOUTUBE_API_KEY 환경변수, K8S_YOUTUBE_API_KEY 로 시크릿 등록)
+#     1번이 실패했을 때 공식 API 로 한 번 더 시도한다.
+# 둘 다 실패하면 더미 고정값으로 폴백한다 — Frankfurter 와 같은 이유: 이 값
+# 하나 때문에 VVC 탭 전체가 깨지면 안 된다.
 YOUTUBE_CHANNEL_HANDLE = "ch_saramin"
 YOUTUBE_SUB_CACHE_FILE = DATA_DIR / "youtube_subscribers_cache.json"
-DEFAULT_YOUTUBE_SUBSCRIBERS = 12000  # 실제 API 미연동 시 보여주는 더미값
+DEFAULT_YOUTUBE_SUBSCRIBERS = 12000  # 실제 연동 전부 실패 시 보여주는 더미값
+
+
+def _parse_korean_subscriber_count(text: str) -> int:
+    # "구독자 12.3만명", "12.3만 subscribers", "1,234명", "1.2K" 등 다양한
+    # 축약 표기를 숫자로 변환한다. 쉼표는 천단위 구분자로 보고 제거한다.
+    m = re.search(r"([\d]+(?:[.,]\d+)?)\s*(만|천|K|M)?", text, re.IGNORECASE)
+    if not m:
+        raise ValueError(f"구독자 수 숫자를 못 찾음: {text!r}")
+    num = float(m.group(1).replace(",", ""))
+    unit = (m.group(2) or "").upper()
+    if unit == "만":
+        num *= 10000
+    elif unit == "천":
+        num *= 1000
+    elif unit == "K":
+        num *= 1000
+    elif unit == "M":
+        num *= 1000000
+    return round(num)
+
+
+def _scrape_youtube_subscribers(handle: str) -> int:
+    # API 키 없이 공개 채널 페이지만으로 구독자 수를 읽는다. YouTube 가 HTML
+    # 구조를 바꾸면 깨질 수 있는 비공식 방법이라 실패해도 조용히 예외만
+    # 던지고(호출부가 공식 API/더미값으로 폴백), 탭 전체를 막지 않는다.
+    url = f"https://www.youtube.com/{handle}"
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+        "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
+    })
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        html = resp.read().decode("utf-8", errors="ignore")
+    m = (
+        re.search(r'"subscriberCountText":\{"accessibility":\{"accessibilityData":\{"label":"([^"]+)"', html)
+        or re.search(r'"subscriberCountText":\{"simpleText":"([^"]+)"', html)
+    )
+    if not m:
+        raise ValueError("페이지에서 subscriberCountText 를 못 찾음(구조 변경 가능성)")
+    return _parse_korean_subscriber_count(m.group(1))
 
 
 def _fetch_youtube_subscribers(api_key: str) -> int:
@@ -827,16 +873,24 @@ def get_youtube_subscribers():
     if is_fresh and cache.get("count") is not None:
         return {"count": cache["count"], "isFallback": bool(cache.get("isFallback")), "fetchedAt": fetched_at}
 
-    if not api_key:
-        return {
-            "count": cache.get("count", fallback_count),
-            "isFallback": True,
-            "fetchedAt": fetched_at,
-            "reason": "YOUTUBE_API_KEY 미설정",
-        }
-
+    # 1) 공개 페이지 스크레이핑 — API 키가 없어도 된다(K8S_YOUTUBE_API_KEY
+    # 시크릿 등록은 이 세션에서 직접 못 하는 인프라 작업이라, 이 경로가
+    # 기본이다). 2) 실패하면 공식 API 키가 있을 때만 그걸로 한 번 더
+    # 시도한다. 둘 다 실패하면 폴백값.
+    handle = YOUTUBE_CHANNEL_HANDLE if YOUTUBE_CHANNEL_HANDLE.startswith("@") else f"@{YOUTUBE_CHANNEL_HANDLE}"
+    errors: list[str] = []
     try:
-        count = _fetch_youtube_subscribers(api_key)
+        count = _scrape_youtube_subscribers(handle)
+    except Exception as e:
+        errors.append(f"스크레이핑 실패: {e}")
+        count = None
+    if count is None and api_key:
+        try:
+            count = _fetch_youtube_subscribers(api_key)
+        except Exception as e:
+            errors.append(f"공식 API 실패: {e}")
+
+    if count is not None:
         now_iso = datetime.now(timezone.utc).isoformat()
         try:
             YOUTUBE_SUB_CACHE_FILE.write_text(
@@ -846,14 +900,17 @@ def get_youtube_subscribers():
         except Exception as e:
             print(f"[유튜브] 캐시 저장 실패: {e}", flush=True)
         return {"count": count, "isFallback": False, "fetchedAt": now_iso}
-    except Exception as e:
-        print(f"[유튜브] 구독자 수 조회 실패 — 폴백으로 대체: {e}", flush=True)
-        return {
-            "count": cache.get("count", fallback_count),
-            "isFallback": True,
-            "fetchedAt": fetched_at,
-            "reason": str(e)[:200],
-        }
+
+    reason = " / ".join(errors) if errors else "원인 불명"
+    if not api_key:
+        reason += " (YOUTUBE_API_KEY 미설정 — 공식 API 는 스킵)"
+    print(f"[유튜브] 구독자 수 조회 실패 — 폴백으로 대체: {reason}", flush=True)
+    return {
+        "count": cache.get("count", fallback_count),
+        "isFallback": True,
+        "fetchedAt": fetched_at,
+        "reason": reason[:300],
+    }
 
 
 # "현재 필터 저장" — 원래는 브라우저 localStorage 라 저장한 사람 자신에게만

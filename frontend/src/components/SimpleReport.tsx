@@ -200,10 +200,22 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
               if (!hit) return []
               const o: ReportRow = { ...r, channel: hit.as }
               mmpMetricDefs.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
-              // 실제 MMP CSV 원본 행엔 이 탭의 dimension 필드(캠페인/OS 등)가
-              // 아예 없다 — 비워두면 String(undefined) 가 "undefined" 로
-              // 화면에 그대로 노출된다(데모 분기는 이미 이렇게 채워왔다).
-              if (dimension && o[dimension.key] == null) o[dimension.key] = MMP_DEMO_DIM_LABEL
+              // MMP 퍼널은 원래 캠페인/OS 단위로 진짜 귀속되지 않는다(위
+              // distributeMmpAcrossRows 주석 참고) — 그런데 fetch-da-mmp.js/
+              // fetch-cpi-mmp.js 는 CSV 에 "Campaign" 컬럼이 있으면(criteo/
+              // asa/google-ads/vvc 처럼 dimension.key==="campaign" 인 탭)
+              // 그 값을 그대로(비어 있으면 "") row.campaign 에 채워 넣는다.
+              // 예전엔 "값이 null 일 때만" 데모 라벨로 덮어써서, 이 실제
+              // campaign 필드가 null 이 아닌 값(빈 문자열 포함)으로 이미
+              // 채워져 있으면 MMP_DEMO_DIM_LABEL 로 안 바뀌었다 — 그 결과
+              // dimList/그룹·일별 차트가 전부 "=== MMP_DEMO_DIM_LABEL" 로만
+              // MMP 합계를 찾는데 이 행은 그 라벨이 아니라서 통째로 안 잡혀
+              // (mmpScopeTotals 가 null) 캠페인별 표는 MMP 열이 전부 "—",
+              // 그룹/일별 차트의 MMP 축은 0 으로 보이는 버그였다(실 연동
+              // CSV 가 해당 채널·기간 데이터를 갖고 있을 때만 재현되고, 데모
+              // 폴백만 쓰일 땐 데모 쪽이 항상 무조건 덮어써서 안 보였다).
+              // 항상 무조건 덮어써서 데모 행과 동일하게 다룬다.
+              if (dimension) o[dimension.key] = MMP_DEMO_DIM_LABEL
               return [o]
             })
             const installKey = mmpMetricDefs.some((m) => m.key === "installsApp") ? "installsApp" : "install"
