@@ -19,8 +19,12 @@ const GADS_METRIC_DEFS: MetricDef[] = [
 ]
 
 const CPI_MEDIA: GroupMediaSpec[] = [
-  { source: "asa", label: "ASA", icon: Apple, metricDefs: ASA_METRIC_DEFS },
-  { source: "google-ads", label: "Google Ads", icon: Search, metricDefs: GADS_METRIC_DEFS },
+  {
+    source: "asa", label: "ASA", icon: Apple, metricDefs: ASA_METRIC_DEFS,
+    mmp: { source: "cpi-mmp", match: ["asa", "apple search ads"], installKey: "installsApp" },
+    convertToKRW: true,
+  },
+  { source: "google-ads", label: "Google Ads", icon: Search, metricDefs: GADS_METRIC_DEFS, mmp: { source: "cpi-mmp", match: ["google ads", "googleads"], installKey: "installsApp" } },
 ]
 
 export const Route = createFileRoute("/cpi-total")({

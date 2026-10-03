@@ -82,15 +82,16 @@ function AsaPage() {
     return { ...r, costKRW: (Number(r.cost) || 0) * rate }
   }
 
-  // 요약 카드 3개: 지출 합계 / 설치 합계 / 평균 CPI(=지출 ÷ 설치, 달러 기준
-  // — ASA 는 매체 자체 지출이 달러라 원화 환산액과 섞지 않는다).
+  // 요약 카드 3개: 지출 합계 / 설치 합계 / 평균 CPI — 전부 원화 환산 기준으로
+  // 치환한다(기존엔 달러 기준이었고 표에만 원화 환산 열이 있었는데, 카드/
+  // 일별 광고비 차트도 원화로 보는 게 더 직관적이라는 요청에 따라 바꿨다).
   const kpiCards = (totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] => {
-    const cpi = totals.installs ? totals.cost / totals.installs : 0
-    const prevCpi = prevTotals?.installs ? prevTotals.cost / prevTotals.installs : null
+    const cpiKRW = totals.installs ? totals.costKRW / totals.installs : 0
+    const prevCpiKRW = prevTotals?.installs ? prevTotals.costKRW / prevTotals.installs : null
     return [
-      { key: "cost", label: "지출 합계", value: totals.cost, unit: "달러", decimals: 2, prevValue: prevTotals?.cost },
+      { key: "costKRW", label: "지출 합계", value: totals.costKRW, unit: "원", prevValue: prevTotals?.costKRW },
       { key: "installs", label: "설치 합계", value: totals.installs, unit: "건", prevValue: prevTotals?.installs },
-      { key: "cpi", label: "평균 CPI", value: cpi, unit: "달러", decimals: 2, prevValue: prevCpi },
+      { key: "cpiKRW", label: "평균 CPI", value: cpiKRW, unit: "원", prevValue: prevCpiKRW },
     ]
   }
 
@@ -106,9 +107,10 @@ function AsaPage() {
         metricDefs,
         rowTransform,
         kpiCards,
+        chartSpendKey: "costKRW",
         optimization: { conversionKey: "installs", conversionLabel: "설치" },
-        goal: { label: "CPI", unit: "달러", currentValue: (t) => (t.installs ? t.cost / t.installs : 0) },
-        budget: { spendKey: "cost" },
+        goal: { label: "CPI", unit: "원", currentValue: (t) => (t.installs ? t.costKRW / t.installs : 0) },
+        budget: { spendKey: "costKRW" },
         notes: true,
         dimension: { key: "campaign", label: "캠페인" },
         dimensionUi: "multiselect",

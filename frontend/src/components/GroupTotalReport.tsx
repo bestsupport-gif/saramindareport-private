@@ -3,11 +3,11 @@
 // lib/report 의 normalizeCommonRow 로 공통 지표(지출·클릭·노출)로 맞춘 뒤 더한다.
 import { useEffect, useMemo, useState } from "react"
 import { Info, type LucideIcon } from "lucide-react"
-import { fetchReport, type ReportData, type ReportRow, type ReportSource } from "#/lib/api"
+import { fetchFxRates, fetchReport, type ReportData, type ReportRow, type ReportSource } from "#/lib/api"
 import {
   findSpendUnit, fmt, getPreviousPeriod, normalizeCommonRow, sortList, type MetricDef, type SortState,
 } from "#/lib/report"
-import { demoAppierInmobiRows } from "#/lib/demoData"
+import { demoAppierInmobiRows, demoMmpFunnelRowsForDatesWithChannel } from "#/lib/demoData"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar } from "#/components/ui"
 import { SortableTable, type Column } from "#/components/SortableTable"
@@ -20,6 +20,16 @@ export interface GroupMediaSpec {
   icon: LucideIcon
   metricDefs: MetricDef[] // 이 매체 고유 지표 정의 — 지출 단위(원/달러)를 여기서 읽는다
   rowFilter?: (r: ReportRow) => boolean
+  // MMP(에어브릿지) 채널 매칭 — 각 탭(asa.tsx/criteo.tsx 등)이 이미 쓰는
+  // mmpMerge.map 과 같은 값을 그대로 넣는다. 없으면(Taboola/Reward 등) 이
+  // 매체는 MMP 설치수 집계에서 빠진다(Summary 의 MEDIA_MMP_CONFIG 와 동일
+  // 원칙 — 실제 채널 매칭을 확인 못 한 매체까지 섣불리 추정하지 않는다).
+  mmp?: { source: "da-mmp" | "cpi-mmp"; match: string[]; installKey: "install" | "installsApp" }
+  // 매체 자체 지출이 다른 통화(ASA=달러)일 때 켠다 — asa.tsx 와 동일한
+  // Frankfurter API 일자별 환율로 spendKRW 를 추가 계산해 표에 같이 보여준다.
+  // blendSpend 는 안 건드린다 — 통화가 섞인 매체가 하나 있다는 사실 자체는
+  // 바뀌지 않으니, 상단 KPI 합산 여부는 그대로 두고 표에만 참고용으로 덧붙인다.
+  convertToKRW?: boolean
 }
 
 export interface GroupTotalConfig {
@@ -45,12 +55,29 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
   const [perMedia, setPerMedia] = useState<{ spec: GroupMediaSpec; rows: ReportRow[]; ok: boolean }[]>([])
   const [updatedAt, setUpdatedAt] = useState<string | null>(null)
   const [mediaSort, setMediaSort] = useState<SortState>({ key: "spend", dir: "desc" })
+  // Summary 페이지와 동일한 MMP(에어브릿지) 원본 로우 — mmp 설정이 있는
+  // 매체만 여기서 채널 매칭/데모 폴백에 쓴다.
+  const [mmpRawRows, setMmpRawRows] = useState<Record<"da-mmp" | "cpi-mmp", ReportRow[]>>({ "da-mmp": [], "cpi-mmp": [] })
+  // asa.tsx 와 동일한 이유로 날짜별 환율이 필요하다(월-고정 환율로는 여러
+  // 날짜가 섞인 합계에 소급 적용할 수 없다) — convertToKRW 매체가 하나도
+  // 없으면 아예 안 부른다.
+  const needsFx = media.some((m) => m.convertToKRW)
 
   useEffect(() => {
     let cancelled = false
     async function load() {
-      const results = await Promise.allSettled(media.map((m) => fetchReport(m.source)))
+      const [results, mmpResults, fxResult] = await Promise.all([
+        Promise.allSettled(media.map((m) => fetchReport(m.source))),
+        Promise.allSettled((["da-mmp", "cpi-mmp"] as const).map((s) => fetchReport(s))),
+        needsFx
+          ? fetchFxRates("2025-01-01", new Date().toISOString().slice(0, 10)).catch(() => ({ rates: {} as Record<string, number>, fallbackRate: 1400 }))
+          : Promise.resolve({ rates: {} as Record<string, number>, fallbackRate: 1400 }),
+      ])
       if (cancelled) return
+      setMmpRawRows({
+        "da-mmp": mmpResults[0].status === "fulfilled" ? mmpResults[0].value.rows || [] : [],
+        "cpi-mmp": mmpResults[1].status === "fulfilled" ? mmpResults[1].value.rows || [] : [],
+      })
       // Appier/Inmobi 데모(업로드 전) 날짜 범위를 "오늘"이 아니라 이미 연동된
       // 다른 실제 매체들의 최신 날짜에 맞춘다 — 안 그러면 일별 성과 단절
       // 버그와 같은 원리로, 실제 매체들이 끝나는 지점 뒤로 데모만 혼자
@@ -77,7 +104,13 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
         }
         const data = result.value
         if (data.updatedAt && (!latest || data.updatedAt > latest)) latest = data.updatedAt
-        const rows = (data.rows || []).filter((r) => (spec.rowFilter ? spec.rowFilter(r) : true))
+        let rows = (data.rows || []).filter((r) => (spec.rowFilter ? spec.rowFilter(r) : true))
+        if (spec.convertToKRW) {
+          rows = rows.map((r) => {
+            const rate = fxResult.rates[String(r.date)] ?? fxResult.fallbackRate
+            return { ...r, spendKRW: (Number(r.cost ?? r.spend) || 0) * rate }
+          })
+        }
         return { spec, rows, ok: true }
       })
       setPerMedia(next)
@@ -100,6 +133,46 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
   const connectedCount = filteredPerMedia.filter((m) => m.ok).length
   const disconnected = useMemo(() => filteredPerMedia.filter((m) => !m.ok), [filteredPerMedia])
 
+  // 매체별 MMP(에어브릿지) 설치수 — Summary 페이지의 mmpByMedia 와 완전히
+  // 같은 방식(실 매칭 우선, 없으면 데모 폴백). 데모 날짜 범위는 070f4c3 에서
+  // 고친 "실제 데이터 날짜 전체" 함수를 그대로 쓴다 — 예전 고정 35일 창
+  // 버그를 이 화면에도 다시 들여오면 안 된다.
+  const mmpByMedia = useMemo(() => {
+    const map = new Map<string, number>()
+    const dailyInstalls = new Map<string, number>()
+    filteredPerMedia.forEach((m) => {
+      if (!m.ok || !m.spec.mmp) return
+      const cfg = m.spec.mmp
+      const raw = mmpRawRows[cfg.source] || []
+      const matched = raw.filter((r) => {
+        const ch = String(r.channel ?? "").toLowerCase()
+        if (!cfg.match.includes(ch)) return false
+        const d = String(r.date ?? "")
+        return (!start || d >= start) && (!end || d <= end)
+      })
+      let sourceRows: ReportRow[]
+      if (matched.length) {
+        sourceRows = matched
+      } else {
+        const realDates = [...new Set(m.rows.map((r) => String(r.date)))].sort()
+        sourceRows = realDates.length
+          ? demoMmpFunnelRowsForDatesWithChannel(m.spec.source, cfg.match[0], cfg.installKey, realDates)
+          : []
+      }
+      let total = 0
+      sourceRows.forEach((r) => {
+        const v = Number(r[cfg.installKey] ?? 0)
+        total += v
+        const d = String(r.date ?? "")
+        dailyInstalls.set(d, (dailyInstalls.get(d) ?? 0) + v)
+      })
+      map.set(m.spec.label, total)
+    })
+    return { byLabel: map, dailyInstalls }
+  }, [filteredPerMedia, mmpRawRows, start, end])
+
+  const hasKRWConversion = media.some((m) => m.convertToKRW)
+
   const mediaList = useMemo(() => {
     const list = filteredPerMedia.filter((m) => m.ok).map(({ spec, rows }) => {
       const common = rows.map(normalizeCommonRow)
@@ -107,26 +180,32 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
         (acc, r) => ({ spend: acc.spend + r.spend, clicks: acc.clicks + r.clicks, impressions: acc.impressions + r.impressions }),
         { spend: 0, clicks: 0, impressions: 0 },
       )
+      const spendKRW = spec.convertToKRW ? rows.reduce((s, r) => s + (Number((r as Record<string, any>).spendKRW) || 0), 0) : null
       return {
         label: spec.label,
         icon: spec.icon,
         spend: totals.spend,
         spendUnit: findSpendUnit(spec.metricDefs),
+        spendKRW,
         clicks: totals.clicks,
         impressions: totals.impressions,
         ctr: totals.impressions ? (totals.clicks / totals.impressions) * 100 : 0,
+        install: spec.mmp ? mmpByMedia.byLabel.get(spec.label) ?? 0 : null,
       }
     })
     return sortList(list, mediaSort)
-  }, [filteredPerMedia, mediaSort])
+  }, [filteredPerMedia, mediaSort, mmpByMedia])
 
   const combinedTotals = useMemo(() => {
     const allCommon = filteredPerMedia.filter((m) => m.ok).flatMap((m) => m.rows.map(normalizeCommonRow))
-    return allCommon.reduce(
+    const base = allCommon.reduce(
       (acc, r) => ({ spend: acc.spend + r.spend, clicks: acc.clicks + r.clicks, impressions: acc.impressions + r.impressions }),
       { spend: 0, clicks: 0, impressions: 0 },
     )
-  }, [filteredPerMedia])
+    let install = 0
+    mmpByMedia.byLabel.forEach((v) => { install += v })
+    return { ...base, install }
+  }, [filteredPerMedia, mmpByMedia])
 
   // KPI 카드 "직전 동기간 대비" — 다른 리포트 컴포넌트와 동일한 방식.
   const prevPeriod = useMemo(() => getPreviousPeriod(start, end), [start, end])
@@ -150,27 +229,35 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
         spend: dayRows.reduce((s, r) => s + r.spend, 0),
         clicks: dayRows.reduce((s, r) => s + r.clicks, 0),
         impressions: dayRows.reduce((s, r) => s + r.impressions, 0),
+        install: mmpByMedia.dailyInstalls.get(d) ?? 0,
       }
     })
-  }, [filteredPerMedia])
+  }, [filteredPerMedia, mmpByMedia])
+
+  // MMP 가 하나라도 설정된 매체가 있는지 — 있으면 일별 차트 오른쪽 축/KPI
+  // 카드에 "MMP 설치수"를 쓰고, 없으면(아직 그 매체 Channel 값을 확인 못한
+  // 경우) 예전처럼 클릭/노출로 대체한다.
+  const hasMmp = media.some((m) => m.mmp)
 
   // "전체 일별 추이" 차트 — 다른 탭과 같은 이중축 막대 포맷. 통화가 섞이는
-  // CPI(blendSpend=false)는 지출을 더할 수 없어 클릭/노출을 대신 쓴다.
+  // CPI(blendSpend=false)는 지출을 더할 수 없어 클릭을 왼쪽 축으로 쓴다.
+  // 오른쪽 축은 다른 탭들과 통일해서 MMP 설치수 — 집계 안 되는 매체가 있어도
+  // 그 매체분만 0으로 빠질 뿐 전체 숫자 자체는 왜곡되지 않는다.
   const dailyChartData = useMemo(
     () => dailyList.map((d) => ({
       date: d.date,
       spend: blendSpend ? d.spend : d.clicks,
-      right: blendSpend ? d.clicks : d.impressions,
+      right: hasMmp ? d.install : (blendSpend ? d.clicks : d.impressions),
     })),
-    [dailyList, blendSpend],
+    [dailyList, blendSpend, hasMmp],
   )
 
-  const kpiMetricDefs: MetricDef[] = blendSpend
-    ? [
-      { key: "spend", label: "지출", unit: findSpendUnit(media[0]?.metricDefs ?? []), color: "#322470", raw: true },
-      ...CLICKS_IMPRESSIONS_DEFS,
-    ]
-    : CLICKS_IMPRESSIONS_DEFS
+  const kpiMetricDefs: MetricDef[] = [
+    ...(blendSpend
+      ? [{ key: "spend", label: "지출", unit: findSpendUnit(media[0]?.metricDefs ?? []), color: "#322470", raw: true }, ...CLICKS_IMPRESSIONS_DEFS]
+      : CLICKS_IMPRESSIONS_DEFS),
+    ...(hasMmp ? [{ key: "install", label: "설치 합계", unit: "건", color: "#8B5CF6", raw: true }] : []),
+  ]
 
   const mediaColumns: Column<Record<string, any>>[] = [
     {
@@ -178,9 +265,13 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
       render: (r) => <span className="inline-flex items-center gap-1.5"><r.icon size={14} strokeWidth={2} />{r.label}</span>,
     },
     { key: "spend", label: "지출", render: (r) => `${fmt(r.spend)} ${r.spendUnit}` },
+    ...(hasKRWConversion
+      ? [{ key: "spendKRW", label: "지출(원화 환산)", render: (r: Record<string, any>) => (r.spendKRW == null ? "—" : `${fmt(r.spendKRW)} 원`) }]
+      : []),
     { key: "clicks", label: "클릭 (건)", render: (r) => fmt(r.clicks) },
     { key: "impressions", label: "노출 (건)", render: (r) => fmt(r.impressions) },
     { key: "ctr", label: "CTR (%)", render: (r) => r.ctr.toFixed(2) },
+    ...(hasMmp ? [{ key: "install", label: "설치", render: (r: Record<string, any>) => (r.install == null ? "—" : fmt(r.install)) }] : []),
   ]
 
   const toggleSort = (key: string) => {

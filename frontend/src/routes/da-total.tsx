@@ -6,14 +6,17 @@ import { COST_METRIC_DEFS, STANDARD_METRIC_DEFS } from "#/lib/report"
 // reward 는 rowFilter 없이 전체(버즈빌 CPY 포함)를 그대로 합산한다 — Reward 탭과
 // "유튜브 동영상 캠페인" 탭이 reward 소스를 network 로 나눠 보여주는 두 조각일 뿐이라,
 // 전체를 한 번만 더하면 두 탭의 합과 같다(이중 집계 방지).
+// 각 탭(criteo.tsx/appier.tsx 등)이 이미 쓰는 mmpMerge.map, Summary 의
+// MEDIA_MMP_CONFIG 와 같은 값 — Taboola/Reward 는 어느 탭도 실제 채널 매칭을
+// 확인 못 해 아직 안 붙였으므로 여기서도 뺀다.
 const DA_MEDIA: GroupMediaSpec[] = [
-  { source: "meta", label: "Meta", icon: Facebook, metricDefs: STANDARD_METRIC_DEFS },
+  { source: "meta", label: "Meta", icon: Facebook, metricDefs: STANDARD_METRIC_DEFS, mmp: { source: "da-mmp", match: ["buzzscreen"], installKey: "install" } },
   { source: "taboola", label: "Taboola", icon: Newspaper, metricDefs: STANDARD_METRIC_DEFS },
-  { source: "rtbhouse", label: "RTBH", icon: Monitor, metricDefs: COST_METRIC_DEFS },
+  { source: "rtbhouse", label: "RTBH", icon: Monitor, metricDefs: COST_METRIC_DEFS, mmp: { source: "da-mmp", match: ["rtbhouse"], installKey: "install" } },
   { source: "reward", label: "Reward(유튜브 포함)", icon: Gift, metricDefs: COST_METRIC_DEFS },
-  { source: "criteo", label: "Criteo", icon: Target, metricDefs: COST_METRIC_DEFS },
-  { source: "appier", label: "Appier", icon: Gamepad2, metricDefs: COST_METRIC_DEFS },
-  { source: "inmobi", label: "Inmobi", icon: Smartphone, metricDefs: COST_METRIC_DEFS },
+  { source: "criteo", label: "Criteo", icon: Target, metricDefs: COST_METRIC_DEFS, mmp: { source: "da-mmp", match: ["criteo"], installKey: "install" } },
+  { source: "appier", label: "Appier", icon: Gamepad2, metricDefs: COST_METRIC_DEFS, mmp: { source: "da-mmp", match: ["appier"], installKey: "install" } },
+  { source: "inmobi", label: "Inmobi", icon: Smartphone, metricDefs: COST_METRIC_DEFS, mmp: { source: "da-mmp", match: ["inmobi"], installKey: "install" } },
 ]
 
 export const Route = createFileRoute("/da-total")({

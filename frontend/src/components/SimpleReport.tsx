@@ -103,6 +103,10 @@ export interface SimpleReportConfig {
   budget?: { spendKey: string }
   /* 날짜별 메모 — true 면 이 탭에 "메모" 섹션을 보여준다. */
   notes?: boolean
+  /* 그룹칩/일별 차트 왼쪽 축(광고비) 계산에 쓸 필드를 바꾼다 — 기본은
+     spend/cost 를 그대로 쓰는데, ASA 처럼 매체 자체 지출이 달러라 원화
+     환산액(costKRW)을 차트에 쓰고 싶을 때 지정한다. */
+  chartSpendKey?: string
 }
 
 // MMP 데모/실제 병합 행은 dimension.key 자리에 이 라벨을 채워 넣는다 —
@@ -117,7 +121,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const {
     prefix, source, title, badge, desc, logo, logoScale, metricDefs, dimension, dimensionUi,
     rowFilter, statusPrefix, emptyText, mmpMerge, extraDimensions, uploadSource, rowTransform,
-    kpiCards, optimization, goal, budget, notes,
+    kpiCards, optimization, goal, budget, notes, chartSpendKey,
   } = config
   const isMultiSelect = dimensionUi === "multiselect"
   const mmpMetricDefs = mmpMerge?.metricDefs ?? MMP_FUNNEL_METRIC_DEFS
@@ -472,7 +476,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     // 실측 확인된 동일 버그를 여기서도 선제 방지).
     return allDates.map((date) => {
       const groupRows = filtered.filter((r) => String(r[dimension.key]) === effectiveGroup && r.date === date)
-      const spend = groupRows.reduce((s, r) => s + (Number(r.spend) || Number(r.cost) || 0), 0)
+      const spend = groupRows.reduce((s, r) => s + (chartSpendKey ? Number(r[chartSpendKey]) || 0 : Number(r.spend) || Number(r.cost) || 0), 0)
       let right = 0
       if (objectiveMetric.fromClicks) {
         right = groupRows.reduce((s, r) => s + (Number(r.clicks) || Number(r.click) || 0), 0)
@@ -485,14 +489,14 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       }
       return { date, spend, right }
     })
-  }, [filtered, allDates, dimension, effectiveGroup, objectiveMetric])
+  }, [filtered, allDates, dimension, effectiveGroup, objectiveMetric, chartSpendKey])
 
   // "일별 성과" 섹션의 차트 — 위 그룹칩 차트와 같은 이중축 막대 포맷(왼쪽=광고비,
   // 오른쪽=MMP 지표)으로 보이게, 특정 그룹에 묶지 않고 전체 합계로 뽑는다.
   const dailyChartData = useMemo(() => {
     return allDates.map((date) => {
       const dayRows = filtered.filter((r) => r.date === date)
-      const spend = dayRows.reduce((s, r) => s + (Number(r.spend) || Number(r.cost) || 0), 0)
+      const spend = dayRows.reduce((s, r) => s + (chartSpendKey ? Number(r[chartSpendKey]) || 0 : Number(r.spend) || Number(r.cost) || 0), 0)
       let right = 0
       if (objectiveMetric.fromClicks) {
         right = dayRows.reduce((s, r) => s + (Number(r.clicks) || Number(r.click) || 0), 0)
@@ -503,7 +507,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       }
       return { date, spend, right }
     })
-  }, [filtered, allDates, dimension, objectiveMetric])
+  }, [filtered, allDates, dimension, objectiveMetric, chartSpendKey])
 
   const [extraSorts, setExtraSorts] = useState<Record<string, SortState>>({})
   const extraDimLists = useMemo(() => {

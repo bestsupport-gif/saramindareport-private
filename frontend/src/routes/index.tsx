@@ -9,7 +9,7 @@ import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
 import { aggregateMetrics, fmt, fmtMetric, getPreviousPeriod, sortList, type MetricDef, type SortState } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { normalizeDate } from "#/lib/api"
-import { demoAppierInmobiRows, demoMmpFunnelRowsWithChannel } from "#/lib/demoData"
+import { demoAppierInmobiRows, demoMmpFunnelRowsForDatesWithChannel } from "#/lib/demoData"
 import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
 import { SnapshotHistory } from "#/components/SnapshotHistory"
 
@@ -71,10 +71,10 @@ const MEDIA_MMP_CONFIG: Record<string, { mmpSource: "da-mmp" | "cpi-mmp"; match:
 // MMP 요약 4개 컬럼 — CPI_MMP_METRIC_DEFS 에는 구매완료가 없어(다른 스프레드시트,
 // SKAN/구매 지표 자체가 없음) ASA/Google Ads 행은 이 값이 항상 0으로 보인다.
 const MMP_SUMMARY_FIELDS: { key: string; label: string }[] = [
-  { key: "install", label: "설치(MMP)" },
-  { key: "signup", label: "회원가입(MMP)" },
-  { key: "applyCompleted", label: "지원완료(MMP)" },
-  { key: "purchaseCompleted", label: "구매완료(MMP)" },
+  { key: "install", label: "설치" },
+  { key: "signup", label: "회원가입" },
+  { key: "applyCompleted", label: "지원완료" },
+  { key: "purchaseCompleted", label: "구매완료" },
 ]
 
 function normalizeRow(row: Record<string, any>): NormalizedRow {
@@ -91,6 +91,51 @@ async function fetchAnySource(source: string) {
   const res = await fetch(`/api/reports/${source}`, { cache: "no-store" })
   if (!res.ok) throw new Error(`failed to fetch ${source}`)
   return res.json() as Promise<{ updatedAt?: string; rows?: Record<string, any>[] }>
+}
+
+// 매체별 MMP(에어브릿지) 요약 집계 — "현재 기간"과 "직전 동기간" 양쪽에
+// 똑같이 써야 해서 훅이 아니라 순수 함수로 뺐다(KPI 카드의 "직전 동기간
+// 대비" 배지가 install/applyCompleted 합계에도 뜨려면 직전 기간 값이
+// 똑같은 방식으로 필요하다 — 예전엔 현재 기간만 계산해서 그 두 카드엔
+// 배지가 아예 안 떴다). 데모 날짜 범위는 070f4c3 에서 고친 "그 구간에 실제로
+// 존재하는 날짜 전체"를 쓴다 — 고정 35일 창으로 되돌리면 그 버그가
+// 이 화면에만 다시 생긴다.
+function summarizeMmpByMedia(
+  mediaRows: { source: string; rows: { date: string }[] }[],
+  mmpRawRows: Record<"da-mmp" | "cpi-mmp", Record<string, any>[]>,
+  start: string | null,
+  end: string | null,
+) {
+  const map = new Map<string, Record<string, number>>()
+  mediaRows.forEach((m) => {
+    const cfg = MEDIA_MMP_CONFIG[m.source]
+    if (!cfg) return
+    const raw = mmpRawRows[cfg.mmpSource] || []
+    const matched = raw.filter((r) => {
+      const ch = String(r.channel ?? "").toLowerCase()
+      if (!cfg.match.includes(ch)) return false
+      const d = normalizeDate(String(r.date ?? ""))
+      return (!start || d >= start) && (!end || d <= end)
+    })
+    let sourceRows: Record<string, any>[]
+    if (matched.length) {
+      sourceRows = matched
+    } else {
+      const realDates = [...new Set(m.rows.map((r) => normalizeDate(String(r.date))))].sort()
+      sourceRows = realDates.length
+        ? demoMmpFunnelRowsForDatesWithChannel(m.source, cfg.match[0], cfg.installKey, realDates)
+        : []
+    }
+    const totals: Record<string, number> = { install: 0, signup: 0, applyCompleted: 0, purchaseCompleted: 0 }
+    sourceRows.forEach((r) => {
+      totals.install += Number(r[cfg.installKey] ?? 0)
+      totals.signup += Number(r.signup ?? 0)
+      totals.applyCompleted += Number(r.applyCompleted ?? 0)
+      totals.purchaseCompleted += Number(r.purchaseCompleted ?? 0)
+    })
+    map.set(m.source, totals)
+  })
+  return map
 }
 
 function SummaryPage() {
@@ -171,13 +216,32 @@ function SummaryPage() {
   // 범위는 그 매체 자체 데이터의 최신 날짜에 맞춘다 — 안 그러면 일별 성과
   // 탭에서 고친 것과 같은 "데모만 오늘까지 뻗어서 단절돼 보이는" 문제가
   // 여기도 생긴다.
-  const { map: mmpByMedia, anyDemo: usedMmpDemo, dailyInstalls: mmpDailyInstalls } = useMemo(() => {
-    const map = new Map<string, Record<string, number> | null>()
+  const mmpByMedia = useMemo(
+    () => summarizeMmpByMedia(filteredPerMedia, mmpRawRows, start, end),
+    [filteredPerMedia, mmpRawRows, start, end],
+  )
+  const usedMmpDemo = useMemo(
+    () => filteredPerMedia.some((m) => {
+      const cfg = MEDIA_MMP_CONFIG[m.source]
+      if (!cfg) return false
+      const raw = mmpRawRows[cfg.mmpSource] || []
+      return !raw.some((r) => {
+        const ch = String(r.channel ?? "").toLowerCase()
+        if (!cfg.match.includes(ch)) return false
+        const d = normalizeDate(String(r.date ?? ""))
+        return (!start || d >= start) && (!end || d <= end)
+      })
+    }),
+    [filteredPerMedia, mmpRawRows, start, end],
+  )
+  // "전체 일별 추이" 차트용 — 매체별 합계(summarizeMmpByMedia)와 별개로
+  // 날짜별로도 더해야 해서 따로 한 번 더 돈다. 현재 기간에서만 쓰여서
+  // summarizeMmpByMedia 에는 안 넣었다(직전 기간 비교엔 일별 값이 필요 없다).
+  const mmpDailyInstalls = useMemo(() => {
     const dailyInstalls = new Map<string, number>()
-    let anyDemo = false
     filteredPerMedia.forEach((m) => {
       const cfg = MEDIA_MMP_CONFIG[m.source]
-      if (!cfg) { map.set(m.source, null); return }
+      if (!cfg) return
       const raw = mmpRawRows[cfg.mmpSource] || []
       const matched = raw.filter((r) => {
         const ch = String(r.channel ?? "").toLowerCase()
@@ -189,23 +253,17 @@ function SummaryPage() {
       if (matched.length) {
         sourceRows = matched
       } else {
-        anyDemo = true
-        const anchorEnd = m.rows.length ? m.rows.map((r) => r.date).sort().pop() : undefined
-        sourceRows = demoMmpFunnelRowsWithChannel(m.source, cfg.match[0], cfg.installKey, 35, anchorEnd)
+        const realDates = [...new Set(m.rows.map((r) => normalizeDate(String(r.date))))].sort()
+        sourceRows = realDates.length
+          ? demoMmpFunnelRowsForDatesWithChannel(m.source, cfg.match[0], cfg.installKey, realDates)
+          : []
       }
-      const totals: Record<string, number> = { install: 0, signup: 0, applyCompleted: 0, purchaseCompleted: 0 }
       sourceRows.forEach((r) => {
-        const install = Number(r[cfg.installKey] ?? 0)
-        totals.install += install
-        totals.signup += Number(r.signup ?? 0)
-        totals.applyCompleted += Number(r.applyCompleted ?? 0)
-        totals.purchaseCompleted += Number(r.purchaseCompleted ?? 0)
         const d = normalizeDate(String(r.date ?? ""))
-        dailyInstalls.set(d, (dailyInstalls.get(d) ?? 0) + install)
+        dailyInstalls.set(d, (dailyInstalls.get(d) ?? 0) + Number(r[cfg.installKey] ?? 0))
       })
-      map.set(m.source, totals)
     })
-    return { map, anyDemo, dailyInstalls }
+    return dailyInstalls
   }, [filteredPerMedia, mmpRawRows, start, end])
 
   const mediaList = useMemo(
@@ -292,6 +350,26 @@ function SummaryPage() {
     return aggregateMetrics(allRows, SUMMARY_METRIC_DEFS)
   }, [perMediaRows, prevPeriod])
 
+  // 설치/지원완료 합계 카드도 "직전 동기간 대비" 배지가 뜨려면 직전 기간의
+  // MMP 합계가 필요하다 — 예전엔 현재 기간만 계산해서 이 두 카드엔 배지
+  // 자체가 안 떴다. mmpByMedia 와 완전히 같은 집계 함수를 직전 기간에 맞춰
+  // 한 번 더 돌린다.
+  const prevMmpGrandTotals = useMemo(() => {
+    if (!prevPeriod) return null
+    const prevFiltered = perMediaRows.map((m) => ({
+      ...m,
+      rows: m.rows.filter((r) => r.date >= prevPeriod.start && r.date <= prevPeriod.end),
+    }))
+    const prevMmpByMedia = summarizeMmpByMedia(prevFiltered, mmpRawRows, prevPeriod.start, prevPeriod.end)
+    let install = 0
+    let applyCompleted = 0
+    prevMmpByMedia.forEach((t) => {
+      install += Number(t.install) || 0
+      applyCompleted += Number(t.applyCompleted) || 0
+    })
+    return { install, applyCompleted }
+  }, [perMediaRows, mmpRawRows, prevPeriod])
+
   const dailyList = useMemo(() => {
     const allRows = filteredPerMedia.flatMap((m) => m.rows)
     const dates = [...new Set(allRows.map((r) => r.date))].filter(Boolean).sort()
@@ -352,8 +430,8 @@ function SummaryPage() {
         metricDefs={SUMMARY_METRIC_DEFS} totals={grandTotals} prevTotals={prevGrandTotals} variant="stat"
         cards={[
           { key: "spend", label: "지출 합계", value: grandTotals.spend, unit: "원", prevValue: prevGrandTotals?.spend },
-          { key: "install", label: "설치 합계", value: mmpGrandTotals.install, unit: "건" },
-          { key: "applyCompleted", label: "지원완료 합계", value: mmpGrandTotals.applyCompleted, unit: "건" },
+          { key: "install", label: "설치 합계", value: mmpGrandTotals.install, unit: "건", prevValue: prevMmpGrandTotals?.install },
+          { key: "applyCompleted", label: "지원완료 합계", value: mmpGrandTotals.applyCompleted, unit: "건", prevValue: prevMmpGrandTotals?.applyCompleted },
         ]}
       />
 

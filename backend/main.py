@@ -31,6 +31,7 @@ import subprocess
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -779,9 +780,14 @@ DEFAULT_YOUTUBE_SUBSCRIBERS = 12000  # 실제 API 미연동 시 보여주는 더
 
 
 def _fetch_youtube_subscribers(api_key: str) -> int:
+    # YouTube Data API v3 의 forHandle 파라미터는 "@" 접두어가 붙은 값을
+    # 기대한다(공식 문서 예시: forHandle=@YouTube) — 접두어 없이 보내면 그
+    # 채널을 못 찾아 매번 "호출 실패 → 폴백"으로 떨어질 수 있다. 여기서
+    # 안전하게 보정한다(이미 "@"로 시작하면 그대로 둔다).
+    handle = YOUTUBE_CHANNEL_HANDLE if YOUTUBE_CHANNEL_HANDLE.startswith("@") else f"@{YOUTUBE_CHANNEL_HANDLE}"
     url = (
         "https://www.googleapis.com/youtube/v3/channels"
-        f"?part=statistics&forHandle={YOUTUBE_CHANNEL_HANDLE}&key={api_key}"
+        f"?part=statistics&forHandle={urllib.parse.quote(handle)}&key={urllib.parse.quote(api_key)}"
     )
     req = urllib.request.Request(url, headers={"User-Agent": "saramindareport/1.0"})
     with urllib.request.urlopen(req, timeout=8) as resp:
