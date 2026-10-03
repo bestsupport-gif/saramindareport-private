@@ -1,40 +1,47 @@
-// 최초 접속(또는 기간 미선택 상태)일 때, 화면 상단 "기간 선택" → 왼쪽
-// 사이드바 "지금 갱신" 순서로 쓰도록 안내하는 한 줄짜리 배너. 과하게
-// 막는 모달/투어 대신 조용히 닫을 수 있는 배너로 — 한 번 닫히거나(X)
-// 기간을 직접 고르면(의도를 이미 파악한 것) 다시는 안 보인다.
+// 각 탭에 처음 들어갔을 때, 화면 상단 "기간 선택" → 왼쪽 사이드바 "지금
+// 갱신" 순서로 쓰도록 안내하는 한 줄짜리 배너. 과하게 막는 모달/투어 대신
+// 조용히 닫을 수 있는 배너로 — 탭(경로)마다 따로 기억해서, 그 탭에서 한 번
+// 닫으면(X) 그 탭에서만 다시 안 보이고 아직 안 들어가본 다른 탭에서는 다시
+// 뜬다. 예전엔 "날짜를 한 번이라도 고르면 전체 탭에서 영구히 숨김"이었는데
+// — 전역 기간 필터라 아무 탭에서나 날짜를 한 번 고르면 다른 탭을 처음
+// 들어가도 다시는 안 보여서, 사이드바에 탭이 많아진 지금은 안내가 필요한
+// 새 탭에서까지 묻혀버리는 문제가 있었다.
 import { useEffect, useState } from "react"
+import { useLocation } from "@tanstack/react-router"
 import { Sparkles, X } from "lucide-react"
-import { useGlobalDateRange } from "#/lib/globalDateRange"
 
-const STORAGE_KEY = "onboardingDismissed"
+const STORAGE_KEY = "onboardingDismissedTabs"
+
+function loadDismissedTabs(): Set<string> {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")
+    return new Set(Array.isArray(raw) ? raw : [])
+  } catch {
+    return new Set()
+  }
+}
 
 export function OnboardingGuide() {
-  const { start, end } = useGlobalDateRange()
-  const [dismissed, setDismissed] = useState(true) // SSR/첫 렌더 깜빡임 방지 — mount 후 실제 값으로 교체
+  const { pathname } = useLocation()
+  // SSR/첫 렌더 깜빡임 방지 — mount 후 실제 localStorage 값으로 교체.
+  const [dismissedTabs, setDismissedTabs] = useState<Set<string> | null>(null)
 
   useEffect(() => {
-    try {
-      setDismissed(localStorage.getItem(STORAGE_KEY) === "1")
-    } catch {
-      setDismissed(false)
-    }
+    setDismissedTabs(loadDismissedTabs())
   }, [])
 
   const dismiss = () => {
-    setDismissed(true)
-    try {
-      localStorage.setItem(STORAGE_KEY, "1")
-    } catch { /* 용량 초과 등 — 무시 */ }
+    setDismissedTabs((prev) => {
+      const next = new Set(prev)
+      next.add(pathname)
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]))
+      } catch { /* 용량 초과 등 — 무시 */ }
+      return next
+    })
   }
 
-  // 기간을 한 번이라도 직접 고르면 그 자체로 가이드를 이해했다는 뜻이라 —
-  // 그 즉시 닫고, 이후 "전체 기간"으로 되돌려도 다시 뜨지 않게 영구 저장한다.
-  useEffect(() => {
-    if (start || end) dismiss()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [start, end])
-
-  if (dismissed || start || end) return null
+  if (!dismissedTabs || dismissedTabs.has(pathname)) return null
 
   return (
     <div className="mb-4 flex items-center gap-3 rounded-[14px] bg-gradient-to-r from-[#6C5CE7] to-[#8B7CF6] px-4 py-3 text-white shadow-[0_4px_16px_rgba(108,92,231,.25)]">
@@ -46,7 +53,7 @@ export function OnboardingGuide() {
       <button
         type="button"
         onClick={dismiss}
-        title="다시 보지 않기"
+        title="이 탭에서 다시 보지 않기"
         className="flex shrink-0 cursor-pointer items-center justify-center rounded-full p-1 hover:bg-white/20"
       >
         <X size={15} strokeWidth={2.5} />
