@@ -128,6 +128,11 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
             const realMatched = (mmp.rows || [])
               .filter((r) => String(r.channel ?? "").toLowerCase() === mmpMerge.channel.toLowerCase())
               .filter((r) => !mmpMerge.objective || String(r.objective ?? "").toLowerCase() === mmpMerge.objective!.toLowerCase())
+              // 채널은 매칭됐는데 퍼널 지표가 전부 0인 행은 수집 스크립트가
+              // 에어브릿지 CSV 헤더를 못 찾아 기본값 0으로 채웠을 가능성이
+              // 크다(SimpleReport.tsx 와 동일한 원인·동일한 수정) — "매칭
+              // 안 된 것"과 동일하게 취급해 데모로 대체한다.
+              .filter((r) => !MMP_FUNNEL_METRIC_DEFS.every((m) => !Number(r[m.key])))
               .map((r) => {
                 const o: ReportRow = { ...r }
                 MMP_FUNNEL_METRIC_DEFS.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })

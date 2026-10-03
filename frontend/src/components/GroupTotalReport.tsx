@@ -157,7 +157,12 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
         const ch = String(r.channel ?? "").toLowerCase()
         if (!cfg.match.includes(ch)) return false
         const d = String(r.date ?? "")
-        return (!rangeStart || d >= rangeStart) && (!rangeEnd || d <= rangeEnd)
+        if (!((!rangeStart || d >= rangeStart) && (!rangeEnd || d <= rangeEnd))) return false
+        // 채널은 매칭됐는데 설치/지원완료가 전부 0인 행은 수집 스크립트가
+        // 에어브릿지 CSV 헤더를 못 찾아 기본값 0으로 채웠을 가능성이 크다
+        // (SimpleReport.tsx 와 동일한 원인·동일한 수정) — "매칭 안 된 것"과
+        // 동일하게 취급해 데모로 대체한다.
+        return Number(r[cfg.installKey] ?? 0) !== 0 || Number(r.applyCompleted ?? 0) !== 0
       })
       let sourceRows: ReportRow[]
       if (matched.length) {

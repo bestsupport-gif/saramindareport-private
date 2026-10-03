@@ -198,6 +198,15 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
               const raw = String(r.channel ?? "").toLowerCase()
               const hit = mmpMerge.map.find((e) => e.match.some((m) => m.toLowerCase() === raw))
               if (!hit) return []
+              // 채널은 매칭됐는데 퍼널 지표가 전부 0인 행은 "진짜 0건"이
+              // 아니라 수집 스크립트(fetch-da-mmp.js/fetch-cpi-mmp.js)가
+              // 에어브릿지 CSV 의 실제 헤더 이름을 못 찾아 전부 기본값 0으로
+              // 채웠을 가능성이 크다(그 스크립트 자체 주석에 "라이브로 헤더를
+              // 확인 못 해 추정 매칭" 이라고 명시돼 있다). 이 상태를 "매칭
+              // 안 된 것"과 동일하게 취급해 데모로 대체한다 — 이 앱 전반의
+              // 관례(실측 없으면 데모 미리보기)대로, 사실 여부가 불확실한
+              // 전부-0 행을 그대로 보여주는 것보다 낫다.
+              if (mmpMetricDefs.every((m) => !Number(r[m.key]))) return []
               const o: ReportRow = { ...r, channel: hit.as }
               mmpMetricDefs.forEach((m) => { if (o[m.key] == null) o[m.key] = 0 })
               // MMP 퍼널은 원래 캠페인/OS 단위로 진짜 귀속되지 않는다(위
