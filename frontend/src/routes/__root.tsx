@@ -87,11 +87,11 @@ function RootComponent() {
           )}
         />
         <div className={cn("flex flex-col items-center gap-[7px] px-2.5 pb-[18px] text-center", collapsed && "md:hidden")}>
-          {/* "·MMP" 가 추가되면서 "대시보드"가 음절 단위로 "대시/보드"로
-              쪼개져 줄바꿈되는 문제 — 한글은 기본적으로 글자 단위 줄바꿈이라
-              break-keep 으로 단어(공백 기준) 단위로만 꺾이게 한다. */}
-          <div className="text-[15px] font-extrabold leading-tight [word-break:keep-all]">DA·CPI·MMP 통합 대시보드</div>
-          <div className="text-[11px] text-ink-faint">매체별 광고 성과 리포트</div>
+          <div className="text-[15px] font-extrabold leading-tight">
+            DA·CPI·MMP
+            <br />
+            통합 대시보드
+          </div>
         </div>
         <div className={cn("flex gap-1.5 px-2.5 pb-3", collapsed && "md:flex-col")}>
           <button
