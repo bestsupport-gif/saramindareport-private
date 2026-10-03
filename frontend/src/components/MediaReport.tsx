@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Image as ImageIcon, Zap } from "lucide-react"
 import { fetchReport, type ReportData, type ReportRow } from "#/lib/api"
 import {
-  MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmtMetric, getPreviousPeriod, loadImageOverrides, loadSavedState,
+  MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmt, fmtMetric, getPreviousPeriod, loadImageOverrides, loadSavedState,
   persistState, resolveObjectiveMetric, saveImageOverride, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
@@ -15,6 +15,8 @@ import { DailyNotes } from "#/components/DailyNotes"
 import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
+import { ChartByKind } from "#/components/ChartByKind"
+import { ChartKindPicker, type ChartKind } from "#/components/ChartKindPicker"
 import { GroupSelectButtons } from "#/components/GroupSelectButtons"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 import { toExportRows } from "#/lib/exportXlsx"
@@ -115,7 +117,12 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   // 막대 그래프는 기본으로 "일별 성과"에만 보인다 — SimpleReport.tsx 와
   // 동일한 이유(표가 많은 탭에서 그래프까지 항상 펼쳐두면 스크롤이 길어짐).
   const [campaignChartVisible, setCampaignChartVisible] = useState(false)
+  const [campaignChartKind, setCampaignChartKind] = useState<ChartKind>("bar-v")
   const [groupChartVisible, setGroupChartVisible] = useState(false)
+  const [groupChartKind, setGroupChartKind] = useState<ChartKind>("bar-v")
+  const [creativeChartVisible, setCreativeChartVisible] = useState(false)
+  const [creativeChartKind, setCreativeChartKind] = useState<ChartKind>("bar-v")
+  const [groupTableSort, setGroupTableSort] = useState<SortState>({ key: "date", dir: "asc" })
 
   const rows = useMemo(() => {
     if (!data) return []
@@ -408,6 +415,25 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     return sortList(list, creativeSort)
   }, [filtered, creativeExcluded, metricDefs, creativeSort, mmpMerge, mmpFiltered, prefix])
 
+  // "소재별 성과" 섹션의 그래프 — campaignChartData 와 같은 방식으로,
+  // creativeList 의 각 행(소재 하나)을 막대 하나씩으로 보여준다. 기본으로는
+  // 안 보이고(creativeChartVisible) 버튼을 눌러야 만들어진다.
+  const creativeChartData = useMemo(() => {
+    return creativeList.map((r) => {
+      const row = r as Record<string, any>
+      const spend = Number(row.spend) || 0
+      const right = objectiveMetric.fromClicks
+        ? Number(row.clicks) || 0
+        : Number(row[objectiveMetric.key] ?? 0)
+      return { date: String(row.ad), spend, right }
+    })
+  }, [creativeList, objectiveMetric])
+
+  // "그룹명별 성과" 섹션의 표 — groupChartData(선택된 그룹의 날짜별 지출/
+  // 목적 지표)를 그대로 정렬 가능한 표로도 보여준다. 차트는 버튼을 눌러야
+  // 나오지만, 표는 그룹을 고르자마자 바로 보여야 숫자를 확인할 수 있다.
+  const groupTableRows = useMemo(() => sortList(groupChartData, groupTableSort), [groupChartData, groupTableSort])
+
   const uploadInputRef = useRef<HTMLInputElement>(null)
   const uploadTargetRef = useRef<string | null>(null)
   const onUploadFile = (file: File | null) => {
@@ -510,11 +536,16 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       <CollapsibleSection
         title="캠페인별 성과"
         hint="선택한 기간·캠페인 기준, 헤더 클릭으로 정렬"
-        headerExtra={<ChartToggleButton visible={campaignChartVisible} onToggle={() => setCampaignChartVisible((v) => !v)} />}
+        headerExtra={(
+          <div className="flex items-center gap-2">
+            {campaignChartVisible && <ChartKindPicker value={campaignChartKind} onChange={setCampaignChartKind} />}
+            <ChartToggleButton visible={campaignChartVisible} onToggle={() => setCampaignChartVisible((v) => !v)} />
+          </div>
+        )}
       >
         {campaignChartVisible && (
           <Card>
-            <DualAxisGroupedBarChart data={campaignChartData} rightLabel={objectiveMetric.label} categorical />
+            <ChartByKind kind={campaignChartKind} data={campaignChartData} rightLabel={objectiveMetric.label} categorical />
           </Card>
         )}
         <Card className="px-0 py-2">
@@ -532,7 +563,12 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         <CollapsibleSection
           title="그룹명별 성과"
           hint="그룹명(캠페인명)에 포함된 목적 키워드(APPLY/TRAFFIC/INSTALL/CONVERSION)에 따라 오른쪽 축 지표가 자동으로 바뀝니다"
-          headerExtra={<ChartToggleButton visible={groupChartVisible} onToggle={() => setGroupChartVisible((v) => !v)} />}
+          headerExtra={(
+            <div className="flex items-center gap-2">
+              {groupChartVisible && <ChartKindPicker value={groupChartKind} onChange={setGroupChartKind} />}
+              <ChartToggleButton visible={groupChartVisible} onToggle={() => setGroupChartVisible((v) => !v)} />
+            </div>
+          )}
         >
           <Card>
             <GroupSelectButtons groups={creativeCampaigns} selected={effectiveGroup} onSelect={setSelectedGroup} />
@@ -542,13 +578,40 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
               {/* SimpleReport 와 동일한 이유로 key 를 그룹에 묶어 그룹 전환마다
                   새로 마운트 — 값 보간 대신 항상 "아래→위로 자라는" 진입
                   애니메이션이 된다. */}
-              <DualAxisGroupedBarChart key={effectiveGroup} data={groupChartData} rightLabel={objectiveMetric.label} />
+              <ChartByKind key={effectiveGroup} kind={groupChartKind} data={groupChartData} rightLabel={objectiveMetric.label} />
             </Card>
           )}
+          <Card className="px-0 py-2">
+            <SortableTable
+              columns={[
+                { key: "date", label: "날짜" },
+                { key: "spend", label: "지출", render: (r) => fmt(r.spend) },
+                { key: "right", label: objectiveMetric.label, render: (r) => fmt(r.right) },
+              ]}
+              rows={groupTableRows}
+              sort={groupTableSort}
+              onSort={toggleSort(groupTableSort, setGroupTableSort)}
+              rowKey={(r) => String(r.date)}
+            />
+          </Card>
         </CollapsibleSection>
       )}
 
-      <CollapsibleSection title="소재별 성과" hint="아래에서 특정 캠페인만 골라 볼 수 있어요 (기간은 상단 전역 필터를 따릅니다)">
+      <CollapsibleSection
+        title="소재별 성과"
+        hint="아래에서 특정 캠페인만 골라 볼 수 있어요 (기간은 상단 전역 필터를 따릅니다)"
+        headerExtra={(
+          <div className="flex items-center gap-2">
+            {creativeChartVisible && <ChartKindPicker value={creativeChartKind} onChange={setCreativeChartKind} />}
+            <ChartToggleButton visible={creativeChartVisible} onToggle={() => setCreativeChartVisible((v) => !v)} />
+          </div>
+        )}
+      >
+        {creativeChartVisible && (
+          <Card>
+            <ChartByKind kind={creativeChartKind} data={creativeChartData} rightLabel={objectiveMetric.label} categorical />
+          </Card>
+        )}
         <Card>
           <div className="flex flex-wrap items-center gap-3">
             <span className="min-w-[66px] text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint">Campaign</span>

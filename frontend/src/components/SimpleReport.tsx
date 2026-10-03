@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { Zap } from "lucide-react"
 import { fetchReport, type ReportRow, type ReportSource } from "#/lib/api"
 import {
-  MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmtMetric, getPreviousPeriod, loadSavedState, persistState,
+  MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmt, fmtMetric, getPreviousPeriod, loadSavedState, persistState,
   resolveObjectiveMetric, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
@@ -16,6 +16,8 @@ import { DailyNotes } from "#/components/DailyNotes"
 import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
+import { ChartByKind } from "#/components/ChartByKind"
+import { ChartKindPicker, type ChartKind } from "#/components/ChartKindPicker"
 import { GroupSelectButtons } from "#/components/GroupSelectButtons"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 import { ExcelUploadButton } from "#/components/ExcelUploadButton"
@@ -137,11 +139,14 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const [campaignFilters, setCampaignFilters] = useState<string[]>([])
   const [dimSort, setDimSort] = useState<SortState>({ key: "cost", dir: "desc" })
   const [dailySort, setDailySort] = useState<SortState>({ key: "date", dir: "asc" })
+  const [groupTableSort, setGroupTableSort] = useState<SortState>({ key: "date", dir: "asc" })
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
   // 막대 그래프는 기본으로 "일별 성과"에만 보인다 — 캠페인별/그룹별 성과는
   // 표 위주라 평소엔 접어두고, 필요할 때만 이 토글로 그래프를 만들어 본다.
   const [dimChartVisible, setDimChartVisible] = useState(false)
+  const [dimChartKind, setDimChartKind] = useState<ChartKind>("bar-v")
   const [groupChartVisible, setGroupChartVisible] = useState(false)
+  const [groupChartKind, setGroupChartKind] = useState<ChartKind>("bar-v")
 
   // localStorage 저장 키. 기존 저장분(osExcluded/networkExcluded)과 호환된다.
   const excludedKey = dimension ? `${dimension.key}Excluded` : null
@@ -516,6 +521,11 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     })
   }, [filtered, allDates, dimension, effectiveGroup, objectiveMetric, chartSpendKey])
 
+  // "그룹명별 성과" 섹션의 표 — groupChartData(선택된 그룹의 날짜별 지출/
+  // 목적 지표)를 그대로 정렬 가능한 표로도 보여준다. 차트는 버튼을 눌러야
+  // 나오지만, 표는 그룹을 고르자마자 바로 보여야 숫자를 확인할 수 있다.
+  const groupTableRows = useMemo(() => sortList(groupChartData, groupTableSort), [groupChartData, groupTableSort])
+
   // "일별 성과" 섹션의 차트 — 위 그룹칩 차트와 같은 이중축 막대 포맷(왼쪽=광고비,
   // 오른쪽=MMP 지표)으로 보이게, 특정 그룹에 묶지 않고 전체 합계로 뽑는다.
   const dailyChartData = useMemo(() => {
@@ -648,11 +658,16 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         <CollapsibleSection
           title={`${dimension.label}별 성과`}
           hint={`선택한 기간·${dimension.label} 기준, 헤더 클릭으로 정렬`}
-          headerExtra={<ChartToggleButton visible={dimChartVisible} onToggle={() => setDimChartVisible((v) => !v)} />}
+          headerExtra={(
+            <div className="flex items-center gap-2">
+              {dimChartVisible && <ChartKindPicker value={dimChartKind} onChange={setDimChartKind} />}
+              <ChartToggleButton visible={dimChartVisible} onToggle={() => setDimChartVisible((v) => !v)} />
+            </div>
+          )}
         >
           {dimChartVisible && (
             <Card>
-              <DualAxisGroupedBarChart data={dimChartData} rightLabel={objectiveMetric.label} categorical />
+              <ChartByKind kind={dimChartKind} data={dimChartData} rightLabel={objectiveMetric.label} categorical />
             </Card>
           )}
           <Card className="px-0 py-2">
@@ -671,7 +686,12 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         <CollapsibleSection
           title="그룹명별 성과"
           hint={`그룹명(${dimension!.label})에 포함된 목적 키워드(APPLY/TRAFFIC/INSTALL/CONVERSION)에 따라 오른쪽 축 지표가 자동으로 바뀝니다 — 상단에서 캠페인을 선택하면 그 캠페인에 속한 그룹만 표시됩니다`}
-          headerExtra={<ChartToggleButton visible={groupChartVisible} onToggle={() => setGroupChartVisible((v) => !v)} />}
+          headerExtra={(
+            <div className="flex items-center gap-2">
+              {groupChartVisible && <ChartKindPicker value={groupChartKind} onChange={setGroupChartKind} />}
+              <ChartToggleButton visible={groupChartVisible} onToggle={() => setGroupChartVisible((v) => !v)} />
+            </div>
+          )}
         >
           <Card>
             <GroupSelectButtons groups={filteredDimValues} selected={effectiveGroup} onSelect={setSelectedGroup} />
@@ -683,9 +703,22 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
                   애매하게 움직이는데, 그룹별로 막대 값 차이가 크면 이게 좌우로도
                   같이 흔들리는 것처럼 보인다. 매번 새로 마운트하면 recharts 기본
                   enter 애니메이션(0에서 아래→위로 자라는 것)으로 통일된다. */}
-              <DualAxisGroupedBarChart key={effectiveGroup} data={groupChartData} rightLabel={objectiveMetric.label} />
+              <ChartByKind key={effectiveGroup} kind={groupChartKind} data={groupChartData} rightLabel={objectiveMetric.label} />
             </Card>
           )}
+          <Card className="px-0 py-2">
+            <SortableTable
+              columns={[
+                { key: "date", label: "날짜" },
+                { key: "spend", label: "지출", render: (r) => fmt(r.spend) },
+                { key: "right", label: objectiveMetric.label, render: (r) => fmt(r.right) },
+              ]}
+              rows={groupTableRows}
+              sort={groupTableSort}
+              onSort={toggleSort(groupTableSort, setGroupTableSort)}
+              rowKey={(r) => String(r.date)}
+            />
+          </Card>
         </CollapsibleSection>
       )}
 

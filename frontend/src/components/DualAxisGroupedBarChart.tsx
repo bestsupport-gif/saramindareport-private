@@ -12,7 +12,7 @@ export interface DualAxisPoint {
 const numFmt = (v: number) => Math.round(v).toLocaleString("ko-KR")
 
 export function DualAxisGroupedBarChart({
-  data, rightLabel, spendLabel = "광고비", categorical = false,
+  data, rightLabel, spendLabel = "광고비", categorical = false, horizontal = false,
 }: {
   data: DualAxisPoint[]
   rightLabel: string
@@ -20,24 +20,51 @@ export function DualAxisGroupedBarChart({
   // true 면 x축 라벨을 날짜(앞 "YYYY-" 잘라내기)가 아니라 그대로 쓴다 —
   // 캠페인/그룹명처럼 날짜가 아닌 이름을 카테고리로 쓰는 차트용.
   categorical?: boolean
+  // true 면 막대를 가로로 눕힌다(recharts 용어로는 layout="vertical") —
+  // "그래프 만들기" 차트 모양 선택(세로/가로/도넛) 중 가로 막대용.
+  horizontal?: boolean
 }) {
   const chartData = data.map((d) => ({ ...d, label: categorical ? String(d.date) : String(d.date).slice(5) }))
+  const height = horizontal ? Math.max(220, chartData.length * 32 + 40) : 300
   return (
-    <div className="h-[300px] w-full">
+    <div className="w-full" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: 8 }} barGap={3}>
-          <CartesianGrid stroke="#EEF2FA" className="dark:opacity-20" vertical={false} />
-          <XAxis dataKey="label" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-          {/* width 고정 — 그룹/필터를 바꿔 값의 자릿수가 달라질 때마다 recharts
-              가 축 너비를 다시 계산해서 플롯 영역이 좌우로 흔들리는 것을 막는다. */}
-          <YAxis
-            yAxisId="left" width={56} tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
-            tickFormatter={numFmt}
-          />
-          <YAxis
-            yAxisId="right" orientation="right" width={56} tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
-            tickFormatter={numFmt}
-          />
+        <BarChart
+          data={chartData}
+          layout={horizontal ? "vertical" : "horizontal"}
+          margin={{ top: 8, right: 8, bottom: 0, left: 8 }}
+          barGap={3}
+        >
+          <CartesianGrid stroke="#EEF2FA" className="dark:opacity-20" vertical={horizontal} horizontal={!horizontal} />
+          {horizontal ? (
+            <>
+              <YAxis
+                dataKey="label" type="category" width={110} tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
+              />
+              <XAxis
+                xAxisId="left" type="number" tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
+                tickFormatter={numFmt}
+              />
+              <XAxis
+                xAxisId="right" type="number" orientation="top" tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
+                tickFormatter={numFmt}
+              />
+            </>
+          ) : (
+            <>
+              <XAxis dataKey="label" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+              {/* width 고정 — 그룹/필터를 바꿔 값의 자릿수가 달라질 때마다 recharts
+                  가 축 너비를 다시 계산해서 플롯 영역이 좌우로 흔들리는 것을 막는다. */}
+              <YAxis
+                yAxisId="left" width={56} tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
+                tickFormatter={numFmt}
+              />
+              <YAxis
+                yAxisId="right" orientation="right" width={56} tick={{ fontSize: 11 }} tickLine={false} axisLine={false}
+                tickFormatter={numFmt}
+              />
+            </>
+          )}
           {/* hover 시 그 날짜의 막대 쌍 전체를 감싸는 둥근 회색 배경 —
               recharts Tooltip 의 cursor 에 Rectangle 프리셋 속성을 그대로 준다. */}
           <Tooltip
@@ -47,8 +74,8 @@ export function DualAxisGroupedBarChart({
             contentStyle={{ fontSize: 12, borderRadius: 10 }}
           />
           <Legend verticalAlign="bottom" iconType="square" wrapperStyle={{ fontSize: 12 }} />
-          <Bar yAxisId="left" dataKey="spend" name={spendLabel} fill="#6C5CE7" radius={[6, 6, 0, 0]} />
-          <Bar yAxisId="right" dataKey="right" name={rightLabel} fill="#A5B4FC" radius={[6, 6, 0, 0]} />
+          <Bar {...(horizontal ? { xAxisId: "left" } : { yAxisId: "left" })} dataKey="spend" name={spendLabel} fill="#6C5CE7" radius={horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0]} />
+          <Bar {...(horizontal ? { xAxisId: "right" } : { yAxisId: "right" })} dataKey="right" name={rightLabel} fill="#A5B4FC" radius={horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
