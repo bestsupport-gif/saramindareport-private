@@ -3,31 +3,36 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* 애플 시스템 폰트(SF Pro) 우선 — 맥/사파리에서는 -apple-system 이 Display/Text
-     굵기를 크기별로 알아서 골라 쓰므로 이미 SF Pro 가 적용된다. 나머지는
-     비-애플 환경 폴백: "SF Pro Text"(그 폰트가 실제로 설치된 드문 경우),
-     한글은 "Apple SD Gothic Neo"(애플 한글 시스템 폰트) → 없으면 각 OS 기본
-     UI 폰트(system-ui, 예: 윈도우 Segoe UI)로, 최후엔 sans-serif. font-weight/
-     font-size 는 요소별 기존 값 그대로 — 여긴 font-family 만 바꾼다. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+  /* 디자인 개편(2026-10) — Pretendard Variable 을 우선으로 쓴다(index.html 에
+     CDN 링크 추가). 한글 본문 가독성이 시스템 폰트보다 낫고, 숫자/한글
+     굵기가 더 고르게 매칭된다. 로드 전/실패 시 폴백은 기존 시스템 폰트
+     체인 그대로 유지. */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", system-ui, "Helvetica Neue", sans-serif;
 
-  --color-bg: #f4f7fe;
+  --color-bg: #f3f4f6;
   --color-surface: #ffffff;
-  --color-line: #e6ecf7;
-  --color-ink: #0f1a33;
-  --color-ink-sub: #5a6785;
-  /* WCAG AA(4.5:1) 기준으로 맞춘 값 — 원래 #93a0b8 은 흰 배경에서 대비비
-     2.6:1 밖에 안 나와(표 헤더·"직전 동기간 대비" 같은 9.5~11.5px 의 작은
-     보조 텍스트에 많이 쓰여서 더 두드러짐) 저시력 환경에서 거의 안 보일
-     수준이었다. 다크모드에서는 반대로 이 톤이 어두운 배경 위라 대비가
-     이미 좋았으므로(6.3:1) 아래 .dark 블록에서 원래 값을 그대로 유지한다. */
-  --color-ink-faint: #64708c;
-  --color-primary: #2f6bff;
-  --color-primary-dark: #1b4fd8;
-  --color-primary-tint: #e8f0ff;
-  --color-good: #0f9d58;
+  --color-line: #e5e7ea;
+  --color-ink: #131927;
+  --color-ink-sub: #4b5563;
+  /* 디자인 명세의 "바닥" 값 — 이보다 연한 회색 텍스트 금지. #93a0b8(예전 값)
+     보다 짙어 대비도 여전히 WCAG AA(4.5:1) 이상이다. */
+  --color-ink-faint: #6b7280;
+  --color-primary: #1266ff;
+  --color-primary-dark: #0537ff;
+  --color-primary-tint: #eaf1ff;
+  /* 긍정(상승/달성) — 배지 배경·텍스트는 good-bg/good-text 를 따로 쓴다
+     (초록 하나로 배경+텍스트를 같이 쓰면 흰 바탕에서 대비가 약해서, 대시보드
+     마켓 관례대로 "진한 텍스트 + 연한 배경" 2단 톤을 쓴다 — good 자체는
+     점·아이콘 등 단일 색으로 쓸 때만). */
+  --color-good: #03c75a;
+  --color-good-text: #047a3a;
+  --color-good-bg: #e6f8ee;
   --color-bad: #bb240a;
+  /* CPI/DA 매체 구분 태그 — CPI 는 브랜드 프라이머리(파랑)를, DA·앱지표는
+     보라 계열을 써서 한눈에 구분되게 한다(헤더 배지, 표 그룹 헤더 행 등). */
+  --color-da: #7a2be0;
+  --color-da-tint: #f4f0ff;
 }
 
 /* 다크모드 색 토큰 — 예전엔 거의 모든 컴포넌트가 "bg-surface dark:bg-[#141E33]"
@@ -36,7 +41,9 @@
    하나만 쓰면 되고, 다크 팔레트를 고칠 일이 생겨도 여기 한 곳만 고치면 된다
    (실제 렌더링 색상은 기존과 완전히 동일 — 어디서 값을 정의하는지만 옮긴
    리팩터링). --color-ink-faint 의 다크 변형처럼 용도별로 서로 다른 색을 쓰던
-   것(뱃지 중립색 #1C2B4A 등)은 의미가 겹치지 않아 그대로 각 컴포넌트에 남겨뒀다. */
+   것(뱃지 중립색 #1C2B4A 등)은 의미가 겹치지 않아 그대로 각 컴포넌트에 남겨뒀다.
+   디자인 명세는 라이트모드 전용이라, 다크모드는 새 팔레트(프라이머리 #1266FF
+   등)와 어울리게 직접 골랐다. */
 .dark {
   --color-bg: #0c1424;
   --color-surface: #141e33;
@@ -44,6 +51,10 @@
   --color-ink: #e9effc;
   --color-ink-sub: #9eacc9;
   --color-ink-faint: #93a0b8;
+  --color-primary-tint: #16294d;
+  --color-good-text: #4ade80;
+  --color-good-bg: #12321f;
+  --color-da-tint: #241b3d;
 }
 
 * {
@@ -62,7 +73,34 @@ body {
   background-color: var(--color-bg);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+  /* 숫자 폭을 자릿수와 무관하게 고정한다 — 표/KPI 카드에서 숫자가 바뀔 때마다
+     (정렬·카운트업 애니메이션 등) 글자폭이 들쭉날쭉해 옆 텍스트가 흔들리는
+     것을 막는다. 한글/영문엔 영향 없다. */
+  font-variant-numeric: tabular-nums;
 }
 
 /* "지금 갱신" 로딩 배지(WorkingBadge.tsx) 의 오브는 <canvas> + requestAnimationFrame
    으로 그린다 — CSS keyframe 이 필요 없다. */
+
+/* 카드/행 진입 애니메이션(KPI 카드, 표 행) — opacity+translateY, stagger 는
+   각 요소에 animation-delay 를 인라인으로 준다. prefers-reduced-motion 에선
+   애니메이션 자체를 끈다(아래 미디어쿼리). */
+@keyframes fade-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-slide-in {
+  animation: fade-slide-in 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-slide-in {
+    animation: none;
+  }
+}

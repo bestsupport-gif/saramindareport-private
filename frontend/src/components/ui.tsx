@@ -10,7 +10,10 @@ export function Card({ className, children }: { className?: string; children: Re
   return (
     <div
       className={cn(
-        "rounded-[20px] border border-line bg-surface px-5 py-[18px] shadow-[0_1px_2px_rgba(15,26,51,.04),0_8px_24px_rgba(15,26,51,.06)]",
+        // 디자인 개편 — 기본 상태엔 그림자를 아예 없애고(카드가 너무 떠
+        // 보인다는 방향), hover 에만 살짝 들리는 그림자를 준다. 평소엔
+        // 보더(--color-line)만으로 카드 경계를 표현.
+        "rounded-2xl border border-line bg-surface px-5 py-[18px] transition-shadow duration-200 hover:shadow-[0_10px_28px_rgba(19,25,39,.08)]",
         className,
       )}
     >
@@ -180,7 +183,7 @@ export function KpiCards({
 export function SectionRow({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-2.5">
-      <h2 className="m-0 flex items-center gap-1 text-[15px] font-bold">
+      <h2 className="m-0 flex items-center gap-1 text-[16px] font-bold">
         <ChevronRight size={15} strokeWidth={2.5} className="text-ink-faint" />
         {title}
       </h2>
@@ -213,7 +216,7 @@ export function CollapsibleSection({
           onClick={() => setOpen((v) => !v)}
           className="cursor-pointer border-0 bg-transparent p-0 text-left"
         >
-          <h2 className="m-0 flex items-center gap-1 text-[15px] font-bold">
+          <h2 className="m-0 flex items-center gap-1 text-[16px] font-bold">
             <ChevronRight size={15} strokeWidth={2.5} className={cn("text-ink-faint transition-transform", open && "rotate-90")} />
             {title}
           </h2>
@@ -302,7 +305,7 @@ export function TopBar({
             없이 h3(SectionRow/CollapsibleSection)만 반복돼서, 스크린리더의
             "헤딩으로 탐색" 기능으로는 지금 어느 탭(ASA? 메타?)에 있는지 알
             방법이 없었다. */}
-        <h1 className="m-0 flex items-center gap-2.5 text-[22px] font-bold tracking-tight">
+        <h1 className="m-0 flex items-center gap-2.5 text-[26px] font-bold tracking-tight">
           {logo ? (
             <img
               src={logo}
