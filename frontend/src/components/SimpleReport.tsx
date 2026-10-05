@@ -7,7 +7,7 @@ import {
   resolveObjectiveMetric, sortList, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { Card, ChartToggleButton, CollapsibleSection, KpiCards, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
+import { Card, ChartToggleButton, CollapsibleSection, KpiCards, MetricLabelTag, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
 import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
 import { GoalProgress } from "#/components/GoalProgress"
 import { BudgetPacing } from "#/components/BudgetPacing"
@@ -532,7 +532,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         // 지출 비중만큼 나눠 추정치로 보여준다.
         right = Number(mmpScopeTotals[metric.key] ?? 0) * (spend / totalSpendAll)
       }
-      return { group: g, spend, right, metricLabel: metric.label }
+      return { group: g, spend, right, metricLabel: metric.label, costPerObjective: right > 0 ? spend / right : null }
     })
   }, [filtered, filteredDimValues, dimension, showGroupChart, isCpiMmp, hasPurchase, mmpMerge, mmpScopeTotals, chartSpendKey])
 
@@ -721,8 +721,9 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
               columns={[
                 { key: "group", label: dimension!.label },
                 { key: "spend", label: "지출", render: (r) => fmt(r.spend) },
-                { key: "metricLabel", label: "목적 지표" },
+                { key: "metricLabel", label: "목적 지표", align: "center", render: (r) => <MetricLabelTag label={String(r.metricLabel)} /> },
                 { key: "right", label: "목적값", render: (r) => fmt(r.right) },
+                { key: "costPerObjective", label: "목적당 비용", render: (r) => (r.costPerObjective != null ? `${fmt(r.costPerObjective)}원` : "—") },
               ]}
               rows={groupTableRows}
               sort={groupTableSort}

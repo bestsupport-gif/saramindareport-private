@@ -84,10 +84,12 @@ export const STANDARD_METRIC_DEFS: MetricDef[] = [
   { key: "spend", label: "Spent", unit: "원", color: "#3E9A63", raw: true },
 ]
 
-// 리워드/RTBH 계열 4지표
+// 리워드/RTBH 계열 4지표 — STANDARD_METRIC_DEFS 와 달리 CTR 이 없었는데,
+// 노출/클릭이 이미 있어 계산 가능한 지표라 다른 탭과 일관되게 추가했다.
 export const COST_METRIC_DEFS: MetricDef[] = [
   { key: "impression", label: "노출", unit: "건", color: "#322470", raw: true },
   { key: "click", label: "클릭", unit: "건", color: "#BB240A", raw: true },
+  { key: "ctr", label: "CTR", unit: "%", color: "#0EA5B7", decimals: 2, compute: (o) => (o.impression ? (o.click / o.impression) * 100 : 0) },
   { key: "action", label: "액션(전환)", unit: "건", color: "#0EA5B7", raw: true },
   { key: "cost", label: "비용", unit: "원", color: "#3E9A63", raw: true },
 ]

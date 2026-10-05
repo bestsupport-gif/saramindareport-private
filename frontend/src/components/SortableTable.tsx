@@ -8,6 +8,14 @@ export interface Column<T> {
   label: string
   sortable?: boolean
   render?: (row: T) => ReactNode
+  /* 정렬 방향 — 안 주면 첫 컬럼(식별자)은 왼쪽, 나머지(대부분 숫자 지표)는
+     오른쪽을 기본값으로 쓴다. "목적 지표" 태그처럼 숫자가 아닌데 첫 컬럼도
+     아닌 경우에만 명시적으로 "center"를 준다. */
+  align?: "left" | "center" | "right"
+}
+
+function colAlign<T>(c: Column<T>, i: number): "left" | "center" | "right" {
+  return c.align ?? (i === 0 ? "left" : "right")
 }
 
 export function SortableTable<T extends Record<string, any>>({
@@ -38,6 +46,8 @@ export function SortableTable<T extends Record<string, any>>({
               // 안 준다(aria-sort="none" 은 "정렬 가능한데 아직 안 했다"는 뜻이라
               // 정렬이 안 되는 컬럼에 주면 오히려 오해를 준다).
               const ariaSort = isSortable ? (active ? (sort!.dir === "desc" ? "descending" : "ascending") : "none") : undefined
+              const align = colAlign(c, i)
+              const alignCls = align === "left" ? "text-left" : align === "right" ? "text-right" : "text-center"
               return (
                 <th
                   key={c.key}
@@ -56,13 +66,13 @@ export function SortableTable<T extends Record<string, any>>({
                     <button
                       type="button"
                       onClick={() => onSort!(c.key)}
-                      className={cn("w-full cursor-pointer select-none px-2.5 py-2 text-center hover:text-primary-dark", i === 0 && "pl-5")}
+                      className={cn("w-full cursor-pointer select-none px-2.5 py-2 hover:text-primary-dark", alignCls, i === 0 && "pl-5")}
                     >
                       {c.label}
                       {arrow}
                     </button>
                   ) : (
-                    <span className={cn("block px-2.5 py-2 text-center", i === 0 && "pl-5")}>{c.label}</span>
+                    <span className={cn("block px-2.5 py-2", alignCls, i === 0 && "pl-5")}>{c.label}</span>
                   )}
                 </th>
               )
@@ -72,25 +82,30 @@ export function SortableTable<T extends Record<string, any>>({
         <tbody>
           {rows.map((row, ri) => (
             <tr key={rowKey(row, ri)} className={cn("group", rowClassName?.(row))}>
-              {columns.map((c, i) => (
-                <td
-                  key={c.key}
-                  className={cn(
-                    "whitespace-nowrap border-b border-line px-2.5 py-2 text-center group-hover:bg-bg",
-                    // 첫 컬럼은 이 표 전체에서 항상 날짜/캠페인명/소재명/그룹명 같은
-                    // 식별자다 — 숫자 지표 컬럼과 구분되게 볼드로 준다. sticky 라서
-                    // 배경을 안 깔면 스크롤 시 밑에 내용이 비치므로 항상 불투명해야
-                    // 하는데, 기본값(bg-surface)만 고정이면 rowClassName 으로 강조한
-                    // 행(합계 행 등)에서 이 칸만 흰 박스처럼 따로 떠 보인다 — 행
-                    // 배경색을 여기도 그대로 이어받는다(twMerge 가 뒤에 오는 bg-* 를
-                    // 우선시해 bg-surface 를 덮어쓴다).
-                    i === 0 && "sticky left-0 z-[5] bg-surface pl-5 font-bold",
-                    i === 0 && rowClassName?.(row),
-                  )}
-                >
-                  {c.render ? c.render(row) : String(row[c.key] ?? "—")}
-                </td>
-              ))}
+              {columns.map((c, i) => {
+                const align = colAlign(c, i)
+                const alignCls = align === "left" ? "text-left" : align === "right" ? "text-right" : "text-center"
+                return (
+                  <td
+                    key={c.key}
+                    className={cn(
+                      "whitespace-nowrap border-b border-line px-2.5 py-2 group-hover:bg-bg",
+                      alignCls,
+                      // 첫 컬럼은 이 표 전체에서 항상 날짜/캠페인명/소재명/그룹명 같은
+                      // 식별자다 — 숫자 지표 컬럼과 구분되게 볼드로 준다. sticky 라서
+                      // 배경을 안 깔면 스크롤 시 밑에 내용이 비치므로 항상 불투명해야
+                      // 하는데, 기본값(bg-surface)만 고정이면 rowClassName 으로 강조한
+                      // 행(합계 행 등)에서 이 칸만 흰 박스처럼 따로 떠 보인다 — 행
+                      // 배경색을 여기도 그대로 이어받는다(twMerge 가 뒤에 오는 bg-* 를
+                      // 우선시해 bg-surface 를 덮어쓴다).
+                      i === 0 && "sticky left-0 z-[5] bg-surface pl-5 font-bold",
+                      i === 0 && rowClassName?.(row),
+                    )}
+                  >
+                    {c.render ? c.render(row) : String(row[c.key] ?? "—")}
+                  </td>
+                )
+              })}
             </tr>
           ))}
         </tbody>

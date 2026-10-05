@@ -6,6 +6,17 @@ import {
 import { cn } from "#/lib/utils"
 import { fmt, pctChange, type MetricDef } from "#/lib/report"
 
+// "그룹별 목적 성과" 표의 "목적 지표" 컬럼 — 그룹마다 이름에 담긴 키워드로
+// 자동으로 바뀌는 지표(MMP 설치수/지원수/클릭수 등)라 일반 텍스트보다 값임을
+// 바로 알아보게 알약 태그로 보여준다.
+export function MetricLabelTag({ label }: { label: string }) {
+  return (
+    <span className="inline-flex items-center rounded-full bg-primary-tint px-2 py-0.5 text-[11px] font-semibold text-primary">
+      {label}
+    </span>
+  )
+}
+
 export function Card({
   className, children, style,
 }: {
