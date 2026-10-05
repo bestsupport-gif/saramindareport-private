@@ -12,6 +12,7 @@ function kpiCards(totals: Record<string, number>, prevTotals: Record<string, num
     { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
     { key: "totalOpens", label: "앱 오픈 수", value: totals.totalOpens, unit: "건", prevValue: prevTotals?.totalOpens },
     { key: "cpe", label: "CPE", value: cpe, unit: "원", prevValue: prevCpe },
+    { key: "install", label: "앱 설치수", value: totals.install, unit: "건", prevValue: prevTotals?.install },
   ]
 }
 

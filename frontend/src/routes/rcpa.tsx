@@ -8,10 +8,13 @@ import { COST_METRIC_DEFS } from "#/lib/report"
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
   const cpa = totals.signup ? totals.cost / totals.signup : 0
   const prevCpa = prevTotals?.signup ? prevTotals.cost / prevTotals.signup : null
+  const cpe = totals.totalOpens ? totals.cost / totals.totalOpens : 0
+  const prevCpe = prevTotals?.totalOpens ? prevTotals.cost / prevTotals.totalOpens : null
   return [
     { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
     { key: "signup", label: "회원가입 전체 합계", value: totals.signup, unit: "건", prevValue: prevTotals?.signup },
     { key: "cpa", label: "CPA", value: cpa, unit: "원", prevValue: prevCpa },
+    { key: "cpe", label: "CPE", value: cpe, unit: "원", prevValue: prevCpe },
   ]
 }
 

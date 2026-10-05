@@ -7,10 +7,13 @@ const APPIER_METRIC_DEFS = COST_METRIC_DEFS.map((m) => (m.key === "action" ? { .
 
 // 요약 카드 3개: 지출 합계 / 설치 합계(MMP install) / 지원완료 합계(MMP applyCompleted).
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
+  const cpe = totals.totalOpens ? totals.cost / totals.totalOpens : 0
+  const prevCpe = prevTotals?.totalOpens ? prevTotals.cost / prevTotals.totalOpens : null
   return [
     { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
     { key: "install", label: "설치 합계", value: totals.install, unit: "건", prevValue: prevTotals?.install },
     { key: "applyCompleted", label: "지원완료 합계", value: totals.applyCompleted, unit: "건", prevValue: prevTotals?.applyCompleted },
+    { key: "cpe", label: "CPE", value: cpe, unit: "원", prevValue: prevCpe },
   ]
 }
 

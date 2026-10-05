@@ -7,10 +7,13 @@ import { STANDARD_METRIC_DEFS } from "#/lib/report"
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
   const roas = totals.spend ? (totals.purchaseAmount / totals.spend) * 100 : 0
   const prevRoas = prevTotals?.spend ? (prevTotals.purchaseAmount / prevTotals.spend) * 100 : null
+  const cpe = totals.totalOpens ? totals.spend / totals.totalOpens : 0
+  const prevCpe = prevTotals?.totalOpens ? prevTotals.spend / prevTotals.totalOpens : null
   return [
     { key: "spend", label: "지출 합계", value: totals.spend, unit: "원", prevValue: prevTotals?.spend },
     { key: "purchaseAmount", label: "매출 합계", value: totals.purchaseAmount, unit: "원", prevValue: prevTotals?.purchaseAmount },
     { key: "roas", label: "ROAS", value: roas, unit: "%", decimals: 1, prevValue: prevRoas },
+    { key: "cpe", label: "CPE", value: cpe, unit: "원", prevValue: prevCpe },
   ]
 }
 

@@ -39,6 +39,10 @@ function VvcPage() {
       // 이 값은 실시간 외부 지표라 "직전 동기간" 개념 자체가 없다 — prevValue
       // 생략(undefined)하면 KpiCards 가 증감율 배지를 안 그린다.
     },
+    // 이 탭은 mmpMerge 가 없어(Google Ads 전환 지표만 다룸) 다른 탭들의
+    // "CPE"(지출÷앱 오픈수) 를 낼 MMP 데이터 자체가 없다 — 대신 이미 집계된
+    // 노출 합계를 4번째 카드로 채운다.
+    { key: "impressions", label: "노출 합계", value: totals.impressions, unit: "건", prevValue: prevTotals?.impressions },
   ]
 
   return (

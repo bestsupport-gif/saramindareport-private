@@ -6,10 +6,13 @@ import { CPI_MMP_METRIC_DEFS, type MetricDef } from "#/lib/report"
 // 요약 카드 3개: 지출 합계 / 설치 합계(MMP installsApp) / 지원완료 합계(MMP
 // applyCompleted) — 둘 다 매체 자체 지표엔 없고 mmpMerge(CPI MMP)로만 들어온다.
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
+  const cpe = totals.totalOpens ? totals.cost / totals.totalOpens : 0
+  const prevCpe = prevTotals?.totalOpens ? prevTotals.cost / prevTotals.totalOpens : null
   return [
     { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
     { key: "installsApp", label: "설치 합계", value: totals.installsApp, unit: "건", prevValue: prevTotals?.installsApp },
     { key: "applyCompleted", label: "지원완료 합계", value: totals.applyCompleted, unit: "건", prevValue: prevTotals?.applyCompleted },
+    { key: "cpe", label: "CPE", value: cpe, unit: "원", prevValue: prevCpe },
   ]
 }
 

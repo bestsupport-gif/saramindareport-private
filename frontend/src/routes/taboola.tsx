@@ -10,10 +10,13 @@ import { STANDARD_METRIC_DEFS } from "#/lib/report"
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
   const cpc = totals.clicks ? totals.spend / totals.clicks : 0
   const prevCpc = prevTotals?.clicks ? prevTotals.spend / prevTotals.clicks : null
+  const cpe = totals.totalOpens ? totals.spend / totals.totalOpens : 0
+  const prevCpe = prevTotals?.totalOpens ? prevTotals.spend / prevTotals.totalOpens : null
   return [
     { key: "spend", label: "지출 합계", value: totals.spend, unit: "원", prevValue: prevTotals?.spend },
     { key: "clicks", label: "클릭 합계", value: totals.clicks, unit: "건", prevValue: prevTotals?.clicks },
     { key: "cpc", label: "평균 CPC", value: cpc, unit: "원", prevValue: prevCpc },
+    { key: "cpe", label: "CPE", value: cpe, unit: "원", prevValue: prevCpe },
   ]
 }
 

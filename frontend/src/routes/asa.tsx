@@ -88,10 +88,13 @@ function AsaPage() {
   const kpiCards = (totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] => {
     const cpiKRW = totals.installs ? totals.costKRW / totals.installs : 0
     const prevCpiKRW = prevTotals?.installs ? prevTotals.costKRW / prevTotals.installs : null
+    const cpe = totals.totalOpens ? totals.costKRW / totals.totalOpens : 0
+    const prevCpe = prevTotals?.totalOpens ? prevTotals.costKRW / prevTotals.totalOpens : null
     return [
       { key: "costKRW", label: "지출 합계", value: totals.costKRW, unit: "원", prevValue: prevTotals?.costKRW },
       { key: "installs", label: "설치 합계", value: totals.installs, unit: "건", prevValue: prevTotals?.installs },
       { key: "cpiKRW", label: "평균 CPI", value: cpiKRW, unit: "원", prevValue: prevCpiKRW },
+      { key: "cpe", label: "CPE", value: cpe, unit: "원", prevValue: prevCpe },
     ]
   }
 

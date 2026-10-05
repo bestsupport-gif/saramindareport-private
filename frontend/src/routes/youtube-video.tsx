@@ -10,10 +10,13 @@ const YT_METRIC_DEFS = COST_METRIC_DEFS.map((m) => (m.key === "action" ? { ...m,
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
   const cpa = totals.action ? totals.cost / totals.action : 0
   const prevCpa = prevTotals?.action ? prevTotals.cost / prevTotals.action : null
+  const cpe = totals.totalOpens ? totals.cost / totals.totalOpens : 0
+  const prevCpe = prevTotals?.totalOpens ? prevTotals.cost / prevTotals.totalOpens : null
   return [
     { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
     { key: "action", label: "전환수", value: totals.action, unit: "건", prevValue: prevTotals?.action },
     { key: "cpa", label: "CPA", value: cpa, unit: "원", prevValue: prevCpa },
+    { key: "cpe", label: "CPE", value: cpe, unit: "원", prevValue: prevCpe },
   ]
 }
 

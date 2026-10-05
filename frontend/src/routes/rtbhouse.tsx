@@ -13,10 +13,13 @@ const RTBH_METRIC_DEFS = COST_METRIC_DEFS.map((m) => (m.key === "action" ? { ...
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
   const cpa = totals.applyCompleted ? totals.cost / totals.applyCompleted : 0
   const prevCpa = prevTotals?.applyCompleted ? prevTotals.cost / prevTotals.applyCompleted : null
+  const cpe = totals.totalOpens ? totals.cost / totals.totalOpens : 0
+  const prevCpe = prevTotals?.totalOpens ? prevTotals.cost / prevTotals.totalOpens : null
   return [
     { key: "cost", label: "광고비 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
     { key: "applyCompleted", label: "입사지원 수 합계", value: totals.applyCompleted, unit: "건", prevValue: prevTotals?.applyCompleted },
     { key: "cpa", label: "CPA", value: cpa, unit: "원", prevValue: prevCpa },
+    { key: "cpe", label: "CPE", value: cpe, unit: "원", prevValue: prevCpe },
   ]
 }
 

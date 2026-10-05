@@ -9,10 +9,13 @@ const INMOBI_METRIC_DEFS = COST_METRIC_DEFS.map((m) => (m.key === "action" ? { .
 function kpiCards(totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] {
   const cpi = totals.install ? totals.cost / totals.install : 0
   const prevCpi = prevTotals?.install ? prevTotals.cost / prevTotals.install : null
+  const cpe = totals.totalOpens ? totals.cost / totals.totalOpens : 0
+  const prevCpe = prevTotals?.totalOpens ? prevTotals.cost / prevTotals.totalOpens : null
   return [
     { key: "cost", label: "지출 합계", value: totals.cost, unit: "원", prevValue: prevTotals?.cost },
     { key: "install", label: "설치 합계", value: totals.install, unit: "건", prevValue: prevTotals?.install },
     { key: "cpi", label: "평균 CPI", value: cpi, unit: "원", prevValue: prevCpi },
+    { key: "cpe", label: "CPE", value: cpe, unit: "원", prevValue: prevCpe },
   ]
 }
 
