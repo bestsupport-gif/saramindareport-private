@@ -21,6 +21,7 @@ import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 import { toExportRows } from "#/lib/exportXlsx"
 import {
   demoMmpFunnelRowsForDatesWithChannel, demoMmpFunnelRowsWithChannel, distributeMmpAcrossRows, fillMissingMetrics,
+  fullHistoryDates, synthesizeMissingDateRows,
 } from "#/lib/demoData"
 
 // 소재 이미지 미리보기 툴팁 — 커서에 더 가깝게(6px).
@@ -149,6 +150,14 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     Promise.all([fetchReport(source), mmpPromise])
       .then(([d, mmp]) => {
         if (cancelled) return
+        // 실제 수집 이력이 2026-01~오늘 전체를 못 덮는 구간은 그 매체 실측
+        // 평균 규모의 데모 값으로 채운다(SimpleReport.tsx 와 동일한 원리) —
+        // 아래 MMP 병합의 realDates 계산도 이 확장된 d.rows 를 그대로 보고
+        // 따라 넓어진다.
+        if ((d.rows || []).length) {
+          const extra = synthesizeMissingDateRows(d.rows, fullHistoryDates(), prefix, "campaign")
+          if (extra.length) d = { ...d, rows: [...d.rows, ...extra] }
+        }
         setData(d)
         // MMP 병합은 보조 기능이다 — 여기서 뭔가 터져도 이미 setData 된 매체
         // 데이터 표시를 막으면 안 되므로 이 블록만 try/catch 로 격리한다.

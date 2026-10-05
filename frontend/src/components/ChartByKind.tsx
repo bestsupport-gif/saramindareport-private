@@ -4,6 +4,7 @@
 // 않도록 한 곳에 모았다.
 import type { ChartKind } from "#/components/ChartKindPicker"
 import { DualAxisGroupedBarChart, type DualAxisPoint } from "#/components/DualAxisGroupedBarChart"
+import { DualAxisLineChart } from "#/components/DualAxisLineChart"
 import { DonutChart } from "#/components/DonutChart"
 
 export function ChartByKind({
@@ -16,6 +17,7 @@ export function ChartByKind({
   categorical?: boolean
 }) {
   if (kind === "donut") return <DonutChart data={data} valueLabel={spendLabel ?? "광고비"} />
+  if (kind === "line") return <DualAxisLineChart data={data} rightLabel={rightLabel} spendLabel={spendLabel} categorical={categorical} />
   return (
     <DualAxisGroupedBarChart
       data={data}

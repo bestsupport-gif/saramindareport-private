@@ -23,7 +23,7 @@ import { toExportRows } from "#/lib/exportXlsx"
 import type { UploadableSource } from "#/lib/api"
 import {
   demoAppierInmobiRows, demoMmpFunnelRowsForDatesWithChannel, demoMmpFunnelRowsWithChannel,
-  distributeMmpAcrossRows, fillMissingMetrics,
+  distributeMmpAcrossRows, fillMissingMetrics, fullHistoryDates, synthesizeMissingDateRows,
 } from "#/lib/demoData"
 
 /* 이미 다른 탭이 수집해 정상 동작 중인 소스 여러 개를 한 화면에 합칠 때 쓴다
@@ -173,7 +173,10 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           // 데이터가 그대로 보인다(별도 분기 없이 자동으로 교체됨).
           if (uploadSource) {
             primaryIsDemo = true
-            return { updatedAt: new Date().toISOString(), rows: fillMissingMetrics(demoAppierInmobiRows(prefix), metricDefs) }
+            // days 를 고정 35 가 아니라 "2026-01~어제"까지의 실제 일수로 줘서
+            // 이 탭도 다른 탭들과 같은 전체 기간을 덮는다(업로드 전 미리보기도
+            // 공백 없이 보이게).
+            return { updatedAt: new Date().toISOString(), rows: fillMissingMetrics(demoAppierInmobiRows(prefix, fullHistoryDates().length), metricDefs) }
           }
           throw e
         })
@@ -185,6 +188,14 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     Promise.all([primaryPromise, mmpPromise])
       .then(([d, mmp]) => {
         if (cancelled) return
+        // 실제 수집 이력이 2026-01~오늘 전체를 못 덮는 구간은 그 매체 실측
+        // 평균 규모의 데모 값으로 채운다 — "실제 데이터가 있으면 항상 우선"
+        // 원칙은 그대로, 날짜 커버리지만 넓힌다(아래 MMP 병합의 realDates
+        // 계산도 이 확장된 d.rows 를 그대로 보고 따라 넓어진다).
+        if (!primaryIsDemo && (d.rows || []).length) {
+          const extra = synthesizeMissingDateRows(d.rows, fullHistoryDates(), prefix, dimension?.key)
+          if (extra.length) d = { ...d, rows: [...d.rows, ...extra] }
+        }
         // MMP 병합은 "있으면 좋은" 보조 기능이다 — 여기서 예상 못 한 모양의
         // 데이터를 만나 뭔가 터지더라도, 이미 정상적으로 받아온 매체 데이터(d)
         // 표시까지 같이 막으면 안 된다. try/catch 로 이 블록만 격리한다(실패 시

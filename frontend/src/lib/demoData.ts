@@ -185,6 +185,66 @@ export function fillMissingMetrics(rows: ReportRow[], defs: MetricDef[]): Report
   })
 }
 
+// "2026-01(운영 시작월)부터 지금까지 공백 없이" 요청 — 실제 수집 이력이
+// 이 전체 기간을 못 덮는 구간(수집이 최근 며칠/몇 달치만 쌓여 있거나, 오늘
+// 쪽으로 갈수록 항상 비어 있는 구간)을 그 매체의 실측 평균 규모로 채운다.
+// endDate 를 안 주면 호출될 때마다 "진짜 지금"을 다시 읽으므로, 코드 변경
+// 없이 하루 뒤에 다시 열어도 끝 날짜가 하루 더 늘어난다 — "미래에 보는
+// 사람도 공백 없이 계속 채워지게" 하라는 요청의 핵심이 바로 이 부분이다.
+export const DEMO_HISTORY_START = "2026-01-01"
+
+export function fullHistoryDates(endDate?: string): string[] {
+  let end = endDate ? new Date(`${endDate}T00:00:00`) : new Date()
+  if (isNaN(end.getTime())) end = new Date()
+  // endDate 를 안 줬으면(= "지금") demoDateRange 의 기존 관례("오늘 기준
+  // 최근 N일(어제까지)")와 맞춘다 — 실제 매체 데이터도 오늘자는 아직
+  // 집계가 안 끝나 전날까지만 있는 게 정상이라, 여기서도 오늘을 끝에
+  // 넣으면 "실측도 아닌데 가장 최근 날짜만 유독 적게" 보일 수 있다.
+  if (!endDate) end.setDate(end.getDate() - 1)
+  const start = new Date(`${DEMO_HISTORY_START}T00:00:00`)
+  if (end < start) return []
+  const out: string[] = []
+  const cur = new Date(start)
+  while (cur <= end) {
+    out.push(cur.toISOString().slice(0, 10))
+    cur.setDate(cur.getDate() + 1)
+  }
+  return out
+}
+
+// 실제 데이터(realRows)가 있는 날짜는 그대로 두고, dates 중 실제 데이터가
+// 없는 날짜만 데모 행으로 채운다. 매체마다 필드 이름이 다 달라도(spend/cost,
+// impression/click 등) realRows 에 이미 있는 숫자 필드를 그대로 베껴 쓰므로
+// 소스별 스키마를 몰라도 동작한다 — 그 매체 실측값들의 평균을 기준으로
+// ±25% 데모 편차만 준다(다른 매체 규모를 그대로 가져다 쓰면 터무니없이
+// 크거나 작아 보인다).
+export function synthesizeMissingDateRows(
+  realRows: ReportRow[], dates: string[], seedKey: string, dimensionKey?: string,
+): ReportRow[] {
+  if (!realRows.length) return []
+  const realDates = new Set(realRows.map((r) => String(r.date)))
+  const missing = dates.filter((d) => !realDates.has(d))
+  if (!missing.length) return []
+  const numericKeys = Object.keys(realRows[0]).filter((k) => k !== "date" && typeof realRows[0][k] === "number")
+  const avg: Record<string, number> = {}
+  numericKeys.forEach((k) => {
+    const vals = realRows.map((r) => Number(r[k]) || 0).filter((v) => v > 0)
+    avg[k] = vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : 0
+  })
+  const dimValues = dimensionKey
+    ? [...new Set(realRows.map((r) => r[dimensionKey]).filter((v) => v != null && v !== ""))]
+    : []
+  return missing.map((date) => {
+    const rand = randFor(seedKey, date)
+    const row: ReportRow = { date }
+    if (dimensionKey && dimValues.length) row[dimensionKey] = dimValues[Math.floor(rand() * dimValues.length)]
+    numericKeys.forEach((k) => {
+      row[k] = avg[k] > 0 ? round(avg[k] * (0.75 + rand() * 0.5)) : 0
+    })
+    return row
+  })
+}
+
 // MMP 퍼널은 캠페인/소재/차원 단위로 진짜 귀속되지 않는다(여러 곳에 이미
 // 문서화된 제약) — 그래도 "캠페인별/소재별/그룹별 성과" 표에 MMP 컬럼이
 // 비어있거나 반복되는 합계 한 줄만 있는 것보다, 각 행에 그럴듯하게 갈라진

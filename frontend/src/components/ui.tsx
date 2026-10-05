@@ -186,14 +186,17 @@ export function KpiCards({
   )
 }
 
-export function SectionRow({ title, hint }: { title: string; hint?: string }) {
+export function SectionRow({ title, hint, extra }: { title: string; hint?: string; extra?: ReactNode }) {
   return (
     <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-2.5">
       <h2 className="m-0 flex items-center gap-1 text-[16px] font-bold">
         <ChevronRight size={15} strokeWidth={2.5} className="text-ink-faint" />
         {title}
       </h2>
-      {hint && <span className="text-[11.5px] text-ink-faint">{hint}</span>}
+      <div className="flex items-center gap-2.5">
+        {hint && <span className="text-[11.5px] text-ink-faint">{hint}</span>}
+        {extra}
+      </div>
     </div>
   )
 }

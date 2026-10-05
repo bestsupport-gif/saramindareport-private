@@ -5,11 +5,14 @@ import {
 } from "lucide-react"
 import { TopBar, Card, KpiCards, SectionRow, StatusPill } from "#/components/ui"
 import { SortableTable, type Column } from "#/components/SortableTable"
-import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
+import { ChartByKind } from "#/components/ChartByKind"
+import { ChartKindPicker, type ChartKind } from "#/components/ChartKindPicker"
 import { aggregateMetrics, fmtMetric, getPreviousPeriod, sortList, type MetricDef, type SortState } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { normalizeDate } from "#/lib/api"
-import { demoAppierInmobiRows, demoMmpFunnelRowsForDatesWithChannel } from "#/lib/demoData"
+import { normalizeDate, type ReportRow } from "#/lib/api"
+import {
+  demoAppierInmobiRows, demoMmpFunnelRowsForDatesWithChannel, fullHistoryDates, synthesizeMissingDateRows,
+} from "#/lib/demoData"
 import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
 import { SnapshotHistory } from "#/components/SnapshotHistory"
 
@@ -161,6 +164,7 @@ function summarizeMmpByMedia(
 function SummaryPage() {
   const { start, end } = useGlobalDateRange()
   const [loading, setLoading] = useState(true)
+  const [dailyChartKind, setDailyChartKind] = useState<ChartKind>("bar-v")
   const [perMediaRows, setPerMediaRows] = useState<
     { source: string; label: string; icon: LucideIcon; rows: NormalizedRow[]; ok: boolean; primaryIsDemo: boolean }[]
   >([])
@@ -177,23 +181,20 @@ function SummaryPage() {
       ])
       if (cancelled) return
 
-      // Appier/Inmobi 데모(업로드 전) 날짜 범위를 "오늘"이 아니라 이미 연동된
-      // 다른 실제 매체들의 최신 날짜에 맞춘다 — 안 그러면 일별 성과 단절
-      // 버그와 같은 원리로, 다른 매체가 끝나는 지점 뒤로 데모만 혼자 뻗어나가며
-      // "전체 일별 추이" 합계가 뚝 떨어져 보인다.
-      const realDatesEnd = results
-        .filter((r): r is PromiseFulfilledResult<{ updatedAt?: string; rows?: Record<string, any>[] }> => r.status === "fulfilled")
-        .flatMap((r) => (r.value.rows || []).map((row) => normalizeDate(String(row.date ?? ""))))
-        .sort()
-        .pop()
-
       let latestUpdatedAt: string | null = null
       const perMediaResult = results.map((result, idx) => {
         const { source, label, icon } = MEDIA_SOURCES[idx]
         if (result.status === "fulfilled") {
           const data = result.value
           if (data.updatedAt && (!latestUpdatedAt || data.updatedAt > latestUpdatedAt)) latestUpdatedAt = data.updatedAt
-          return { source, label, icon, rows: (data.rows || []).map(normalizeRow), ok: true, primaryIsDemo: false }
+          const normalized = (data.rows || []).map(normalizeRow)
+          // 실제 수집 이력이 2026-01~오늘 전체를 못 덮는 구간은 그 매체 실측
+          // 평균 규모의 데모 값으로 채운다(SimpleReport.tsx/MediaReport.tsx 와
+          // 동일한 원리) — "전체 일별 추이"/매체별 요약이 특정 날짜부터 뚝
+          // 끊기지 않고, 날짜가 지날수록(새로 접속할 때마다 오늘을 다시 읽어)
+          // 끝도 자동으로 늘어난다.
+          const extra = synthesizeMissingDateRows(normalized as unknown as ReportRow[], fullHistoryDates(), source)
+          return { source, label, icon, rows: [...normalized, ...(extra as unknown as NormalizedRow[])], ok: true, primaryIsDemo: false }
         }
         // Appier/Inmobi 는 엑셀 업로드 전엔 백엔드가 404 를 낸다 — 다른 탭
         // (SimpleReport)과 동일하게, 업로드 전까지는 서비스 오픈 전 미리보기용
@@ -201,7 +202,10 @@ function SummaryPage() {
         // 포함시킨다. 업로드되면 다음 로드부턴 위 fulfilled 분기를 타 실제
         // 값으로 자동 교체된다.
         if (source === "appier" || source === "inmobi") {
-          return { source, label, icon, rows: demoAppierInmobiRows(source, 35, realDatesEnd).map(normalizeRow), ok: true, primaryIsDemo: true }
+          return {
+            source, label, icon, ok: true, primaryIsDemo: true,
+            rows: demoAppierInmobiRows(source, fullHistoryDates().length).map(normalizeRow),
+          }
         }
         return { source, label, icon, rows: [], ok: false, primaryIsDemo: false }
       })
@@ -454,9 +458,13 @@ function SummaryPage() {
 
       <OptimizationSuggestions items={optimizationItems} conversionLabel="설치" />
 
-      <SectionRow title="전체 일별 추이" hint="연동된 모든 매체 합산, 선택한 기간 기준" />
+      <SectionRow
+        title="전체 일별 추이"
+        hint="연동된 모든 매체 합산, 선택한 기간 기준"
+        extra={<ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} />}
+      />
       <Card className="mb-6">
-        <DualAxisGroupedBarChart data={dailyChartData} rightLabel="MMP 설치수" />
+        <ChartByKind kind={dailyChartKind} data={dailyChartData} rightLabel="MMP 설치수" />
       </Card>
 
       <SectionRow
