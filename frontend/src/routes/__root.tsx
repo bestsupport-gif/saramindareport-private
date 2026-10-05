@@ -1,9 +1,6 @@
 import { useState } from "react"
 import { Link, Outlet, createRootRoute } from "@tanstack/react-router"
-import {
-  Apple, BarChart3, DollarSign, Facebook, Gamepad2, Gift, Monitor, Moon, Newspaper,
-  PanelLeftClose, PanelLeftOpen, Search, Settings, Smartphone, Sun, Target, Tv, type LucideIcon,
-} from "lucide-react"
+import { Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react"
 import { cn } from "#/lib/utils"
 import { RefreshButton } from "#/components/RefreshButton"
 import { OnboardingGuide } from "#/components/OnboardingGuide"
@@ -15,43 +12,41 @@ export const Route = createRootRoute({
   component: RootComponent,
 })
 
-// 아이콘은 이모지 대신 lucide-react 컴포넌트로 통일한다(도표뿐 아니라 화면
-// 전체에서 유니코드 이모지 금지 — 플랫폼/폰트마다 다르게 보이는 문제 방지).
-const NAV: { group: string; groupBadge?: "CPI" | "DA"; groupTo?: string; items: { to: string; icon: LucideIcon; label: string }[] }[] = [
+// 매체 아이콘은 뺐다(요청) — 사이드바는 그룹 라벨(회색 텍스트) + 점 불릿
+// 목록으로만 구성한다.
+const NAV: { group: string; groupTo?: string; items: { to: string; label: string }[] }[] = [
   {
     group: "현황",
-    items: [{ to: "/", icon: BarChart3, label: "Summary" }],
+    items: [{ to: "/", label: "Summary" }],
   },
   {
     group: "CPI",
-    groupBadge: "CPI",
     groupTo: "/cpi-total",
     items: [
-      { to: "/asa", icon: Apple, label: "ASA (Apple Search Ads)" },
-      { to: "/google-ads", icon: Search, label: "Google Ads" },
+      { to: "/asa", label: "ASA (Apple Search Ads)" },
+      { to: "/google-ads", label: "Google Ads" },
     ],
   },
   {
     group: "DA",
-    groupBadge: "DA",
     groupTo: "/da-total",
     items: [
-      { to: "/meta-store", icon: Facebook, label: "Meta(사람인스토어)" },
-      { to: "/meta-install", icon: Facebook, label: "Meta(Install)" },
-      { to: "/criteo", icon: Target, label: "Criteo" },
-      { to: "/appier", icon: Gamepad2, label: "Appier" },
-      { to: "/inmobi", icon: Smartphone, label: "Inmobi" },
-      { to: "/rtbhouse", icon: Monitor, label: "RTBH" },
-      { to: "/taboola", icon: Newspaper, label: "Taboola" },
-      { to: "/rcpa", icon: DollarSign, label: "rCPA" },
-      { to: "/rcpe", icon: Gift, label: "rCPE" },
-      { to: "/youtube-video", icon: Tv, label: "rCPY" },
-      { to: "/vvc", icon: Search, label: "VVC" },
+      { to: "/meta-store", label: "Meta(사람인스토어)" },
+      { to: "/meta-install", label: "Meta(Install)" },
+      { to: "/criteo", label: "Criteo" },
+      { to: "/appier", label: "Appier" },
+      { to: "/inmobi", label: "Inmobi" },
+      { to: "/rtbhouse", label: "RTBH" },
+      { to: "/taboola", label: "Taboola" },
+      { to: "/rcpa", label: "rCPA" },
+      { to: "/rcpe", label: "rCPE" },
+      { to: "/youtube-video", label: "rCPY" },
+      { to: "/vvc", label: "VVC" },
     ],
   },
   {
     group: "데이터 관리",
-    items: [{ to: "/settings", icon: Settings, label: "연동 설정" }],
+    items: [{ to: "/settings", label: "연동 설정" }],
   },
 ]
 
@@ -116,20 +111,13 @@ function RootComponent() {
         <nav className="flex flex-row gap-0.5 overflow-x-auto md:flex-col md:overflow-visible">
           {NAV.map((g) => (
             <div key={g.group} className="flex flex-row md:flex-col">
-              {g.groupBadge ? (
-                g.groupTo ? (
-                  <Link
-                    to={g.groupTo}
-                    className={cn("mx-2 mb-2 mt-4 hidden h-[34px] items-center rounded-[10px] bg-primary px-3.5 text-[12px] font-bold text-white hover:brightness-110 md:flex", collapsed && "md:hidden")}
-                    activeProps={{ className: "ring-2 ring-white/60" }}
-                  >
-                    {g.group}
-                  </Link>
-                ) : (
-                  <div className={cn("mx-2 mb-2 mt-4 hidden h-[34px] items-center rounded-[10px] bg-primary px-3.5 text-[12px] font-bold text-white md:flex", collapsed && "md:hidden")}>
-                    {g.group}
-                  </div>
-                )
+              {g.groupTo ? (
+                <Link
+                  to={g.groupTo}
+                  className={cn("hidden px-3 pb-1.5 pt-3.5 text-[11px] font-semibold uppercase tracking-wider text-ink-faint hover:text-primary-dark md:block", collapsed && "md:hidden")}
+                >
+                  {g.group}
+                </Link>
               ) : (
                 <div className={cn("hidden px-3 pb-1.5 pt-3.5 text-[11px] font-semibold uppercase tracking-wider text-ink-faint md:block", collapsed && "md:hidden")}>
                   {g.group}
@@ -140,15 +128,16 @@ function RootComponent() {
                   key={it.to}
                   to={it.to}
                   className={cn(
-                    "flex select-none items-center whitespace-nowrap rounded-[10px] px-3 py-2.5 text-[13.5px] font-bold text-[#B4BDCC] hover:text-primary-dark",
+                    "flex select-none items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-[14px] font-medium text-[#374151] hover:bg-bg hover:text-primary-dark",
                     // 접었을 때(74px)는 더 이상 아이콘이 없어 보여줄 게 없어지므로
                     // 라벨을 숨기는 대신 작게 줄여서 줄바꿈 허용 — 완전히 비는
                     // 버튼보다는 낫다.
                     collapsed && "md:px-1.5 md:text-center md:text-[10.5px] md:leading-tight",
                   )}
-                  activeProps={{ className: "font-bold text-primary" }}
+                  activeProps={{ className: "bg-primary-tint font-bold text-primary hover:bg-primary-tint hover:text-primary [&_.nav-dot]:bg-primary" }}
                   activeOptions={{ exact: it.to === "/" }}
                 >
+                  <span className={cn("nav-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[#D1D5DB]", collapsed && "md:hidden")} aria-hidden />
                   <span className={cn(collapsed && "md:whitespace-normal")}>{it.label}</span>
                 </Link>
               ))}
