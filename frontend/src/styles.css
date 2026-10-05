@@ -25,6 +25,21 @@
   --color-bad: #bb240a;
 }
 
+/* 다크모드 색 토큰 — 예전엔 거의 모든 컴포넌트가 "bg-surface dark:bg-[#141E33]"
+   처럼 라이트 토큰 + 하드코딩된 다크 hex 를 매번 같이 썼다(수십 군데 반복,
+   값은 전부 동일). 토큰 자체가 .dark 아래서 바뀌게 하면 호출부는 "bg-surface"
+   하나만 쓰면 되고, 다크 팔레트를 고칠 일이 생겨도 여기 한 곳만 고치면 된다
+   (실제 렌더링 색상은 기존과 완전히 동일 — 어디서 값을 정의하는지만 옮긴
+   리팩터링). --color-ink-faint 의 다크 변형처럼 용도별로 서로 다른 색을 쓰던
+   것(뱃지 중립색 #1C2B4A 등)은 의미가 겹치지 않아 그대로 각 컴포넌트에 남겨뒀다. */
+.dark {
+  --color-bg: #0c1424;
+  --color-surface: #141e33;
+  --color-line: #243352;
+  --color-ink: #e9effc;
+  --color-ink-sub: #9eacc9;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -41,12 +56,6 @@ body {
   background-color: var(--color-bg);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
-}
-
-.dark body,
-.dark #app {
-  background-color: #0c1424;
-  color: #e9effc;
 }
 
 /* "지금 갱신" 로딩 배지(WorkingBadge.tsx) 의 오브는 <canvas> + requestAnimationFrame

@@ -66,7 +66,7 @@ export function GoalProgress({
             type="number" min="0" step="0.01" inputMode="decimal" value={input}
             onChange={(e) => { setInput(e.target.value); setStatus("idle") }}
             placeholder={`예: 1500`}
-            className="w-[120px] rounded-lg border border-line bg-surface px-2.5 py-[6px] font-sans text-[12px] text-ink dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]"
+            className="w-[120px] rounded-lg border border-line bg-surface px-2.5 py-[6px] font-sans text-[12px] text-ink"
           />
           <span className="text-[11.5px] text-ink-faint">{unit}</span>
           <button

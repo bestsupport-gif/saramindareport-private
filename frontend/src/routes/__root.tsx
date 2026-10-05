@@ -71,7 +71,6 @@ function RootComponent() {
       <aside
         className={cn(
           "shrink-0 border-b border-line bg-surface px-3.5 py-[22px] transition-[width] md:sticky md:top-0 md:h-screen md:overflow-y-auto md:border-b-0 md:border-r",
-          "dark:border-[#243352] dark:bg-[#141E33]",
           collapsed ? "md:w-[74px] md:px-2.5" : "md:w-[236px]",
         )}
       >
@@ -98,7 +97,7 @@ function RootComponent() {
             type="button"
             onClick={() => setCollapsed((v) => !v)}
             title="사이드바 접기"
-            className="hidden h-[34px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-line bg-surface font-sans text-[12px] font-semibold text-ink-sub hover:border-transparent hover:bg-primary-tint hover:text-primary-dark md:flex dark:border-[#243352] dark:bg-[#141E33] dark:text-[#9EACC9]"
+            className="hidden h-[34px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-line bg-surface font-sans text-[12px] font-semibold text-ink-sub hover:border-transparent hover:bg-primary-tint hover:text-primary-dark md:flex"
           >
             {collapsed ? <PanelLeftOpen size={15} /> : <><PanelLeftClose size={15} /><span>접기</span></>}
           </button>
@@ -106,7 +105,7 @@ function RootComponent() {
             type="button"
             onClick={toggleDark}
             title="다크모드 전환"
-            className="flex h-[34px] flex-1 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-surface font-sans text-[12px] hover:border-transparent hover:bg-primary-tint dark:border-[#243352] dark:bg-[#141E33]"
+            className="flex h-[34px] flex-1 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-surface font-sans text-[12px] hover:border-transparent hover:bg-primary-tint"
           >
             {dark ? <Sun size={15} /> : <Moon size={15} />}
           </button>
@@ -156,7 +155,7 @@ function RootComponent() {
             </div>
           ))}
         </nav>
-        <div className={cn("mt-[18px] hidden rounded-xl bg-bg p-3 text-[11px] leading-relaxed text-ink-faint md:block dark:bg-[#0C1424]", collapsed && "md:hidden")}>
+        <div className={cn("mt-[18px] hidden rounded-xl bg-bg p-3 text-[11px] leading-relaxed text-ink-faint md:block", collapsed && "md:hidden")}>
           본 대시보드는 사람인 CPI·DA 광고 리포트를 매체 API와 직접 연동하여 제작됩니다. 사람인 광고주 공유 전용입니다.
           <br />
           <span className="opacity-70">© 2026 Saramin · 무단 복제·재배포 금지</span>

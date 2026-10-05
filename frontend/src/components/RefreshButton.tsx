@@ -138,7 +138,7 @@ export function RefreshButton({ className }: { className?: string }) {
           disabled={disabled}
           title="매체 API 에서 데이터를 다시 가져옵니다 (몇 분 걸립니다)"
           className={cn(
-            "flex h-[34px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-line bg-surface font-sans text-[12px] font-semibold text-ink-sub hover:border-transparent hover:bg-primary-tint hover:text-primary-dark dark:border-[#243352] dark:bg-[#141E33] dark:text-[#9EACC9]",
+            "flex h-[34px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-line bg-surface font-sans text-[12px] font-semibold text-ink-sub hover:border-transparent hover:bg-primary-tint hover:text-primary-dark",
             disabled && "cursor-default opacity-50",
             phase === "failed" && "text-bad",
           )}
@@ -157,7 +157,7 @@ export function RefreshButton({ className }: { className?: string }) {
           disabled={sourceNames.length === 0}
           title="매체별 마지막 수집 결과 보기"
           className={cn(
-            "flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-surface text-[12px] text-ink-sub hover:border-transparent hover:bg-primary-tint hover:text-primary-dark dark:border-[#243352] dark:bg-[#141E33] dark:text-[#9EACC9]",
+            "flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-surface text-[12px] text-ink-sub hover:border-transparent hover:bg-primary-tint hover:text-primary-dark",
             sourceNames.length === 0 && "invisible",
           )}
         >
@@ -165,7 +165,7 @@ export function RefreshButton({ className }: { className?: string }) {
         </button>
       </div>
       {showDetail && sourceNames.length > 0 && (
-        <div className="flex flex-col gap-1 rounded-[10px] border border-line bg-bg p-2 text-[10.5px] leading-snug dark:border-[#243352] dark:bg-[#0C1424]">
+        <div className="flex flex-col gap-1 rounded-[10px] border border-line bg-bg p-2 text-[10.5px] leading-snug">
           {sourceNames.map((name) => {
             const st = sources[name]
             const ok = String(st?.status).startsWith("ok")

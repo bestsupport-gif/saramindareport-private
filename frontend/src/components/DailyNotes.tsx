@@ -45,13 +45,13 @@ export function DailyNotes({ prefix }: { prefix: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="date" value={date} onChange={(e) => setDate(e.target.value)}
-          className="rounded-lg border border-line bg-surface px-2.5 py-[6px] font-sans text-[12px] text-ink dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]"
+          className="rounded-lg border border-line bg-surface px-2.5 py-[6px] font-sans text-[12px] text-ink"
         />
         <input
           type="text" value={text} onChange={(e) => setText(e.target.value)}
           placeholder="이날 있었던 일을 적어두세요 (예: 신규 소재 교체)"
           onKeyDown={(e) => { if (e.key === "Enter") onAdd() }}
-          className="min-w-[220px] flex-1 rounded-lg border border-line bg-surface px-2.5 py-[6px] font-sans text-[12px] text-ink dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]"
+          className="min-w-[220px] flex-1 rounded-lg border border-line bg-surface px-2.5 py-[6px] font-sans text-[12px] text-ink"
         />
         <button
           type="button" onClick={onAdd} disabled={saving || !text.trim()}

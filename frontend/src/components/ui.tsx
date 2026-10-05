@@ -11,7 +11,6 @@ export function Card({ className, children }: { className?: string; children: Re
     <div
       className={cn(
         "rounded-[20px] border border-line bg-surface px-5 py-[18px] shadow-[0_1px_2px_rgba(15,26,51,.04),0_8px_24px_rgba(15,26,51,.06)]",
-        "dark:border-[#243352] dark:bg-[#141E33]",
         className,
       )}
     >
@@ -164,7 +163,7 @@ export function KpiCards({
         return (
           <Card key={m.key} className="px-[22px] py-5">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[12.5px] font-medium text-ink-sub dark:text-[#9EACC9]">{m.label}</div>
+              <div className="text-[12.5px] font-medium text-ink-sub">{m.label}</div>
               <ChangeBadge value={m.value} prevValue={m.prevValue} />
             </div>
             <div className="mt-2.5 text-[26px] font-bold tracking-tight">
@@ -238,7 +237,7 @@ export function ChartToggleButton({ visible, onToggle }: { visible: boolean; onT
     <button
       type="button"
       onClick={onToggle}
-      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-surface px-2 py-[3px] text-[11px] font-bold text-ink-sub hover:border-primary hover:text-primary-dark dark:border-[#243352] dark:bg-[#141E33] dark:text-[#AEBBD6]"
+      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-surface px-2 py-[3px] text-[11px] font-bold text-ink-sub hover:border-primary hover:text-primary-dark dark:text-[#AEBBD6]"
     >
       <BarChart3 size={11} strokeWidth={2.5} />
       {visible ? "그래프 숨기기" : "그래프 만들기"}
@@ -267,11 +266,11 @@ export function EmptyState({ icon, title, desc, badge }: { icon: string; title: 
     <Card>
       <div className="flex flex-col items-center justify-center px-6 py-14 text-center text-ink-faint">
         <div className="mb-3.5 text-[32px] opacity-50">{icon}</div>
-        <div className="mb-1.5 text-[14px] font-extrabold text-ink-sub dark:text-[#9EACC9]">{title}</div>
+        <div className="mb-1.5 text-[14px] font-extrabold text-ink-sub">{title}</div>
         <div className="max-w-[420px] text-[12.5px] leading-relaxed">{desc}</div>
         {badge && (
           <div className="mt-3.5">
-            <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg px-2.5 py-1 text-[11px] font-bold text-ink-sub dark:border-[#243352] dark:bg-[#1C2B4A] dark:text-[#9EACC9]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg px-2.5 py-1 text-[11px] font-bold text-ink-sub dark:bg-[#1C2B4A]">
               {badge}
             </span>
           </div>

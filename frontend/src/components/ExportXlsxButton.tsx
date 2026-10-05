@@ -13,7 +13,7 @@ export function ExportXlsxButton({
     <button
       type="button"
       onClick={() => downloadXlsx(filename, sheets)}
-      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-[7px] font-sans text-[12.5px] font-bold text-ink hover:border-primary dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]"
+      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-[7px] font-sans text-[12.5px] font-bold text-ink hover:border-primary"
     >
       <Download size={13} strokeWidth={2.25} />
       엑셀 다운로드

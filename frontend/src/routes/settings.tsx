@@ -57,7 +57,7 @@ function AsaFxRateSetting() {
           value={rate}
           onChange={(e) => { setRate(e.target.value); setStatus("idle") }}
           placeholder="예: 1350.50"
-          className="w-[160px] rounded-lg border border-line bg-surface px-2.5 py-[7px] font-sans text-[12.5px] text-ink dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]"
+          className="w-[160px] rounded-lg border border-line bg-surface px-2.5 py-[7px] font-sans text-[12.5px] text-ink"
         />
         <span className="text-[11.5px] text-ink-faint">원 / 1달러</span>
         <button
@@ -127,7 +127,7 @@ function YoutubeSubscriberFallbackSetting() {
           value={count}
           onChange={(e) => { setCount(e.target.value); setStatus("idle") }}
           placeholder="예: 48200"
-          className="w-[160px] rounded-lg border border-line bg-surface px-2.5 py-[7px] font-sans text-[12.5px] text-ink dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]"
+          className="w-[160px] rounded-lg border border-line bg-surface px-2.5 py-[7px] font-sans text-[12.5px] text-ink"
         />
         <span className="text-[11.5px] text-ink-faint">명</span>
         <button
@@ -155,25 +155,25 @@ function SettingsPage() {
       <Card>
         <div className="text-[13px] font-semibold">필요한 인증 정보 목록</div>
         <div className="mt-3 text-[11.5px] leading-loose text-ink-faint">
-          <b className="text-ink dark:text-[#E9EFFC]">메타(Facebook)</b> — META_ACCESS_TOKEN, META_AD_ACCOUNT_ID
+          <b className="text-ink">메타(Facebook)</b> — META_ACCESS_TOKEN, META_AD_ACCOUNT_ID
           <br />
-          <b className="text-ink dark:text-[#E9EFFC]">Taboola</b> — TABOOLA_CLIENT_ID, TABOOLA_CLIENT_SECRET
+          <b className="text-ink">Taboola</b> — TABOOLA_CLIENT_ID, TABOOLA_CLIENT_SECRET
           <br />
-          <b className="text-ink dark:text-[#E9EFFC]">ASA</b> — Apple Search Ads API 인증서/키
+          <b className="text-ink">ASA</b> — Apple Search Ads API 인증서/키
           <br />
-          <b className="text-ink dark:text-[#E9EFFC]">Google Ads</b> — Developer Token, OAuth Client ID/Secret, Refresh Token, Customer ID
+          <b className="text-ink">Google Ads</b> — Developer Token, OAuth Client ID/Secret, Refresh Token, Customer ID
           <br />
-          <b className="text-ink dark:text-[#E9EFFC]">Criteo</b> — CRITEO_CLIENT_ID, CRITEO_CLIENT_SECRET
+          <b className="text-ink">Criteo</b> — CRITEO_CLIENT_ID, CRITEO_CLIENT_SECRET
           <br />
-          <b className="text-ink dark:text-[#E9EFFC]">리워드 5개 매체</b> — 각 매체별 로그인 정보 (Apps Script 스크립트 속성값과 동일)
+          <b className="text-ink">리워드 5개 매체</b> — 각 매체별 로그인 정보 (Apps Script 스크립트 속성값과 동일)
           <br />
-          <b className="text-ink dark:text-[#E9EFFC]">Appier · Inmobi</b> — 시크릿 불필요. 구글시트/
+          <b className="text-ink">Appier · Inmobi</b> — 시크릿 불필요. 구글시트/
           에어브릿지 자동 연동을 계속 시도했지만 문제가 반복돼, 각 탭 화면의 "엑셀 업로드"
           버튼으로 매체 콘솔에서 내려받은 리포트(.xlsx)를 직접 올리는 방식으로 바꿨다. 업로드한
           값은 서버(PVC)에 저장되어 다음에 다시 들어와도 그대로 보인다 — 다시 올리기 전까진
           마지막 업로드본이 유지된다.
           <br />
-          <b className="text-ink dark:text-[#E9EFFC]">CPI·DA MMP(에어브릿지) 퍼널</b> — 기본적으로 시크릿
+          <b className="text-ink">CPI·DA MMP(에어브릿지) 퍼널</b> — 기본적으로 시크릿
           불필요. 에어브릿지 쉐어링크는 구글시트 공유 권한과 무관한 공개 CSV 엔드포인트라 백엔드가
           바로 받아온다. 단 DA MMP 의 인모비 필터링 규칙 하나(MMP_INDEX 화이트리스트)만은 여전히
           구글시트를 읽으므로 GOOGLE_SHEETS_CLIENT_EMAIL, GOOGLE_SHEETS_PRIVATE_KEY(구글 서비스

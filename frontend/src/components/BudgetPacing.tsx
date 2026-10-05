@@ -57,7 +57,7 @@ export function BudgetPacing({ prefix, monthToDateSpend }: { prefix: string; mon
             type="number" min="0" step="1" inputMode="numeric" value={input}
             onChange={(e) => { setInput(e.target.value); setStatus("idle") }}
             placeholder="예: 30000000"
-            className="w-[160px] rounded-lg border border-line bg-surface px-2.5 py-[6px] font-sans text-[12px] text-ink dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]"
+            className="w-[160px] rounded-lg border border-line bg-surface px-2.5 py-[6px] font-sans text-[12px] text-ink"
           />
           <span className="text-[11.5px] text-ink-faint">원</span>
           <button

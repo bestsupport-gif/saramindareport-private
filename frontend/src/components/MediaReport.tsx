@@ -698,7 +698,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         const boxH = naturalSize ? Math.round(naturalSize.h * scale) : maxH
         return (
           <div
-            className="pointer-events-none fixed z-[999] rounded-[10px] border border-line bg-surface p-2 shadow-[0_12px_32px_rgba(0,0,0,.18)] dark:border-[#243352] dark:bg-[#141E33]"
+            className="pointer-events-none fixed z-[999] rounded-[10px] border border-line bg-surface p-2 shadow-[0_12px_32px_rgba(0,0,0,.18)]"
             style={{
               ...(useRight ? { right: Math.max(edge, vw - tooltip.x + TOOLTIP_PAD) } : { left: tooltip.x + TOOLTIP_PAD }),
               ...(useBottom ? { bottom: Math.max(edge, vh - tooltip.y + TOOLTIP_PAD) } : { top: tooltip.y + TOOLTIP_PAD }),

@@ -407,7 +407,7 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
               {disconnected.map((m) => (
                 <span
                   key={m.spec.label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-3 py-1.5 text-[12px] font-semibold text-ink-faint dark:border-[#243352] dark:bg-[#0C1424]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-3 py-1.5 text-[12px] font-semibold text-ink-faint"
                 >
                   <m.spec.icon size={13} strokeWidth={2} />
                   {m.spec.label}

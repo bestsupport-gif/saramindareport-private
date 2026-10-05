@@ -98,7 +98,7 @@ export function GlobalDateRangeControl() {
             key={p.label}
             type="button"
             onClick={() => { const [s, e] = p.range(); setRange(s, e) }}
-            className="cursor-pointer rounded-md border border-line bg-surface px-2 py-[3px] text-[11px] font-bold text-ink-sub hover:border-primary hover:text-primary-dark dark:border-[#243352] dark:bg-[#141E33] dark:text-[#AEBBD6]"
+            className="cursor-pointer rounded-md border border-line bg-surface px-2 py-[3px] text-[11px] font-bold text-ink-sub hover:border-primary hover:text-primary-dark dark:text-[#AEBBD6]"
           >
             {p.label}
           </button>
@@ -109,7 +109,7 @@ export function GlobalDateRangeControl() {
           type="button"
           onClick={() => setRange(null, null)}
           title="전체 기간으로"
-          className="inline-flex cursor-pointer items-center gap-0.5 rounded-md px-1.5 py-1 text-[11px] font-bold text-ink-faint hover:bg-bg hover:text-ink-sub dark:hover:bg-[#0C1424]"
+          className="inline-flex cursor-pointer items-center gap-0.5 rounded-md px-1.5 py-1 text-[11px] font-bold text-ink-faint hover:bg-bg hover:text-ink-sub"
         >
           <X size={11} strokeWidth={2.5} />전체
         </button>

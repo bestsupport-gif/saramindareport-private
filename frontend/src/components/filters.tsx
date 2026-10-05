@@ -6,7 +6,7 @@ import { fetchSavedViews, saveSavedViews } from "#/lib/api"
 import { type SavedView } from "#/lib/report"
 
 const dateInputCls =
-  "rounded-lg border border-line bg-surface px-2.5 py-[7px] font-sans text-[12.5px] text-ink dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]"
+  "rounded-lg border border-line bg-surface px-2.5 py-[7px] font-sans text-[12.5px] text-ink"
 
 export function DateRange({
   start, end, min, max, onChange,
@@ -46,7 +46,7 @@ export function Chips({
           className={cn(
             "cursor-pointer rounded-lg border px-3 py-1.5 font-sans text-[12px] font-bold transition-colors",
             excluded.has(it)
-              ? "border-line bg-bg text-ink-sub dark:border-[#243352] dark:bg-[#0C1424] dark:text-[#9EACC9]"
+              ? "border-line bg-bg text-ink-sub"
               : "border-primary-dark bg-primary-dark text-white",
           )}
         >
@@ -91,29 +91,29 @@ export function CampaignMultiSelect({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="min-w-[140px] cursor-pointer rounded-lg border border-line bg-surface px-3.5 py-[7px] text-left font-sans text-[12.5px] font-bold text-ink hover:border-primary dark:border-[#243352] dark:bg-[#141E33] dark:text-[#E9EFFC]"
+        className="min-w-[140px] cursor-pointer rounded-lg border border-line bg-surface px-3.5 py-[7px] text-left font-sans text-[12.5px] font-bold text-ink hover:border-primary"
       >
         {label}
       </button>
       {open && (
-        <div className="absolute left-0 top-[calc(100%+6px)] z-50 w-[min(280px,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-2.5 shadow-[0_16px_40px_rgba(0,0,0,.14)] dark:border-[#243352] dark:bg-[#141E33]">
+        <div className="absolute left-0 top-[calc(100%+6px)] z-50 w-[min(280px,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-2.5 shadow-[0_16px_40px_rgba(0,0,0,.14)]">
           <input
             type="text"
-            className="mb-2 w-full rounded-lg border border-line bg-bg px-2.5 py-1.5 font-sans text-[12px] text-ink dark:border-[#243352] dark:bg-[#0C1424] dark:text-[#E9EFFC]"
+            className="mb-2 w-full rounded-lg border border-line bg-bg px-2.5 py-1.5 font-sans text-[12px] text-ink"
             placeholder={`${dimLabel} 검색...`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <div className="mb-2 flex gap-1.5">
-            <button type="button" className="flex-1 cursor-pointer rounded-md border border-line bg-bg py-1 font-sans text-[11px] font-bold text-ink-sub dark:border-[#243352] dark:bg-[#0C1424]"
+            <button type="button" className="flex-1 cursor-pointer rounded-md border border-line bg-bg py-1 font-sans text-[11px] font-bold text-ink-sub"
               onClick={() => onChange(allCampaigns.slice())}>전체선택</button>
-            <button type="button" className="flex-1 cursor-pointer rounded-md border border-line bg-bg py-1 font-sans text-[11px] font-bold text-ink-sub dark:border-[#243352] dark:bg-[#0C1424]"
+            <button type="button" className="flex-1 cursor-pointer rounded-md border border-line bg-bg py-1 font-sans text-[11px] font-bold text-ink-sub"
               onClick={() => onChange([])}>전체해제</button>
           </div>
           <div className="flex max-h-[220px] flex-col gap-0.5 overflow-y-auto">
             {filtered.length ? (
               filtered.map((c) => (
-                <label key={c} className="flex cursor-pointer items-center gap-2 rounded-md p-1.5 text-[12px] hover:bg-bg dark:hover:bg-[#0C1424]">
+                <label key={c} className="flex cursor-pointer items-center gap-2 rounded-md p-1.5 text-[12px] hover:bg-bg">
                   <input
                     type="checkbox"
                     className="m-0"
@@ -207,7 +207,7 @@ export function SavedViews({
             <span
               key={`${v.name}-${i}`}
               onClick={() => onApply(v)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-bg px-2.5 py-[5px] text-[11.5px] font-semibold text-ink-sub hover:border-primary hover:text-primary-dark dark:border-[#243352] dark:bg-[#0C1424] dark:text-[#9EACC9]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-bg px-2.5 py-[5px] text-[11.5px] font-semibold text-ink-sub hover:border-primary hover:text-primary-dark"
             >
               {v.name}
               <span

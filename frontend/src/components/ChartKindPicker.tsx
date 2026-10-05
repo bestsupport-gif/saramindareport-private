@@ -14,7 +14,7 @@ const OPTIONS: { kind: ChartKind; label: string; Icon: typeof BarChart3 }[] = [
 
 export function ChartKindPicker({ value, onChange }: { value: ChartKind; onChange: (k: ChartKind) => void }) {
   return (
-    <div className="inline-flex items-center gap-0.5 rounded-md border border-line bg-surface p-0.5 dark:border-[#243352] dark:bg-[#141E33]">
+    <div className="inline-flex items-center gap-0.5 rounded-md border border-line bg-surface p-0.5">
       {OPTIONS.map(({ kind, label, Icon }) => (
         <button
           key={kind}
@@ -25,7 +25,7 @@ export function ChartKindPicker({ value, onChange }: { value: ChartKind; onChang
             "inline-flex cursor-pointer items-center justify-center rounded px-1.5 py-1 transition-colors",
             value === kind
               ? "bg-primary text-white"
-              : "text-ink-faint hover:bg-bg hover:text-ink-sub dark:hover:bg-[#0C1424]",
+              : "text-ink-faint hover:bg-bg hover:text-ink-sub",
           )}
         >
           <Icon size={13} strokeWidth={2.25} />

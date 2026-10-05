@@ -36,7 +36,7 @@ export function SpikeBadge({
       </span>
       {pos && createPortal(
         <div
-          className="pointer-events-none fixed z-[999] max-w-[240px] rounded-lg border border-line bg-surface px-3 py-2 text-[11.5px] leading-snug shadow-[0_8px_24px_rgba(0,0,0,.18)] dark:border-[#243352] dark:bg-[#141E33]"
+          className="pointer-events-none fixed z-[999] max-w-[240px] rounded-lg border border-line bg-surface px-3 py-2 text-[11.5px] leading-snug shadow-[0_8px_24px_rgba(0,0,0,.18)]"
           style={{ left: pos.x + 14, top: pos.y + 14 }}
         >
           <div className="font-bold text-bad">전일 대비 {pctText} 변동</div>

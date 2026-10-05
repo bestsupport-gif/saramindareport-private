@@ -482,7 +482,7 @@ function SummaryPage() {
           sort={mediaSort}
           onSort={toggleSort}
           rowKey={(r) => String(r.label)}
-          rowClassName={(r) => ((r as Record<string, any>).isSubtotal ? "bg-bg dark:bg-[#0C1424]" : undefined)}
+          rowClassName={(r) => ((r as Record<string, any>).isSubtotal ? "bg-bg" : undefined)}
         />
       </Card>
 
@@ -496,7 +496,7 @@ function SummaryPage() {
               {disconnectedMedia.map((m) => (
                 <span
                   key={m.label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-3 py-1.5 text-[12px] font-semibold text-ink-faint dark:border-[#243352] dark:bg-[#0C1424]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-3 py-1.5 text-[12px] font-semibold text-ink-faint"
                 >
                   <m.icon size={13} strokeWidth={2} />
                   {m.label}

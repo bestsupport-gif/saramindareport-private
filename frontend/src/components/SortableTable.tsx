@@ -37,8 +37,8 @@ export function SortableTable<T extends Record<string, any>>({
                   key={c.key}
                   onClick={c.sortable !== false && onSort ? () => onSort(c.key) : undefined}
                   className={cn(
-                    "whitespace-nowrap border-b border-line px-2.5 py-2 text-center text-[11px] font-semibold uppercase tracking-wide text-ink-faint dark:border-[#243352]",
-                    i === 0 && "sticky left-0 z-10 bg-surface pl-5 dark:bg-[#141E33]",
+                    "whitespace-nowrap border-b border-line px-2.5 py-2 text-center text-[11px] font-semibold uppercase tracking-wide text-ink-faint",
+                    i === 0 && "sticky left-0 z-10 bg-surface pl-5",
                     c.sortable !== false && onSort && "cursor-pointer select-none hover:text-primary-dark",
                   )}
                 >
@@ -56,10 +56,10 @@ export function SortableTable<T extends Record<string, any>>({
                 <td
                   key={c.key}
                   className={cn(
-                    "whitespace-nowrap border-b border-line px-2.5 py-2 text-center group-hover:bg-bg dark:border-[#243352] dark:group-hover:bg-[#0C1424]",
+                    "whitespace-nowrap border-b border-line px-2.5 py-2 text-center group-hover:bg-bg",
                     // 첫 컬럼은 이 표 전체에서 항상 날짜/캠페인명/소재명/그룹명 같은
                     // 식별자다 — 숫자 지표 컬럼과 구분되게 볼드로 준다.
-                    i === 0 && "sticky left-0 z-[5] bg-surface pl-5 font-bold dark:bg-[#141E33]",
+                    i === 0 && "sticky left-0 z-[5] bg-surface pl-5 font-bold",
                   )}
                 >
                   {c.render ? c.render(row) : String(row[c.key] ?? "—")}
