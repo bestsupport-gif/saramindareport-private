@@ -127,7 +127,7 @@ export function GoalProgress({
         </span>
       </div>
       <div className="relative mt-3 h-[8px] overflow-visible rounded-full bg-bg dark:bg-[#1C2B4A]">
-        <div className={`h-full rounded-full ${barColor}`} style={{ width: `${fillPct}%` }} />
+        <div className={`h-full rounded-full transition-[width] duration-700 ease-out ${barColor}`} style={{ width: `${fillPct}%` }} />
         <div
           className="absolute top-1/2 h-[14px] w-[2px] -translate-y-1/2 bg-ink dark:bg-ink-faint"
           style={{ left: `${markerPct}%` }}

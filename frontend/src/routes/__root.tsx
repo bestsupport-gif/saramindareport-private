@@ -128,7 +128,7 @@ function RootComponent() {
                   key={it.to}
                   to={it.to}
                   className={cn(
-                    "flex select-none items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-[14px] font-medium text-[#374151] hover:bg-bg hover:text-primary-dark",
+                    "flex select-none items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-[14px] font-medium text-[#374151] transition-colors duration-150 hover:bg-bg hover:text-primary-dark",
                     // 접었을 때(74px)는 더 이상 아이콘이 없어 보여줄 게 없어지므로
                     // 라벨을 숨기는 대신 작게 줄여서 줄바꿈 허용 — 완전히 비는
                     // 버튼보다는 낫다.

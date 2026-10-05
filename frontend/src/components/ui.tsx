@@ -1,10 +1,43 @@
 // 카드/KPI/빈상태 등 화면 공통 조각
-import { useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import {
   BarChart3, ChevronRight, TrendingDown, TrendingUp,
 } from "lucide-react"
 import { cn } from "#/lib/utils"
 import { fmt, pctChange, type MetricDef } from "#/lib/report"
+
+// KPI 카드 숫자가 바뀔 때(기간 변경, 데이터 로드 완료) 바로 툭 바뀌는 대신
+// 짧게 세어 올라가는 느낌을 준다. prefers-reduced-motion 이면 애니메이션 없이
+// 바로 최종값을 보여준다(접근성 — 움직임에 민감한 사용자 배려).
+function useCountUp(target: number, durationMs = 500): number {
+  const [value, setValue] = useState(target)
+  const prevRef = useRef(target)
+  useEffect(() => {
+    const prefersReduced = typeof window !== "undefined"
+      && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    if (prefersReduced || !Number.isFinite(target)) {
+      setValue(target)
+      prevRef.current = target
+      return
+    }
+    const from = prevRef.current
+    const to = target
+    if (from === to) return
+    const start = performance.now()
+    let raf = 0
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / durationMs)
+      const eased = 1 - (1 - t) * (1 - t) // ease-out
+      setValue(from + (to - from) * eased)
+      if (t < 1) raf = requestAnimationFrame(tick)
+      else prevRef.current = to
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, durationMs])
+  return value
+}
 
 // "그룹별 목적 성과" 표의 "목적 지표" 컬럼 — 그룹마다 이름에 담긴 키워드로
 // 자동으로 바뀌는 지표(MMP 설치수/지원수/클릭수 등)라 일반 텍스트보다 값임을
@@ -121,6 +154,15 @@ export interface KpiCardSpec {
   lowerIsBetter?: boolean
 }
 
+// KPI 카드 숫자 — 값이 유효할 때만 세어 올라가고, 없으면("—") 애니메이션
+// 없이 그대로 보여준다(존재하지 않는 값을 0에서 세어 올라가듯 보이면 혼란).
+function AnimatedValue({ value, format }: { value: number | null | undefined; format: (v: number) => string }) {
+  const finite = typeof value === "number" && Number.isFinite(value)
+  const animated = useCountUp(finite ? value : 0)
+  if (!finite) return <>{format(value as number)}</>
+  return <>{format(animated)}</>
+}
+
 function fmtCardValue(v: number, decimals = 0) {
   if (v == null || isNaN(v)) return "—"
   return v.toLocaleString("ko-KR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
@@ -163,7 +205,7 @@ export function KpiCards({
             />
             <div className="text-[13px] font-medium text-ink-sub">{m.label}</div>
             <div className="mt-1.5 text-[32px] font-bold leading-none tracking-[-0.03em]">
-              {cards ? fmtCardValue(m.value, m.decimals) : fmt(m.value)}
+              <AnimatedValue value={m.value} format={(v) => (cards ? fmtCardValue(v, m.decimals) : fmt(v))} />
               <span className="ml-1 text-[15px] font-medium text-ink-faint">{m.unit || ""}</span>
             </div>
             {m.prevValue != null ? (
@@ -188,7 +230,7 @@ export function KpiCards({
             <ChangeBadge value={m.value} prevValue={m.prevValue} lowerIsBetter={m.lowerIsBetter} />
           </div>
           <div className="mt-2.5 text-[32px] font-bold leading-none tracking-[-0.03em]">
-            {cards ? fmtCardValue(m.value, m.decimals) : fmt(m.value)}
+            <AnimatedValue value={m.value} format={(v) => (cards ? fmtCardValue(v, m.decimals) : fmt(v))} />
             <span className="ml-1 text-[15px] font-medium text-ink-faint">{m.unit || ""}</span>
           </div>
         </Card>

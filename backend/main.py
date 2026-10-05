@@ -332,7 +332,7 @@ def health():
     # BUILD_MARKER: 배포가 최신 커밋을 반영했는지 확인하는 용도. 커밋할 때마다
     # 사람이 직접 바꾼다(자동 계산 아님 — 이미지에 .git 이 없을 수도 있어서
     # 커밋 SHA 를 신뢰 못 함). 이 값이 바뀌어 보이면 배포가 이 커밋까지 온 것.
-    return {"status": "ok", "build": "2026-10-05-design-tokens-v35"}
+    return {"status": "ok", "build": "2026-10-05-design-tokens-v36"}
 
 
 def _read(source: str):

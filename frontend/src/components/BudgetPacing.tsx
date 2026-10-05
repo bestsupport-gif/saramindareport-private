@@ -107,7 +107,7 @@ export function BudgetPacing({ prefix, monthToDateSpend }: { prefix: string; mon
       {/* 날짜 경과율(expectedPct) 위치에 마커를 둬서 "지금쯤 이 정도 썼어야 정상"
           기준선을 보여준다 — 소진 막대가 마커를 넘어서면 과속 소진이 한눈에 보인다. */}
       <div className="relative mt-3 h-[8px] overflow-visible rounded-full bg-bg dark:bg-[#1C2B4A]">
-        <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(100, usedPct)}%` }} />
+        <div className={`h-full rounded-full transition-[width] duration-700 ease-out ${barColor}`} style={{ width: `${Math.min(100, usedPct)}%` }} />
         <div
           className="absolute top-1/2 h-[14px] w-[2px] -translate-y-1/2 bg-ink dark:bg-ink-faint"
           style={{ left: `${Math.min(100, expectedPct)}%` }}
