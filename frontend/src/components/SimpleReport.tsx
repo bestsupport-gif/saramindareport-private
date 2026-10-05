@@ -1,7 +1,6 @@
 // Reward / RTB House / 유튜브 동영상(버즈빌 CPY) / ASA / Criteo / Google Ads 공용 리포트
 // — 기존 setupReward / setupRtbh / setupYoutubeVideo / setupCampaignReport 로직 이식
 import { useEffect, useMemo, useState } from "react"
-import { Zap } from "lucide-react"
 import { fetchReport, type ReportRow, type ReportSource } from "#/lib/api"
 import {
   MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmt, fmtMetric, getPreviousPeriod, loadSavedState, persistState,
@@ -17,6 +16,7 @@ import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
 import { ChartByKind } from "#/components/ChartByKind"
+import { SpikeBadge } from "#/components/SpikeBadge"
 import { ChartKindPicker, type ChartKind } from "#/components/ChartKindPicker"
 import { GroupSelectButtons } from "#/components/GroupSelectButtons"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
@@ -407,10 +407,9 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
     label: m.label,
     render: (row) =>
       m.key === spendLikeKey && row._spike ? (
-        <span className="inline-flex items-center gap-1 rounded-md bg-[#FDEDED] px-1.5 py-0.5 font-bold text-bad dark:bg-[#3A1F24]" title="전일 대비 50% 이상 변동">
+        <SpikeBadge pct={row._spikePct} prevValue={row._spikePrev} curValue={row[m.key]} unit={m.unit} decimals={m.decimals}>
           {fmtMetric(row[m.key], m)}
-          <Zap size={11} strokeWidth={2.5} />
-        </span>
+        </SpikeBadge>
       ) : (
         fmtMetric(row[m.key], m)
       ),
@@ -473,7 +472,8 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           if (i === 0) return { ...row, _spike: false }
           const prev = Number((list[i - 1] as Record<string, any>)[spendLikeKey]) || 0
           const cur = Number((row as Record<string, any>)[spendLikeKey]) || 0
-          return { ...row, _spike: prev > 0 && Math.abs(cur - prev) / prev >= 0.5 }
+          const pct = prev > 0 ? (cur - prev) / prev : 0
+          return { ...row, _spike: prev > 0 && Math.abs(pct) >= 0.5, _spikePct: pct, _spikePrev: prev }
         })
       : list
     return sortList(flagged, dailySort)
