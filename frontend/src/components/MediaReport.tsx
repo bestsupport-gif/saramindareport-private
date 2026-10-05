@@ -527,8 +527,12 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         cards={kpiCards ? kpiCards(totals, prevTotals) : undefined}
       />
 
-      {goal && <GoalProgress prefix={prefix} label={goal.label} unit={goal.unit} current={goal.currentValue(totals)} lowerIsBetter={goal.lowerIsBetter} />}
-      {budget && <BudgetPacing prefix={prefix} monthToDateSpend={monthToDateSpend} />}
+      {(goal || budget) && (
+        <div className="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {goal && <GoalProgress prefix={prefix} label={goal.label} unit={goal.unit} current={goal.currentValue(totals)} lowerIsBetter={goal.lowerIsBetter} />}
+          {budget && <BudgetPacing prefix={prefix} monthToDateSpend={monthToDateSpend} />}
+        </div>
+      )}
       {notes && <DailyNotes prefix={prefix} />}
 
       <CollapsibleSection

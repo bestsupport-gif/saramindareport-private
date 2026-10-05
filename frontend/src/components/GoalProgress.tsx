@@ -48,7 +48,7 @@ export function GoalProgress({
   // — 모든 탭에 강제로 배너를 띄우면 소음이 된다.
   if (target == null && !editing) {
     return (
-      <div className="mb-5 flex items-center gap-2 text-[11.5px] text-ink-faint">
+      <div className="flex items-center gap-2 text-[11.5px] text-ink-faint">
         <Target size={13} strokeWidth={2} />
         <button type="button" onClick={() => setEditing(true)} className="cursor-pointer underline decoration-dotted hover:text-ink">
           목표 {label} 설정하기
@@ -59,7 +59,7 @@ export function GoalProgress({
 
   if (editing) {
     return (
-      <Card className="mb-5 px-4 py-3">
+      <Card className="px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-ink"><Target size={13} strokeWidth={2.5} />목표 {label}</span>
           <input
@@ -91,25 +91,53 @@ export function GoalProgress({
   const good = achieved >= 100
   const barColor = good ? "bg-good" : achieved >= 80 ? "bg-[#E8A33D]" : "bg-bad"
 
+  // 목표 대비 현재 값이 실제로 몇 % 낮은지/높은지(방향 그대로) — 좋음/나쁨
+  // 색상은 good(=lowerIsBetter 반영)으로 따로 판정하고, 이 문구는 그냥
+  // "숫자가 어느 쪽으로 몇 % 벗어났는지"만 말한다.
+  const diffPct = ((current - target) / target) * 100
+  const diffDir = diffPct >= 0 ? "높음" : "낮음"
+
+  const scaleMax = Math.max(target, current) * 1.3
+  const markerPct = scaleMax > 0 ? Math.min(100, (target / scaleMax) * 100) : 0
+  const fillPct = scaleMax > 0 ? Math.max(0, Math.min(100, (current / scaleMax) * 100)) : 0
+  const fmtAxis = (n: number) => n.toLocaleString("ko-KR", { maximumFractionDigits: 0 })
+
   return (
-    <Card className="mb-5 px-4 py-3">
+    <Card className="px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-[12px] font-bold text-ink">
           <Target size={13} strokeWidth={2.5} />
-          목표 {label} 달성률
+          목표 {label} 달성
         </div>
         <button type="button" onClick={() => setEditing(true)} className="cursor-pointer text-[11px] text-ink-faint underline decoration-dotted hover:text-ink">
           목표값 수정
         </button>
       </div>
-      <div className="mt-2 flex items-center gap-3">
-        <div className="h-[8px] flex-1 overflow-hidden rounded-full bg-bg dark:bg-[#1C2B4A]">
-          <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(100, achieved)}%` }} />
-        </div>
-        <span className={`shrink-0 text-[13px] font-bold ${good ? "text-good" : "text-ink"}`}>{achieved.toFixed(0)}%</span>
+      <div className="mt-2 flex flex-wrap items-baseline gap-2">
+        <span className="text-[26px] font-bold leading-none tracking-[-0.03em] text-ink">
+          {current.toLocaleString("ko-KR", { maximumFractionDigits: 2 })}{unit}
+        </span>
+        <span className="text-[12px] text-ink-faint">/ 목표 {target.toLocaleString("ko-KR")}{unit}</span>
+        <span
+          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${
+            good ? "bg-good-bg text-good-text" : "bg-[#FDECEC] text-[#DC2626] dark:bg-[#3A1414] dark:text-[#F87171]"
+          }`}
+        >
+          목표보다 {Math.abs(diffPct).toFixed(1)}% {diffDir}
+        </span>
       </div>
-      <div className="mt-1.5 text-[11px] text-ink-faint">
-        목표 {target.toLocaleString("ko-KR")}{unit} · 현재 {current.toLocaleString("ko-KR", { maximumFractionDigits: 2 })}{unit}
+      <div className="relative mt-3 h-[8px] overflow-visible rounded-full bg-bg dark:bg-[#1C2B4A]">
+        <div className={`h-full rounded-full ${barColor}`} style={{ width: `${fillPct}%` }} />
+        <div
+          className="absolute top-1/2 h-[14px] w-[2px] -translate-y-1/2 bg-ink dark:bg-ink-faint"
+          style={{ left: `${markerPct}%` }}
+          title={`목표 ${target.toLocaleString("ko-KR")}${unit}`}
+        />
+      </div>
+      <div className="mt-1 flex justify-between text-[10.5px] text-ink-faint">
+        <span>0{unit}</span>
+        <span>목표 {target.toLocaleString("ko-KR")}{unit}</span>
+        <span>{fmtAxis(scaleMax)}{unit}</span>
       </div>
     </Card>
   )

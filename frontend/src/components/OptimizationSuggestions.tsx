@@ -16,7 +16,6 @@
 // 평균 자체를 왜곡하는 것을 피하기 위함이다. 개선 효과도 같은 방식으로
 // 계산한다: 그 항목을 뺀 "나머지 항목들만의" 지출 합계 ÷ 전환 합계.
 import type { ReactNode } from "react"
-import { TrendingDown } from "lucide-react"
 import { Card } from "#/components/ui"
 
 export interface OptimizationItem {
@@ -51,7 +50,7 @@ export function OptimizationSuggestions({
     const spendShare = totalSpend > 0 ? (top.spend / totalSpend) * 100 : 0
     return (
       <OptimizationCard>
-        <div className="text-[12.5px] leading-relaxed text-[#443569] dark:text-[#D8CDF2]">
+        <div className="text-[12.5px] leading-relaxed text-ink-sub">
           {items.length < 2 ? (
             <>현재 단일 항목으로만 집행 중입니다. <b>{top.label}</b>에 전체 광고비가 집중돼 있으니, 기간을 넓혀 추이를 보면서 {conversionLabel} 전환 효율(CPI) 변화를 지속 모니터링하는 것을 권장드립니다.</>
           ) : (
@@ -88,7 +87,7 @@ export function OptimizationSuggestions({
     const spendShare = (top.spend / totalSpend) * 100
     return (
       <OptimizationCard>
-        <div className="text-[12.5px] leading-relaxed text-[#443569] dark:text-[#D8CDF2]">
+        <div className="text-[12.5px] leading-relaxed text-ink-sub">
           지출 비중이 가장 큰 <b>{top.label}</b>(전체 광고비의 <b>{spendShare.toFixed(1)}%</b>)은 아직 {conversionLabel} 전환이 집계되지 않았습니다.
           전환 연동 상태를 먼저 점검해보시는 것을 권장드립니다.
         </div>
@@ -106,7 +105,7 @@ export function OptimizationSuggestions({
           const strong = f.cpiAboveAvgPct >= 30
           const mild = f.cpiAboveAvgPct >= 10 && f.cpiAboveAvgPct < 30
           return (
-            <div key={f.key} className="text-[12.5px] leading-relaxed text-[#443569] dark:text-[#D8CDF2]">
+            <div key={f.key} className="text-[12.5px] leading-relaxed text-ink-sub">
               {strong && (
                 <>
                   <b>{f.label}</b>은(는) 전체 광고비의 <b>{f.spendShare.toFixed(1)}%</b>를 차지하면서 {conversionLabel} 기준 CPI가
@@ -137,12 +136,11 @@ export function OptimizationSuggestions({
 
 function OptimizationCard({ children }: { children: ReactNode }) {
   return (
-    <Card className="mb-5 border-[#D9CFF5] bg-gradient-to-br from-[#F5F2FD] to-[#ECE4FA] px-5 py-4 dark:border-[#3B2F62] dark:from-[#211A3A] dark:to-[#271F44]">
-      <div className="mb-2 flex items-center gap-1.5 text-[12.5px] font-bold text-[#5B3FA8] dark:text-[#C9B8F0]">
-        <TrendingDown size={15} strokeWidth={2.5} />
+    <Card className="mb-5 flex flex-wrap items-start gap-x-3 gap-y-2 px-5 py-4">
+      <span className="inline-flex shrink-0 items-center rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold text-white dark:bg-primary">
         최적화 제안
-      </div>
-      {children}
+      </span>
+      <div className="min-w-0 flex-1">{children}</div>
     </Card>
   )
 }

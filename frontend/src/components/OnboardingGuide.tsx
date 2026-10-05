@@ -8,7 +8,8 @@
 // 새 탭에서까지 묻혀버리는 문제가 있었다.
 import { useEffect, useState } from "react"
 import { useLocation } from "@tanstack/react-router"
-import { Sparkles, X } from "lucide-react"
+import { X } from "lucide-react"
+import { cn } from "#/lib/utils"
 
 const STORAGE_KEY = "onboardingDismissedTabs"
 
@@ -30,31 +31,41 @@ export function OnboardingGuide() {
     setDismissedTabs(loadDismissedTabs())
   }, [])
 
+  const [closing, setClosing] = useState(false)
+
   const dismiss = () => {
-    setDismissedTabs((prev) => {
-      const next = new Set(prev)
-      next.add(pathname)
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]))
-      } catch { /* 용량 초과 등 — 무시 */ }
-      return next
-    })
+    // 바로 사라지면 눈에 거슬려서 짧게 페이드아웃한 뒤 실제로 치운다.
+    setClosing(true)
+    setTimeout(() => {
+      setDismissedTabs((prev) => {
+        const next = new Set(prev)
+        next.add(pathname)
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]))
+        } catch { /* 용량 초과 등 — 무시 */ }
+        return next
+      })
+    }, 200)
   }
 
   if (!dismissedTabs || dismissedTabs.has(pathname)) return null
 
   return (
-    <div className="mb-4 flex items-center gap-3 rounded-[14px] bg-gradient-to-r from-[#6C5CE7] to-[#8B7CF6] px-4 py-3 text-white shadow-[0_4px_16px_rgba(108,92,231,.25)]">
-      <Sparkles size={18} strokeWidth={2} className="shrink-0" />
-      <div className="min-w-0 flex-1 text-[12.5px] font-semibold leading-snug">
-        처음 오셨나요?
-        <span className="font-normal opacity-90"> ① 아래에서 조회 기간을 선택하고 ② 왼쪽 사이드바의 "지금 갱신"을 눌러 최신 데이터를 가져오세요.</span>
+    <div
+      className={cn(
+        "mb-4 flex items-center gap-3 rounded-[14px] bg-primary-tint px-4 py-3 text-primary transition-all duration-200",
+        closing && "-translate-y-1 opacity-0",
+      )}
+    >
+      <div className="min-w-0 flex-1 text-[12.5px] leading-snug">
+        <span className="font-bold">처음 오셨나요?</span>
+        {" "}① 조회 기간을 선택하고 ② 왼쪽의 "지금 갱신"을 눌러 최신 데이터를 가져오세요.
       </div>
       <button
         type="button"
         onClick={dismiss}
         title="이 탭에서 다시 보지 않기"
-        className="flex shrink-0 cursor-pointer items-center justify-center rounded-full p-1 hover:bg-white/20"
+        className="flex shrink-0 cursor-pointer items-center justify-center rounded-full p-1 hover:bg-primary/10"
       >
         <X size={15} strokeWidth={2.5} />
       </button>

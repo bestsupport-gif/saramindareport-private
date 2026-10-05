@@ -39,7 +39,7 @@ export function BudgetPacing({ prefix, monthToDateSpend }: { prefix: string; mon
 
   if (budget == null && !editing) {
     return (
-      <div className="mb-5 flex items-center gap-2 text-[11.5px] text-ink-faint">
+      <div className="flex items-center gap-2 text-[11.5px] text-ink-faint">
         <Wallet size={13} strokeWidth={2} />
         <button type="button" onClick={() => setEditing(true)} className="cursor-pointer underline decoration-dotted hover:text-ink">
           이번 달 예산 설정하기
@@ -50,7 +50,7 @@ export function BudgetPacing({ prefix, monthToDateSpend }: { prefix: string; mon
 
   if (editing) {
     return (
-      <Card className="mb-5 px-4 py-3">
+      <Card className="px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-ink"><Wallet size={13} strokeWidth={2.5} />이번 달 예산</span>
           <input
@@ -85,9 +85,10 @@ export function BudgetPacing({ prefix, monthToDateSpend }: { prefix: string; mon
   const projectedSpend = dayOfMonth > 0 ? (monthToDateSpend / dayOfMonth) * daysInMonth : 0
   const overPace = usedPct > expectedPct + 10 // 날짜 경과율보다 10%p 이상 앞서 쓰면 과속 소진으로 본다
   const barColor = usedPct > 100 ? "bg-bad" : overPace ? "bg-[#E8A33D]" : "bg-good"
+  const budgetOfProjectedPct = budget > 0 ? (projectedSpend / budget) * 100 : 0
 
   return (
-    <Card className="mb-5 px-4 py-3">
+    <Card className="px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-[12px] font-bold text-ink">
           <Wallet size={13} strokeWidth={2.5} />
@@ -97,16 +98,31 @@ export function BudgetPacing({ prefix, monthToDateSpend }: { prefix: string; mon
           예산 수정
         </button>
       </div>
-      <div className="mt-2 flex items-center gap-3">
-        <div className="h-[8px] flex-1 overflow-hidden rounded-full bg-bg dark:bg-[#1C2B4A]">
-          <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(100, usedPct)}%` }} />
-        </div>
-        <span className="shrink-0 text-[13px] font-bold text-ink">{usedPct.toFixed(0)}%</span>
+      <div className="mt-2 flex flex-wrap items-baseline gap-2">
+        <span className="text-[26px] font-bold leading-none tracking-[-0.03em] text-ink">{usedPct.toFixed(0)}%</span>
+        <span className="text-[12px] text-ink-faint">
+          {monthToDateSpend.toLocaleString("ko-KR")}원 / {budget.toLocaleString("ko-KR")}원 · {dayOfMonth}/{daysInMonth}일 경과
+        </span>
+      </div>
+      {/* 날짜 경과율(expectedPct) 위치에 마커를 둬서 "지금쯤 이 정도 썼어야 정상"
+          기준선을 보여준다 — 소진 막대가 마커를 넘어서면 과속 소진이 한눈에 보인다. */}
+      <div className="relative mt-3 h-[8px] overflow-visible rounded-full bg-bg dark:bg-[#1C2B4A]">
+        <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(100, usedPct)}%` }} />
+        <div
+          className="absolute top-1/2 h-[14px] w-[2px] -translate-y-1/2 bg-ink dark:bg-ink-faint"
+          style={{ left: `${Math.min(100, expectedPct)}%` }}
+          title={`날짜 경과율 ${expectedPct.toFixed(0)}%`}
+        />
+      </div>
+      <div className="mt-1 flex justify-between text-[10.5px] text-ink-faint">
+        <span>0원</span>
+        <span>경과 기준 {Math.round((expectedPct / 100) * budget).toLocaleString("ko-KR")}원</span>
+        <span>{budget.toLocaleString("ko-KR")}원</span>
       </div>
       <div className="mt-1.5 text-[11px] text-ink-faint">
-        {monthToDateSpend.toLocaleString("ko-KR")}원 / {budget.toLocaleString("ko-KR")}원 소진 ({dayOfMonth}/{daysInMonth}일 경과) · 이 속도면 월말 예상 지출{" "}
+        이 속도면 월말 예상 지출{" "}
         <b className={projectedSpend > budget ? "text-bad" : "text-ink"}>{Math.round(projectedSpend).toLocaleString("ko-KR")}원</b>
-        {projectedSpend > budget && " — 예산 초과 예상"}
+        {" "}(예산의 {budgetOfProjectedPct.toFixed(0)}%){projectedSpend > budget && " — 예산 초과 예상"}
       </div>
     </Card>
   )

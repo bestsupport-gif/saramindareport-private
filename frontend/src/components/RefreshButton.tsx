@@ -138,9 +138,11 @@ export function RefreshButton({ className }: { className?: string }) {
           disabled={disabled}
           title="매체 API 에서 데이터를 다시 가져옵니다 (몇 분 걸립니다)"
           className={cn(
-            "flex h-[34px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-line bg-surface font-sans text-[12px] font-semibold text-ink-sub hover:border-transparent hover:bg-primary-tint hover:text-primary-dark",
+            // 라이트모드는 목업대로 진한 잉크색 버튼, 다크모드는 배경(#0c1424)과
+            // 거의 같은 색이라 묻히므로 primary 파랑으로 대신 대비를 준다.
+            "flex h-[34px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-ink font-sans text-[12px] font-semibold text-white hover:brightness-110 dark:bg-primary",
             disabled && "cursor-default opacity-50",
-            phase === "failed" && "text-bad",
+            phase === "failed" && "bg-bad",
           )}
         >
           <RefreshCw size={13} strokeWidth={2.25} className={phase === "running" ? "animate-spin" : undefined} />
