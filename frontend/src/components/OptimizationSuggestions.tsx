@@ -30,10 +30,13 @@ function fmtWon(n: number): string {
 }
 
 export function OptimizationSuggestions({
-  items, conversionLabel = "전환",
+  items, conversionLabel = "전환", variant = "paragraph",
 }: {
   items: OptimizationItem[]
   conversionLabel?: string
+  /* "cards" — Summary 전용. 상위 2개 항목을 "CPI 평균 대비 ±X%" 색상 배지가
+     붙은 카드로 나란히 보여준다(목업 확인). 그 외 탭은 전부 기존 문단형. */
+  variant?: "paragraph" | "cards"
 }) {
   const totalSpend = items.reduce((s, it) => s + (it.spend || 0), 0)
   // 계산할 숫자 자체가 없으면(지출이 전혀 없음) 배너를 안 그린다 — 이건
@@ -96,6 +99,35 @@ export function OptimizationSuggestions({
   }
 
   const flagged = candidates.slice(0, 3)
+
+  if (variant === "cards") {
+    return (
+      <OptimizationCard>
+        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+          {flagged.slice(0, 2).map((f) => {
+            const good = f.cpiAboveAvgPct < 0
+            return (
+              <div key={f.key} className="rounded-xl border border-line px-4 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13px] font-bold text-ink">{f.label}</span>
+                  <span
+                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                      good ? "bg-good-bg text-good-text" : "bg-[#FDECEC] text-[#DC2626] dark:bg-[#3A1414] dark:text-[#F87171]"
+                    }`}
+                  >
+                    CPI 평균 대비 {f.cpiAboveAvgPct >= 0 ? "+" : ""}{f.cpiAboveAvgPct.toFixed(0)}%
+                  </span>
+                </div>
+                <div className="mt-1 text-[12px] text-ink-sub">
+                  지출 비중 <b>{f.spendShare.toFixed(1)}%</b> · CPI <b>{fmtWon(f.cpi)}원</b>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </OptimizationCard>
+    )
+  }
 
   return (
     <OptimizationCard>

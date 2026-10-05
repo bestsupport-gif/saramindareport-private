@@ -32,11 +32,16 @@ const CPI_MEDIA: GroupMediaSpec[] = [
 // 설치 합계 / 지원완료 합계. ASA=달러라 원래 지출을 안 더했지만, 매체별
 // 요약 표처럼 환율 환산액으로는 더할 수 있어 "원화로 총 얼마 썼는지"
 // 카드를 보여준다 — blendSpend(표의 지출 열용) 와는 별개다.
-const kpiCards = (totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] => [
-  { key: "spendWon", label: "지출 합계", value: totals.spendWon, unit: "원", prevValue: prevTotals?.spendWon },
-  { key: "install", label: "설치 합계", value: totals.install, unit: "건", prevValue: prevTotals?.install },
-  { key: "applyCompleted", label: "지원완료 합계", value: totals.applyCompleted, unit: "건", prevValue: prevTotals?.applyCompleted },
-]
+const kpiCards = (totals: Record<string, number>, prevTotals: Record<string, number> | null): KpiCardSpec[] => {
+  const cpe = totals.totalOpens ? totals.spendWon / totals.totalOpens : 0
+  const prevCpe = prevTotals?.totalOpens ? prevTotals.spendWon / prevTotals.totalOpens : null
+  return [
+    { key: "spendWon", label: "지출 합계", value: totals.spendWon, unit: "원", prevValue: prevTotals?.spendWon },
+    { key: "install", label: "설치 합계", value: totals.install, unit: "건", prevValue: prevTotals?.install },
+    { key: "applyCompleted", label: "지원완료 합계", value: totals.applyCompleted, unit: "건", prevValue: prevTotals?.applyCompleted },
+    { key: "cpe", label: "CPE", value: cpe, unit: "원", prevValue: prevCpe },
+  ]
+}
 
 export const Route = createFileRoute("/cpi-total")({
   component: () => (

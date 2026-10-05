@@ -101,7 +101,7 @@ export function BudgetPacing({ prefix, monthToDateSpend }: { prefix: string; mon
       <div className="mt-2 flex flex-wrap items-baseline gap-2">
         <span className="text-[26px] font-bold leading-none tracking-[-0.03em] text-ink">{usedPct.toFixed(0)}%</span>
         <span className="text-[12px] text-ink-faint">
-          {monthToDateSpend.toLocaleString("ko-KR")}원 / {budget.toLocaleString("ko-KR")}원 · {dayOfMonth}/{daysInMonth}일 경과
+          {monthToDateSpend.toLocaleString("ko-KR")}원 / {budget.toLocaleString("ko-KR")}원 · 이번 달 {dayOfMonth}일째(총 {daysInMonth}일)
         </span>
       </div>
       {/* 날짜 경과율(expectedPct) 위치에 마커를 둬서 "지금쯤 이 정도 썼어야 정상"

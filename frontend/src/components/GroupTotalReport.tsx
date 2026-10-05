@@ -149,6 +149,7 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
   const computeMmpTotals = (rangeStart: string | null, rangeEnd: string | null) => {
     const byLabel = new Map<string, number>()
     const applyByLabel = new Map<string, number>()
+    const totalOpensByLabel = new Map<string, number>()
     const dailyInstalls = new Map<string, number>()
     perMedia.forEach((m) => {
       if (!m.ok || !m.spec.mmp) return
@@ -177,17 +178,20 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
       }
       let total = 0
       let applyTotal = 0
+      let totalOpensTotal = 0
       sourceRows.forEach((r) => {
         const v = Number(r[cfg.installKey] ?? 0)
         total += v
         applyTotal += Number(r.applyCompleted ?? 0)
+        totalOpensTotal += Number(r.totalOpens ?? 0)
         const d = String(r.date ?? "")
         dailyInstalls.set(d, (dailyInstalls.get(d) ?? 0) + v)
       })
       byLabel.set(m.spec.label, total)
       applyByLabel.set(m.spec.label, applyTotal)
+      totalOpensByLabel.set(m.spec.label, totalOpensTotal)
     })
-    return { byLabel, applyByLabel, dailyInstalls }
+    return { byLabel, applyByLabel, totalOpensByLabel, dailyInstalls }
   }
 
   const mmpByMedia = useMemo(() => computeMmpTotals(start, end), [perMedia, mmpRawRows, start, end])
@@ -228,11 +232,13 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
     mmpByMedia.byLabel.forEach((v) => { install += v })
     let applyCompleted = 0
     mmpByMedia.applyByLabel.forEach((v) => { applyCompleted += v })
+    let totalOpens = 0
+    mmpByMedia.totalOpensByLabel.forEach((v) => { totalOpens += v })
     const spendWon = filteredPerMedia.filter((m) => m.ok).reduce((sum, m) => {
       if (m.spec.convertToKRW) return sum + m.rows.reduce((s, r) => s + (Number((r as Record<string, any>).spendKRW) || 0), 0)
       return sum + m.rows.reduce((s, r) => s + normalizeCommonRow(r).spend, 0)
     }, 0)
-    return { ...base, install, applyCompleted, spendWon }
+    return { ...base, install, applyCompleted, totalOpens, spendWon }
   }, [filteredPerMedia, mmpByMedia])
 
   // KPI 카드 "직전 동기간 대비" — 다른 리포트 컴포넌트와 동일한 방식.
@@ -256,11 +262,13 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
     prevMmpByMedia?.byLabel.forEach((v) => { install += v })
     let applyCompleted = 0
     prevMmpByMedia?.applyByLabel.forEach((v) => { applyCompleted += v })
+    let totalOpens = 0
+    prevMmpByMedia?.totalOpensByLabel.forEach((v) => { totalOpens += v })
     const spendWon = prevOk.reduce((sum, m) => {
       if (m.spec.convertToKRW) return sum + m.rows.reduce((s, r) => s + (Number((r as Record<string, any>).spendKRW) || 0), 0)
       return sum + m.rows.reduce((s, r) => s + normalizeCommonRow(r).spend, 0)
     }, 0)
-    return { ...base, install, applyCompleted, spendWon }
+    return { ...base, install, applyCompleted, totalOpens, spendWon }
   }, [perMedia, prevPeriod, prevMmpByMedia])
 
   const dailyList = useMemo(() => {

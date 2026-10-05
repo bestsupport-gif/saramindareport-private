@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, Link } from "@tanstack/react-router"
 import { useEffect, useMemo, useState } from "react"
 import {
   Apple, Facebook, Gamepad2, Gift, Monitor, Newspaper, Search, Smartphone, Target, type LucideIcon,
@@ -30,8 +30,8 @@ interface NormalizedRow {
 
 const SUMMARY_METRIC_DEFS: MetricDef[] = [
   { key: "spend", label: "지출", unit: "원", color: "#322470", raw: true },
-  { key: "clicks", label: "클릭", unit: "건", color: "#BB240A", raw: true },
   { key: "impressions", label: "노출", unit: "건", color: "#0EA5B7", raw: true },
+  { key: "clicks", label: "클릭", unit: "건", color: "#BB240A", raw: true },
 ]
 
 const MEDIA_TABLE_METRIC_DEFS: MetricDef[] = [
@@ -54,6 +54,19 @@ const MEDIA_SOURCES: { source: string; label: string; icon: LucideIcon }[] = [
   { source: "asa", label: "ASA", icon: Apple },
   { source: "google-ads", label: "Google Ads", icon: Search },
 ]
+
+// 매체명을 누르면 그 매체 탭으로 이동한다 — Reward 는 rCPA/rCPE/rCPY 세 탭으로
+// 갈라져 있어 "이 매체"에 해당하는 탭 하나를 집을 수 없으므로 링크를 안 단다.
+const MEDIA_ROUTE: Record<string, string> = {
+  meta: "/meta-store",
+  taboola: "/taboola",
+  rtbhouse: "/rtbhouse",
+  criteo: "/criteo",
+  appier: "/appier",
+  inmobi: "/inmobi",
+  asa: "/asa",
+  "google-ads": "/google-ads",
+}
 
 // 각 탭이 이미 쓰고 있는 mmpMerge 채널 매칭(appier.tsx/asa.tsx 등)과 같은
 // 후보 문자열로, Summary 의 "매체별 요약" 표에도 매체별 MMP(에어브릿지) 값을
@@ -299,31 +312,53 @@ function SummaryPage() {
   // 다시 계산해야 맞다 — 다른 모든 집계 표와 동일한 방식).
   const mediaList = useMemo(() => {
     const connected = filteredPerMedia.filter((m) => m.ok)
+    // "지출 비중" 열의 분모 — CPI/DA 그룹 안에서가 아니라 연동된 전체 매체
+    // 합산 기준이다(목업 확인: ASA 는 CPI 그룹 안에선 사실상 전부지만 전체
+    // 기준으론 0.0%로 보인다).
+    const grandSpend = connected.reduce((s, m) => s + aggregateMetrics(m.rows, MEDIA_TABLE_METRIC_DEFS).spend, 0)
     const buildGroup = (label: string, inGroup: (source: string) => boolean) => {
       const group = connected.filter((m) => inGroup(m.source))
       if (!group.length) return []
       const rows = sortList(
-        group.map((m) => ({
-          label: m.label,
-          icon: m.icon,
-          ...aggregateMetrics(m.rows, MEDIA_TABLE_METRIC_DEFS),
-          ...(mmpByMedia.get(m.source) ?? {}),
-        })),
+        group.map((m) => {
+          const metrics = aggregateMetrics(m.rows, MEDIA_TABLE_METRIC_DEFS)
+          return {
+            label: m.label,
+            icon: m.icon,
+            source: m.source,
+            ...metrics,
+            ...(mmpByMedia.get(m.source) ?? {}),
+            spendShare: grandSpend ? (metrics.spend / grandSpend) * 100 : 0,
+          }
+        }),
         mediaSort,
       )
+      const subtotalMetrics = aggregateMetrics(group.flatMap((m) => m.rows), MEDIA_TABLE_METRIC_DEFS)
       const subtotal: Record<string, any> = {
         label, icon: null, isSubtotal: true,
-        ...aggregateMetrics(group.flatMap((m) => m.rows), MEDIA_TABLE_METRIC_DEFS),
+        ...subtotalMetrics,
+        spendShare: grandSpend ? (subtotalMetrics.spend / grandSpend) * 100 : 0,
       }
       MMP_SUMMARY_FIELDS.forEach((f) => {
         subtotal[f.key] = group.reduce((s, m) => s + (Number(mmpByMedia.get(m.source)?.[f.key]) || 0), 0)
       })
       return [...rows, subtotal]
     }
-    return [
+    const groupRows = [
       ...buildGroup("CPI 합계", (s) => s === "asa" || s === "google-ads"),
       ...buildGroup("DA 합계", (s) => s !== "asa" && s !== "google-ads"),
     ]
+    if (!connected.length) return groupRows
+    const grandMetrics = aggregateMetrics(connected.flatMap((m) => m.rows), MEDIA_TABLE_METRIC_DEFS)
+    const grandTotalRow: Record<string, any> = {
+      label: "전체 합계", icon: null, isSubtotal: true,
+      ...grandMetrics,
+      spendShare: 100,
+    }
+    MMP_SUMMARY_FIELDS.forEach((f) => {
+      grandTotalRow[f.key] = connected.reduce((s, m) => s + (Number(mmpByMedia.get(m.source)?.[f.key]) || 0), 0)
+    })
+    return [...groupRows, grandTotalRow]
   }, [filteredPerMedia, mediaSort, mmpByMedia])
   const disconnectedMedia = useMemo(() => filteredPerMedia.filter((m) => !m.ok), [filteredPerMedia])
 
@@ -333,9 +368,13 @@ function SummaryPage() {
   // conversions 0 으로 들어가 "전환 미집계" 모니터링 포인트로 자동 처리된다.
   const optimizationItems: OptimizationItem[] = useMemo(
     () => mediaList
-      // leaderboard 와 같은 이유로 ASA(달러 지출)는 원화 기준 지출 비중·CPI
-      // 비교에서 뺀다 — 안 빼면 지출이 몇백 분의 1로 작아 보여 비교가 왜곡된다.
-      .filter((m) => m.label !== "ASA")
+      // CPI/DA/전체 합계 행은 개별 매체가 아니라 그룹 집계라 "어느 매체가
+      // 비효율적인지" 비교 대상이 아니다 — 반드시 걸러야 한다(안 그러면
+      // 합계 행끼리 비교해 "DA 합계"/"전체 합계" 가 후보로 잡히는 식으로
+      // 깨진다). leaderboard 와 같은 이유로 ASA(달러 지출)도 원화 기준
+      // 지출 비중·CPI 비교에서 뺀다 — 안 빼면 지출이 몇백 분의 1로 작아
+      // 보여 비교가 왜곡된다.
+      .filter((m) => !(m as Record<string, any>).isSubtotal && m.label !== "ASA")
       .map((m) => ({
         key: String(m.label),
         label: String(m.label),
@@ -412,7 +451,33 @@ function SummaryPage() {
   )
 
   const mediaColumns: Column<Record<string, any>>[] = [
-    { key: "label", label: "매체", sortable: false, render: (r) => r.label },
+    {
+      key: "label",
+      label: "매체",
+      sortable: false,
+      render: (r) => {
+        const route = MEDIA_ROUTE[String(r.source ?? "")]
+        if (!route || r.isSubtotal) return r.label
+        return (
+          <Link to={route} className="font-bold text-primary hover:underline">
+            {r.label}
+          </Link>
+        )
+      },
+    },
+    {
+      key: "spendShare",
+      label: "지출 비중",
+      align: "left",
+      render: (row: Record<string, any>) => (
+        <div className="flex items-center gap-2">
+          <div className="h-[6px] w-[90px] overflow-hidden rounded-full bg-bg">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Number(row.spendShare) || 0)}%` }} />
+          </div>
+          <span className="shrink-0 text-ink-faint">{(Number(row.spendShare) || 0).toFixed(1)}%</span>
+        </div>
+      ),
+    },
     ...MEDIA_TABLE_METRIC_DEFS.map((m) => ({
       key: m.key,
       label: `${m.label}${m.unit ? ` (${m.unit})` : ""}`,
@@ -420,11 +485,27 @@ function SummaryPage() {
     })),
     // MMP(에어브릿지) 요약 4개 — mmpMerge 매칭이 없는 매체(Taboola/Reward 계열)는
     // row 에 이 필드 자체가 없어(위 mmpByMedia.get 이 null) "—" 로 보인다.
-    ...MMP_SUMMARY_FIELDS.map((f) => ({
-      key: f.key,
-      label: f.label,
-      render: (row: Record<string, any>) => (row[f.key] == null ? "—" : Number(row[f.key]).toLocaleString("ko-KR")),
-    })),
+    // "설치" 바로 뒤에 CPI(원) 열을 끼워 넣는다(지출÷설치 — 다른 탭의
+    // "평균 CPI" 카드와 같은 관례).
+    ...MMP_SUMMARY_FIELDS.flatMap((f, i) => {
+      const col = {
+        key: f.key,
+        label: f.label,
+        render: (row: Record<string, any>) => (row[f.key] == null ? "—" : Number(row[f.key]).toLocaleString("ko-KR")),
+      }
+      if (i !== 0) return [col]
+      return [
+        col,
+        {
+          key: "cpi",
+          label: "CPI (원)",
+          render: (row: Record<string, any>) => {
+            const install = Number(row.install) || 0
+            return install ? Math.round((Number(row.spend) || 0) / install).toLocaleString("ko-KR") : "—"
+          },
+        },
+      ]
+    }),
   ]
 
   const toggleSort = (key: string) => {
@@ -452,11 +533,16 @@ function SummaryPage() {
         cards={[
           { key: "spend", label: "지출 합계", value: grandTotals.spend, unit: "원", prevValue: prevGrandTotals?.spend },
           { key: "install", label: "설치 합계", value: mmpGrandTotals.install, unit: "건", prevValue: prevMmpGrandTotals?.install },
+          {
+            key: "cpi", label: "CPI", unit: "원",
+            value: mmpGrandTotals.install ? grandTotals.spend / mmpGrandTotals.install : 0,
+            prevValue: prevMmpGrandTotals?.install ? (prevGrandTotals?.spend ?? 0) / prevMmpGrandTotals.install : null,
+          },
           { key: "applyCompleted", label: "지원완료 합계", value: mmpGrandTotals.applyCompleted, unit: "건", prevValue: prevMmpGrandTotals?.applyCompleted },
         ]}
       />
 
-      <OptimizationSuggestions items={optimizationItems} conversionLabel="설치" />
+      <OptimizationSuggestions items={optimizationItems} conversionLabel="설치" variant="cards" />
 
       <SectionRow
         title="전체 일별 추이"
