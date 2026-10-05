@@ -58,8 +58,14 @@ export function SortableTable<T extends Record<string, any>>({
                   className={cn(
                     "whitespace-nowrap border-b border-line px-2.5 py-2 text-center group-hover:bg-bg",
                     // 첫 컬럼은 이 표 전체에서 항상 날짜/캠페인명/소재명/그룹명 같은
-                    // 식별자다 — 숫자 지표 컬럼과 구분되게 볼드로 준다.
+                    // 식별자다 — 숫자 지표 컬럼과 구분되게 볼드로 준다. sticky 라서
+                    // 배경을 안 깔면 스크롤 시 밑에 내용이 비치므로 항상 불투명해야
+                    // 하는데, 기본값(bg-surface)만 고정이면 rowClassName 으로 강조한
+                    // 행(합계 행 등)에서 이 칸만 흰 박스처럼 따로 떠 보인다 — 행
+                    // 배경색을 여기도 그대로 이어받는다(twMerge 가 뒤에 오는 bg-* 를
+                    // 우선시해 bg-surface 를 덮어쓴다).
                     i === 0 && "sticky left-0 z-[5] bg-surface pl-5 font-bold",
+                    i === 0 && rowClassName?.(row),
                   )}
                 >
                   {c.render ? c.render(row) : String(row[c.key] ?? "—")}

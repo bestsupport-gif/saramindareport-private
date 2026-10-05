@@ -140,16 +140,16 @@ function RootComponent() {
                   key={it.to}
                   to={it.to}
                   className={cn(
-                    "flex select-none items-center gap-2.5 whitespace-nowrap rounded-[10px] px-3 py-2.5 text-[13.5px] font-bold text-[#B4BDCC] hover:text-primary-dark",
-                    collapsed && "md:justify-center md:px-0 md:py-3",
+                    "flex select-none items-center whitespace-nowrap rounded-[10px] px-3 py-2.5 text-[13.5px] font-bold text-[#B4BDCC] hover:text-primary-dark",
+                    // 접었을 때(74px)는 더 이상 아이콘이 없어 보여줄 게 없어지므로
+                    // 라벨을 숨기는 대신 작게 줄여서 줄바꿈 허용 — 완전히 비는
+                    // 버튼보다는 낫다.
+                    collapsed && "md:px-1.5 md:text-center md:text-[10.5px] md:leading-tight",
                   )}
                   activeProps={{ className: "font-bold text-primary" }}
                   activeOptions={{ exact: it.to === "/" }}
                 >
-                  <span className="flex w-[17px] shrink-0 items-center justify-center">
-                    <it.icon size={16} strokeWidth={2} />
-                  </span>
-                  <span className={cn(collapsed && "md:hidden")}>{it.label}</span>
+                  <span className={cn(collapsed && "md:whitespace-normal")}>{it.label}</span>
                 </Link>
               ))}
             </div>

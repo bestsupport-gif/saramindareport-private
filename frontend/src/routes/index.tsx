@@ -408,15 +408,7 @@ function SummaryPage() {
   )
 
   const mediaColumns: Column<Record<string, any>>[] = [
-    {
-      key: "label", label: "매체", sortable: false,
-      render: (r) => (
-        <span className="inline-flex items-center gap-1.5">
-          {r.icon && <r.icon size={14} strokeWidth={2} />}
-          {r.label}
-        </span>
-      ),
-    },
+    { key: "label", label: "매체", sortable: false, render: (r) => r.label },
     ...MEDIA_TABLE_METRIC_DEFS.map((m) => ({
       key: m.key,
       label: `${m.label}${m.unit ? ` (${m.unit})` : ""}`,
@@ -482,7 +474,7 @@ function SummaryPage() {
           sort={mediaSort}
           onSort={toggleSort}
           rowKey={(r) => String(r.label)}
-          rowClassName={(r) => ((r as Record<string, any>).isSubtotal ? "bg-bg" : undefined)}
+          rowClassName={(r) => ((r as Record<string, any>).isSubtotal ? "bg-[#DCE8FF] font-semibold dark:bg-[#1E2F5C]" : undefined)}
         />
       </Card>
 
@@ -496,9 +488,8 @@ function SummaryPage() {
               {disconnectedMedia.map((m) => (
                 <span
                   key={m.label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-3 py-1.5 text-[12px] font-semibold text-ink-faint"
+                  className="inline-flex items-center rounded-full border border-line bg-bg px-3 py-1.5 text-[12px] font-semibold text-ink-faint"
                 >
-                  <m.icon size={13} strokeWidth={2} />
                   {m.label}
                 </span>
               ))}
