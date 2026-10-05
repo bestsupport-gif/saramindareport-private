@@ -423,6 +423,16 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         fmtMetric(row[m.key], m)
       ),
   }))
+  // 캠페인별/추가차원/일별 표 헤더에 "광고 지표"/"앱 지표(MMP)" 2단 그룹을
+  // 보여준다 — mmpMerge 가 없는 탭은 애초에 metricColumns 가 광고 지표
+  // 하나뿐이라 묶을 필요가 없다(undefined 면 SortableTable 이 기존처럼
+  // 1단 헤더로 그린다).
+  const metricColumnGroups = mmpMerge
+    ? [
+        { label: "광고 지표", span: metricDefs.length },
+        { label: "앱 지표(MMP)", span: mmpMetricDefs.length },
+      ]
+    : undefined
 
   // 이 탭의 현재 필터 범위에서 MMP(에어브릿지) 합계 — 차원/추가차원 표 모두
   // 이 값을 spend 비중으로 나눠서 쓴다(distributeMmpAcrossRows, MediaReport
@@ -691,6 +701,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           <Card className="px-0 py-2">
             <SortableTable
               columns={[{ key: dimension.key, label: dimension.label }, ...metricColumns]}
+              columnGroups={metricColumnGroups}
               rows={dimList}
               sort={dimSort}
               onSort={toggleSort(dimSort, setDimSort)}
@@ -739,6 +750,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           <Card className="px-0 py-2">
             <SortableTable
               columns={[{ key: dim.key, label: dim.label }, ...metricColumns]}
+              columnGroups={metricColumnGroups}
               rows={list}
               sort={sort}
               onSort={toggleSort(sort, (s) => setExtraSorts((prev) => ({ ...prev, [dim.key]: s })))}
@@ -759,6 +771,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         <Card className="px-0 py-2">
           <SortableTable
             columns={[{ key: "date", label: "날짜" }, ...metricColumns]}
+            columnGroups={metricColumnGroups}
             rows={dailyList}
             sort={dailySort}
             onSort={toggleSort(dailySort, setDailySort)}

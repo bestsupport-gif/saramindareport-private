@@ -18,8 +18,60 @@ function colAlign<T>(c: Column<T>, i: number): "left" | "center" | "right" {
   return c.align ?? (i === 0 ? "left" : "right")
 }
 
+// 2단 헤더(예: "광고 지표"/"앱 지표(MMP)") — span 은 첫 컬럼(식별자) 다음부터
+// 순서대로 몇 칸씩 묶을지. 전부 합치면 columns.length - 1 이어야 한다(첫
+// 컬럼은 항상 이 그룹 행에서 빈 칸으로 rowSpan=2 처리돼 자기 그룹이 없다).
+export interface ColumnGroup {
+  label: string
+  span: number
+}
+
+function renderHeaderCell<T>(
+  c: Column<T>, i: number,
+  { sort, onSort, rowSpan }: { sort?: SortState; onSort?: (key: string) => void; rowSpan?: number },
+) {
+  const isSortable = c.sortable !== false && !!onSort
+  const active = sort && sort.key === c.key
+  const arrow = active ? (sort!.dir === "desc" ? " ▼" : " ▲") : ""
+  // 정렬 상태를 스크린리더에도 알린다 — 정렬 불가 컬럼은 속성 자체를 안 준다
+  // (aria-sort="none" 은 "정렬 가능한데 아직 안 했다"는 뜻이라 정렬이 안 되는
+  // 컬럼에 주면 오히려 오해를 준다).
+  const ariaSort = isSortable ? (active ? (sort!.dir === "desc" ? "descending" : "ascending") : "none") : undefined
+  const align = colAlign(c, i)
+  const alignCls = align === "left" ? "text-left" : align === "right" ? "text-right" : "text-center"
+  return (
+    <th
+      key={c.key}
+      scope="col"
+      rowSpan={rowSpan}
+      aria-sort={ariaSort}
+      className={cn(
+        "whitespace-nowrap border-b border-line text-[11px] font-semibold uppercase tracking-wide text-ink-faint",
+        i === 0 && "sticky left-0 z-10 bg-surface",
+      )}
+    >
+      {isSortable ? (
+        // th 전체를 <button> 하나로 채운다 — 예전엔 th 자체의 onClick 뿐이라
+        // 키보드로는 포커스조차 안 가고 정렬을 바꿀 방법이 없었다. button 이면
+        // Tab 으로 포커스되고 Enter/Space 로 기본 동작하며, 클릭 가능 영역
+        // (패딩 포함)도 이전과 동일하게 유지된다.
+        <button
+          type="button"
+          onClick={() => onSort!(c.key)}
+          className={cn("w-full cursor-pointer select-none px-2.5 py-2 hover:text-primary-dark", alignCls, i === 0 && "pl-5")}
+        >
+          {c.label}
+          {arrow}
+        </button>
+      ) : (
+        <span className={cn("block px-2.5 py-2", alignCls, i === 0 && "pl-5")}>{c.label}</span>
+      )}
+    </th>
+  )
+}
+
 export function SortableTable<T extends Record<string, any>>({
-  columns, rows, sort, onSort, rowKey, rowClassName,
+  columns, rows, sort, onSort, rowKey, rowClassName, columnGroups,
 }: {
   columns: Column<T>[]
   rows: T[]
@@ -28,6 +80,7 @@ export function SortableTable<T extends Record<string, any>>({
   rowKey: (row: T, idx: number) => string
   /* 특정 행(예: 합계 행)만 다르게 강조하고 싶을 때 쓴다 — 기본은 전부 동일. */
   rowClassName?: (row: T) => string | undefined
+  columnGroups?: ColumnGroup[]
 }) {
   return (
     // rounded-2xl: Card(부모)와 같은 모서리 반경(16px). 표가 카드보다 넓어서
@@ -37,45 +90,27 @@ export function SortableTable<T extends Record<string, any>>({
     <div className="overflow-x-auto rounded-2xl">
       <table className="w-full border-collapse text-[12.5px]">
         <thead>
-          <tr>
-            {columns.map((c, i) => {
-              const isSortable = c.sortable !== false && !!onSort
-              const active = sort && sort.key === c.key
-              const arrow = active ? (sort!.dir === "desc" ? " ▼" : " ▲") : ""
-              // 정렬 상태를 스크린리더에도 알린다 — 정렬 불가 컬럼은 속성 자체를
-              // 안 준다(aria-sort="none" 은 "정렬 가능한데 아직 안 했다"는 뜻이라
-              // 정렬이 안 되는 컬럼에 주면 오히려 오해를 준다).
-              const ariaSort = isSortable ? (active ? (sort!.dir === "desc" ? "descending" : "ascending") : "none") : undefined
-              const align = colAlign(c, i)
-              const alignCls = align === "left" ? "text-left" : align === "right" ? "text-right" : "text-center"
-              return (
+          {columnGroups && (
+            <tr>
+              {/* 첫 컬럼(식별자)은 그룹이 없다 — rowSpan=2 로 아래 실제 헤더
+                  행까지 이어서 그 칸의 라벨/정렬 버튼을 그대로 보여준다. */}
+              {renderHeaderCell(columns[0], 0, { sort, onSort, rowSpan: 2 })}
+              {columnGroups.map((g, gi) => (
                 <th
-                  key={c.key}
-                  scope="col"
-                  aria-sort={ariaSort}
-                  className={cn(
-                    "whitespace-nowrap border-b border-line text-[11px] font-semibold uppercase tracking-wide text-ink-faint",
-                    i === 0 && "sticky left-0 z-10 bg-surface",
-                  )}
+                  key={gi}
+                  colSpan={g.span}
+                  scope="colgroup"
+                  className="whitespace-nowrap border-b border-line bg-bg px-2.5 py-1.5 text-center text-[10.5px] font-semibold uppercase tracking-wide text-ink-faint"
                 >
-                  {isSortable ? (
-                    // th 전체를 <button> 하나로 채운다 — 예전엔 th 자체의 onClick
-                    // 뿐이라 키보드로는 포커스조차 안 가고 정렬을 바꿀 방법이 없었다.
-                    // button 이면 Tab 으로 포커스되고 Enter/Space 로 기본 동작하며,
-                    // 클릭 가능 영역(패딩 포함)도 이전과 동일하게 유지된다.
-                    <button
-                      type="button"
-                      onClick={() => onSort!(c.key)}
-                      className={cn("w-full cursor-pointer select-none px-2.5 py-2 hover:text-primary-dark", alignCls, i === 0 && "pl-5")}
-                    >
-                      {c.label}
-                      {arrow}
-                    </button>
-                  ) : (
-                    <span className={cn("block px-2.5 py-2", alignCls, i === 0 && "pl-5")}>{c.label}</span>
-                  )}
+                  {g.label}
                 </th>
-              )
+              ))}
+            </tr>
+          )}
+          <tr>
+            {(columnGroups ? columns.slice(1) : columns).map((c, i0) => {
+              const i = columnGroups ? i0 + 1 : i0
+              return renderHeaderCell(c, i, { sort, onSort })
             })}
           </tr>
         </thead>

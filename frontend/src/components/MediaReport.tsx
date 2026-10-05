@@ -494,6 +494,14 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         fmtMetric(row[m.key], m)
       ),
   }))
+  // 캠페인·소재·일별 표 헤더에 "광고 지표"/"앱 지표(MMP)" 2단 그룹을
+  // 보여준다 — SimpleReport.tsx 와 동일한 원리.
+  const metricColumnGroups = mmpMerge
+    ? [
+        { label: "광고 지표", span: metricDefs.length },
+        { label: "앱 지표(MMP)", span: MMP_FUNNEL_METRIC_DEFS.length },
+      ]
+    : undefined
 
   const toggleSort = (sort: SortState, set: (s: SortState) => void) => (key: string) => {
     if (sort.key === key) set({ key, dir: sort.dir === "desc" ? "asc" : "desc" })
@@ -562,6 +570,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         <Card className="px-0 py-2">
           <SortableTable
             columns={[{ key: "campaign", label: "캠페인", sortable: false }, ...extendedMetricColumns]}
+            columnGroups={metricColumnGroups}
             rows={campaignList}
             sort={campaignSort}
             onSort={toggleSort(campaignSort, setCampaignSort)}
@@ -677,6 +686,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
               },
               ...extendedMetricColumns,
             ]}
+            columnGroups={metricColumnGroups}
             rows={creativeList}
             sort={creativeSort}
             onSort={toggleSort(creativeSort, setCreativeSort)}
@@ -694,6 +704,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         <Card className="px-0 py-2">
           <SortableTable
             columns={[{ key: "date", label: "날짜" }, ...extendedMetricColumns]}
+            columnGroups={metricColumnGroups}
             rows={dailyList}
             rowKey={(r) => String(r.date)}
           />
