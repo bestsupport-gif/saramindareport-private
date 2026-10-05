@@ -14,11 +14,9 @@ import { BudgetPacing } from "#/components/BudgetPacing"
 import { DailyNotes } from "#/components/DailyNotes"
 import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
-import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
 import { ChartByKind } from "#/components/ChartByKind"
 import { SpikeBadge } from "#/components/SpikeBadge"
 import { ChartKindPicker, type ChartKind } from "#/components/ChartKindPicker"
-import { GroupSelectButtons } from "#/components/GroupSelectButtons"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 import { toExportRows } from "#/lib/exportXlsx"
 import {
@@ -114,7 +112,6 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     img.src = tooltip.url
     return () => { cancelled = true }
   }, [tooltip?.url])
-  const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
   // 막대 그래프는 기본으로 "일별 성과"에만 보인다 — SimpleReport.tsx 와
   // 동일한 이유(표가 많은 탭에서 그래프까지 항상 펼쳐두면 스크롤이 길어짐).
   const [campaignChartVisible, setCampaignChartVisible] = useState(false)
@@ -123,7 +120,8 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   const [groupChartKind, setGroupChartKind] = useState<ChartKind>("bar-v")
   const [creativeChartVisible, setCreativeChartVisible] = useState(false)
   const [creativeChartKind, setCreativeChartKind] = useState<ChartKind>("bar-v")
-  const [groupTableSort, setGroupTableSort] = useState<SortState>({ key: "date", dir: "asc" })
+  const [dailyChartKind, setDailyChartKind] = useState<ChartKind>("bar-v")
+  const [groupTableSort, setGroupTableSort] = useState<SortState>({ key: "spend", dir: "desc" })
 
   const rows = useMemo(() => {
     if (!data) return []
@@ -309,38 +307,40 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   const creativeCampaigns = useMemo(() => [...new Set(filtered.map((r) => String(r.campaign)))].sort(), [filtered])
   const creativeDates = useMemo(() => [...new Set(filtered.map((r) => r.date))].sort(), [filtered])
 
-  /* ---------- 그룹명별 성과(이중축 막대 차트) ---------- */
-  // "그룹명" = 캠페인명. 실제 캠페인 명명 관례(APPLY/TRAFFIC/INSTALL/
-  // CONVERSION 키워드 포함)에서 오른쪽 축 지표를 정한다(resolveObjectiveMetric).
-  const effectiveGroup = selectedGroup && creativeCampaigns.includes(selectedGroup)
-    ? selectedGroup
-    : creativeCampaigns[0] ?? null
-  const objectiveMetric = useMemo(() => resolveObjectiveMetric(effectiveGroup ?? ""), [effectiveGroup])
-  const groupChartData = useMemo(() => {
-    if (!effectiveGroup) return []
-    const groupRows = filtered.filter((r) => String(r.campaign) === effectiveGroup)
-    // x축 날짜는 선택된 그룹이 아니라 현재 필터(전체 캠페인) 기준으로 고정한다
-    // — 그룹마다 활동 날짜 수가 달라서, 예전처럼 그룹별로 날짜를 다시 구하면
-    // 그룹을 바꿀 때마다 막대 개수가 바뀌면서 차트 전체가 좌우로 밀리듯
-    // 움직이는 버그가 있었다(실측 확인). 날짜 축을 고정해두면 그룹을 바꿔도
-    // 막대 위치는 그대로고 높이만 부드럽게 바뀐다.
-    const dates = creativeDates
-    return dates.map((date) => {
-      const dayRows = groupRows.filter((r) => r.date === date)
-      const spend = dayRows.reduce((s, r) => s + Number(r.spend ?? 0), 0)
+  /* ---------- 그룹명별 성과 ---------- */
+  // "그룹명" = 캠페인명. 예전엔 그룹 하나를 골라 그 날짜별 추이를 보여줬는데
+  // (일별 성과와 중복된다는 피드백), 이제 캠페인별 성과와 같은 모양으로
+  // 그룹(=캠페인)별 총 지출·목적 전환수를 한 번에 모아 보여준다. 실제 캠페인
+  // 명명 관례(APPLY/TRAFFIC/INSTALL/CONVERSION 키워드 포함)에서 그룹마다
+  // 오른쪽 지표가 바뀔 수 있어(resolveObjectiveMetric) metricLabel 컬럼으로
+  // 같이 보여준다.
+  // "일별 성과" 차트의 오른쪽 축 — 탭 전체에 하나의 목적 키워드만 적용(날짜별
+  // 추이라 그룹을 가리지 않는다).
+  const objectiveMetric = useMemo(() => resolveObjectiveMetric(""), [])
+  const groupTotalRows = useMemo(() => {
+    const mmpTotals = mmpMerge && mmpFiltered.length ? aggregateMetrics(mmpFiltered, MMP_FUNNEL_METRIC_DEFS) : null
+    const totalSpendAll = creativeCampaigns.reduce((sum, g) => {
+      const groupRows = filtered.filter((r) => String(r.campaign) === g)
+      return sum + groupRows.reduce((s, r) => s + Number(r.spend ?? 0), 0)
+    }, 0)
+    return creativeCampaigns.map((g) => {
+      const groupRows = filtered.filter((r) => String(r.campaign) === g)
+      const spend = groupRows.reduce((s, r) => s + Number(r.spend ?? 0), 0)
+      const metric = resolveObjectiveMetric(g)
       let right = 0
-      if (objectiveMetric.fromClicks) {
-        right = dayRows.reduce((s, r) => s + Number(r.clicks ?? 0), 0)
-      } else {
+      if (metric.fromClicks) {
+        right = groupRows.reduce((s, r) => s + Number(r.clicks ?? 0), 0)
+      } else if (mmpTotals && totalSpendAll > 0) {
         // MMP 퍼널 지표는 캠페인 단위 귀속이 안 돼(위 mmpMerge 주석 참고)
-        // 이 탭의 그 날짜 MMP 합계를 그대로 쓴다 — 어느 그룹을 고르든 같은
-        // 값이지만, 지표 자체(라벨·의미)는 고른 그룹의 키워드로 바뀐다.
-        right = mmpFiltered.filter((r) => r.date === date)
-          .reduce((s, r) => s + Number(r[objectiveMetric.key] ?? 0), 0)
+        // 캠페인별 표(campaignList)와 같은 방식 — 탭 전체 MMP 합계를 그룹의
+        // 지출 비중만큼 나눠 추정치로 보여준다.
+        right = Number(mmpTotals[metric.key] ?? 0) * (spend / totalSpendAll)
       }
-      return { date, spend, right }
+      return { group: g, spend, right, metricLabel: metric.label }
     })
-  }, [filtered, mmpFiltered, effectiveGroup, objectiveMetric, creativeDates])
+  }, [filtered, creativeCampaigns, mmpMerge, mmpFiltered])
+
+  const groupChartData = useMemo(() => groupTotalRows.map((r) => ({ date: r.group, spend: r.spend, right: r.right })), [groupTotalRows])
 
   // "일별 성과" 섹션의 차트 — 그룹명별 성과 차트와 같은 이중축 막대 포맷(왼쪽=
   // 광고비, 오른쪽=MMP 지표)으로, 특정 캠페인에 묶지 않고 전체 합계로 뽑는다.
@@ -430,10 +430,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
     })
   }, [creativeList, objectiveMetric])
 
-  // "그룹명별 성과" 섹션의 표 — groupChartData(선택된 그룹의 날짜별 지출/
-  // 목적 지표)를 그대로 정렬 가능한 표로도 보여준다. 차트는 버튼을 눌러야
-  // 나오지만, 표는 그룹을 고르자마자 바로 보여야 숫자를 확인할 수 있다.
-  const groupTableRows = useMemo(() => sortList(groupChartData, groupTableSort), [groupChartData, groupTableSort])
+  const groupTableRows = useMemo(() => sortList(groupTotalRows, groupTableSort), [groupTotalRows, groupTableSort])
 
   const uploadInputRef = useRef<HTMLInputElement>(null)
   const uploadTargetRef = useRef<string | null>(null)
@@ -563,7 +560,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       {creativeCampaigns.length > 0 && (
         <CollapsibleSection
           title="그룹명별 성과"
-          hint="그룹명(캠페인명)에 포함된 목적 키워드(APPLY/TRAFFIC/INSTALL/CONVERSION)에 따라 오른쪽 축 지표가 자동으로 바뀝니다"
+          hint="그룹명(캠페인명)에 포함된 목적 키워드(APPLY/TRAFFIC/INSTALL/CONVERSION)에 따라 그룹마다 목적 지표가 자동으로 바뀝니다 — 선택한 기간 전체 합계"
           headerExtra={(
             <div className="flex items-center gap-2">
               {groupChartVisible && <ChartKindPicker value={groupChartKind} onChange={setGroupChartKind} />}
@@ -571,28 +568,23 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
             </div>
           )}
         >
-          <Card>
-            <GroupSelectButtons groups={creativeCampaigns} selected={effectiveGroup} onSelect={setSelectedGroup} />
-          </Card>
           {groupChartVisible && (
             <Card>
-              {/* SimpleReport 와 동일한 이유로 key 를 그룹에 묶어 그룹 전환마다
-                  새로 마운트 — 값 보간 대신 항상 "아래→위로 자라는" 진입
-                  애니메이션이 된다. */}
-              <ChartByKind key={effectiveGroup} kind={groupChartKind} data={groupChartData} rightLabel={objectiveMetric.label} />
+              <ChartByKind kind={groupChartKind} data={groupChartData} rightLabel="목적 전환수" categorical />
             </Card>
           )}
           <Card className="px-0 py-2">
             <SortableTable
               columns={[
-                { key: "date", label: "날짜" },
+                { key: "group", label: "그룹명(캠페인명)" },
                 { key: "spend", label: "지출", render: (r) => fmt(r.spend) },
-                { key: "right", label: objectiveMetric.label, render: (r) => fmt(r.right) },
+                { key: "metricLabel", label: "목적 지표" },
+                { key: "right", label: "목적값", render: (r) => fmt(r.right) },
               ]}
               rows={groupTableRows}
               sort={groupTableSort}
               onSort={toggleSort(groupTableSort, setGroupTableSort)}
-              rowKey={(r) => String(r.date)}
+              rowKey={(r) => String(r.group)}
             />
           </Card>
         </CollapsibleSection>
@@ -669,9 +661,10 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       </CollapsibleSection>
 
       <CollapsibleSection title="일별 성과"
-        hint={mmpMerge ? "선택한 기간 기준 (MMP 퍼널은 캠페인 선택과 무관하게 기간 전체 합계)" : "선택한 기간·캠페인 기준"}>
+        hint={mmpMerge ? "선택한 기간 기준 (MMP 퍼널은 캠페인 선택과 무관하게 기간 전체 합계)" : "선택한 기간·캠페인 기준"}
+        headerExtra={<ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} />}>
         <Card>
-          <DualAxisGroupedBarChart data={dailyChartData} rightLabel={objectiveMetric.label} />
+          <ChartByKind kind={dailyChartKind} data={dailyChartData} rightLabel={objectiveMetric.label} />
         </Card>
         <Card className="px-0 py-2">
           <SortableTable

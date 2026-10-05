@@ -11,7 +11,8 @@ import { demoAppierInmobiRows, demoMmpFunnelRowsForDatesWithChannel } from "#/li
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, CollapsibleSection, KpiCards, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
 import { SortableTable, type Column } from "#/components/SortableTable"
-import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
+import { ChartByKind } from "#/components/ChartByKind"
+import { ChartKindPicker, type ChartKind } from "#/components/ChartKindPicker"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 
 export interface GroupMediaSpec {
@@ -60,6 +61,7 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
   const [perMedia, setPerMedia] = useState<{ spec: GroupMediaSpec; rows: ReportRow[]; ok: boolean }[]>([])
   const [updatedAt, setUpdatedAt] = useState<string | null>(null)
   const [mediaSort, setMediaSort] = useState<SortState>({ key: "spend", dir: "desc" })
+  const [dailyChartKind, setDailyChartKind] = useState<ChartKind>("bar-v")
   // Summary 페이지와 동일한 MMP(에어브릿지) 원본 로우 — mmp 설정이 있는
   // 매체만 여기서 채널 매칭/데모 폴백에 쓴다.
   const [mmpRawRows, setMmpRawRows] = useState<Record<"da-mmp" | "cpi-mmp", ReportRow[]>>({ "da-mmp": [], "cpi-mmp": [] })
@@ -371,9 +373,14 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
         </div>
       )}
 
-      <CollapsibleSection title="전체 일별 추이" hint="선택한 기간·연동된 매체 합산">
+      <CollapsibleSection
+        title="전체 일별 추이"
+        hint="선택한 기간·연동된 매체 합산"
+        headerExtra={<ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} />}
+      >
         <Card>
-          <DualAxisGroupedBarChart
+          <ChartByKind
+            kind={dailyChartKind}
             data={dailyChartData}
             spendLabel={blendSpend ? "지출" : "클릭"}
             rightLabel={blendSpend ? "클릭" : "노출"}

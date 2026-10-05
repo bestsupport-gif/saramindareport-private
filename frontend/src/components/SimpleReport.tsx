@@ -14,11 +14,9 @@ import { BudgetPacing } from "#/components/BudgetPacing"
 import { DailyNotes } from "#/components/DailyNotes"
 import { CampaignMultiSelect, Chips, SavedViews } from "#/components/filters"
 import { SortableTable, type Column } from "#/components/SortableTable"
-import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
 import { ChartByKind } from "#/components/ChartByKind"
 import { SpikeBadge } from "#/components/SpikeBadge"
 import { ChartKindPicker, type ChartKind } from "#/components/ChartKindPicker"
-import { GroupSelectButtons } from "#/components/GroupSelectButtons"
 import { ExportXlsxButton } from "#/components/ExportXlsxButton"
 import { ExcelUploadButton } from "#/components/ExcelUploadButton"
 import { toExportRows } from "#/lib/exportXlsx"
@@ -139,14 +137,14 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const [campaignFilters, setCampaignFilters] = useState<string[]>([])
   const [dimSort, setDimSort] = useState<SortState>({ key: "cost", dir: "desc" })
   const [dailySort, setDailySort] = useState<SortState>({ key: "date", dir: "asc" })
-  const [groupTableSort, setGroupTableSort] = useState<SortState>({ key: "date", dir: "asc" })
-  const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
+  const [groupTableSort, setGroupTableSort] = useState<SortState>({ key: "spend", dir: "desc" })
   // 막대 그래프는 기본으로 "일별 성과"에만 보인다 — 캠페인별/그룹별 성과는
   // 표 위주라 평소엔 접어두고, 필요할 때만 이 토글로 그래프를 만들어 본다.
   const [dimChartVisible, setDimChartVisible] = useState(false)
   const [dimChartKind, setDimChartKind] = useState<ChartKind>("bar-v")
   const [groupChartVisible, setGroupChartVisible] = useState(false)
   const [groupChartKind, setGroupChartKind] = useState<ChartKind>("bar-v")
+  const [dailyChartKind, setDailyChartKind] = useState<ChartKind>("bar-v")
 
   // localStorage 저장 키. 기존 저장분(osExcluded/networkExcluded)과 호환된다.
   const excludedKey = dimension ? `${dimension.key}Excluded` : null
@@ -487,44 +485,49 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const showGroupChart = !!dimension && dimension.key !== "network"
   const isCpiMmp = mmpMetricDefs.some((m) => m.key === "installsApp")
   const hasPurchase = mmpMetricDefs.some((m) => m.key === "purchaseAmount")
-  const effectiveGroup = showGroupChart
-    ? (selectedGroup && filteredDimValues.includes(selectedGroup) ? selectedGroup : filteredDimValues[0] ?? null)
-    : null
+  // "일별 성과" 차트의 오른쪽 축 — 탭 전체에 하나의 목적 키워드만 적용(날짜별
+  // 추이라 그룹을 가리지 않는다). mmpMerge 가 없는 탭(VVC 등)은 MMP 퍼널
+  // 지표 자체가 없으니 오른쪽 축을 영구히 0으로 비워두는 대신 항상 실측
+  // 가능한 클릭수를 쓴다.
   const objectiveMetric = useMemo(
-    // mmpMerge 가 없는 탭(예: VVC)은 MMP 퍼널 지표 자체가 없으니 오른쪽 축을
-    // 영구히 0으로 비워두는 대신 항상 실측 가능한 클릭수를 쓴다.
     () => (mmpMerge
-      ? resolveObjectiveMetric(effectiveGroup ?? "", { installKey: isCpiMmp ? "installsApp" : "install", hasPurchase })
+      ? resolveObjectiveMetric("", { installKey: isCpiMmp ? "installsApp" : "install", hasPurchase })
       : { key: "clicks", label: "클릭수", fromClicks: true }),
-    [effectiveGroup, isCpiMmp, hasPurchase, mmpMerge],
+    [isCpiMmp, hasPurchase, mmpMerge],
   )
-  const groupChartData = useMemo(() => {
-    if (!effectiveGroup || !dimension) return []
-    // x축 날짜는 선택된 그룹이 아니라 현재 필터 전체 기준으로 고정한다 —
-    // 그룹마다 활동 날짜 수가 달라 그룹별로 다시 구하면, 그룹을 바꿀 때마다
-    // 막대 개수가 바뀌며 차트가 좌우로 밀리는 버그가 생긴다(MediaReport 에서
-    // 실측 확인된 동일 버그를 여기서도 선제 방지).
-    return allDates.map((date) => {
-      const groupRows = filtered.filter((r) => String(r[dimension.key]) === effectiveGroup && r.date === date)
+  // "그룹명별 성과" 표 — 예전엔 그룹 하나를 고르면 그 그룹의 날짜별 추이를
+  // 보여줬는데(일별 성과와 중복되는 느낌이라는 피드백), 이제 캠페인별 성과와
+  // 같은 모양으로 그룹별(=이 dimension 의 각 값) 총 지출·목적 전환수를
+  // 한 번에 모아 보여준다. 그룹마다 이름에 담긴 키워드(APPLY/INSTALL 등)가
+  // 달라 목적 지표 자체가 바뀔 수 있어 metricLabel 컬럼으로 같이 보여준다.
+  const groupTotalRows = useMemo(() => {
+    if (!showGroupChart || !dimension) return []
+    const totalSpendAll = filteredDimValues.reduce((sum, g) => {
+      const groupRows = filtered.filter((r) => String(r[dimension.key]) === g)
+      return sum + groupRows.reduce((s, r) => s + (chartSpendKey ? Number(r[chartSpendKey]) || 0 : Number(r.spend) || Number(r.cost) || 0), 0)
+    }, 0)
+    return filteredDimValues.map((g) => {
+      const groupRows = filtered.filter((r) => String(r[dimension.key]) === g)
       const spend = groupRows.reduce((s, r) => s + (chartSpendKey ? Number(r[chartSpendKey]) || 0 : Number(r.spend) || Number(r.cost) || 0), 0)
+      const metric = mmpMerge
+        ? resolveObjectiveMetric(g, { installKey: isCpiMmp ? "installsApp" : "install", hasPurchase })
+        : { key: "clicks", label: "클릭수", fromClicks: true }
       let right = 0
-      if (objectiveMetric.fromClicks) {
+      if (metric.fromClicks) {
         right = groupRows.reduce((s, r) => s + (Number(r.clicks) || Number(r.click) || 0), 0)
-      } else {
-        // MMP 퍼널은 차원 단위 귀속이 안 돼(위 MMP_DEMO_DIM_LABEL 처리 참고)
-        // 이 탭의 그 날짜 MMP 합계를 그대로 쓴다.
-        right = filtered
-          .filter((r) => String(r[dimension.key]) === MMP_DEMO_DIM_LABEL && r.date === date)
-          .reduce((s, r) => s + Number(r[objectiveMetric.key] ?? 0), 0)
+      } else if (mmpScopeTotals && totalSpendAll > 0) {
+        // MMP 퍼널은 그룹 단위 귀속이 안 돼(위 MMP_DEMO_DIM_LABEL 처리 참고)
+        // 캠페인별 표(dimList)와 같은 방식 — 탭 전체 MMP 합계를 그룹의
+        // 지출 비중만큼 나눠 추정치로 보여준다.
+        right = Number(mmpScopeTotals[metric.key] ?? 0) * (spend / totalSpendAll)
       }
-      return { date, spend, right }
+      return { group: g, spend, right, metricLabel: metric.label }
     })
-  }, [filtered, allDates, dimension, effectiveGroup, objectiveMetric, chartSpendKey])
+  }, [filtered, filteredDimValues, dimension, showGroupChart, isCpiMmp, hasPurchase, mmpMerge, mmpScopeTotals, chartSpendKey])
 
-  // "그룹명별 성과" 섹션의 표 — groupChartData(선택된 그룹의 날짜별 지출/
-  // 목적 지표)를 그대로 정렬 가능한 표로도 보여준다. 차트는 버튼을 눌러야
-  // 나오지만, 표는 그룹을 고르자마자 바로 보여야 숫자를 확인할 수 있다.
-  const groupTableRows = useMemo(() => sortList(groupChartData, groupTableSort), [groupChartData, groupTableSort])
+  const groupChartData = useMemo(() => groupTotalRows.map((r) => ({ date: r.group, spend: r.spend, right: r.right })), [groupTotalRows])
+
+  const groupTableRows = useMemo(() => sortList(groupTotalRows, groupTableSort), [groupTotalRows, groupTableSort])
 
   // "일별 성과" 섹션의 차트 — 위 그룹칩 차트와 같은 이중축 막대 포맷(왼쪽=광고비,
   // 오른쪽=MMP 지표)으로 보이게, 특정 그룹에 묶지 않고 전체 합계로 뽑는다.
@@ -685,7 +688,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       {showGroupChart && filteredDimValues.length > 0 && (
         <CollapsibleSection
           title="그룹명별 성과"
-          hint={`그룹명(${dimension!.label})에 포함된 목적 키워드(APPLY/TRAFFIC/INSTALL/CONVERSION)에 따라 오른쪽 축 지표가 자동으로 바뀝니다 — 상단에서 캠페인을 선택하면 그 캠페인에 속한 그룹만 표시됩니다`}
+          hint={`그룹명(${dimension!.label})에 포함된 목적 키워드(APPLY/TRAFFIC/INSTALL/CONVERSION)에 따라 그룹마다 목적 지표가 자동으로 바뀝니다 — 선택한 기간 전체 합계`}
           headerExtra={(
             <div className="flex items-center gap-2">
               {groupChartVisible && <ChartKindPicker value={groupChartKind} onChange={setGroupChartKind} />}
@@ -693,30 +696,23 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
             </div>
           )}
         >
-          <Card>
-            <GroupSelectButtons groups={filteredDimValues} selected={effectiveGroup} onSelect={setSelectedGroup} />
-          </Card>
           {groupChartVisible && (
             <Card>
-              {/* key 를 그룹에 묶어 그룹을 바꿀 때마다 차트를 새로 마운트한다 —
-                  안 그러면 recharts 가 이전 막대 높이에서 새 높이로 "값만" 보간해
-                  애매하게 움직이는데, 그룹별로 막대 값 차이가 크면 이게 좌우로도
-                  같이 흔들리는 것처럼 보인다. 매번 새로 마운트하면 recharts 기본
-                  enter 애니메이션(0에서 아래→위로 자라는 것)으로 통일된다. */}
-              <ChartByKind key={effectiveGroup} kind={groupChartKind} data={groupChartData} rightLabel={objectiveMetric.label} />
+              <ChartByKind kind={groupChartKind} data={groupChartData} rightLabel="목적 전환수" categorical />
             </Card>
           )}
           <Card className="px-0 py-2">
             <SortableTable
               columns={[
-                { key: "date", label: "날짜" },
+                { key: "group", label: dimension!.label },
                 { key: "spend", label: "지출", render: (r) => fmt(r.spend) },
-                { key: "right", label: objectiveMetric.label, render: (r) => fmt(r.right) },
+                { key: "metricLabel", label: "목적 지표" },
+                { key: "right", label: "목적값", render: (r) => fmt(r.right) },
               ]}
               rows={groupTableRows}
               sort={groupTableSort}
               onSort={toggleSort(groupTableSort, setGroupTableSort)}
-              rowKey={(r) => String(r.date)}
+              rowKey={(r) => String(r.group)}
             />
           </Card>
         </CollapsibleSection>
@@ -736,9 +732,13 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         </CollapsibleSection>
       ))}
 
-      <CollapsibleSection title="일별 성과" hint={dimension ? `선택한 기간·${dimension.label} 기준` : "선택한 기간 기준, 헤더 클릭으로 정렬"}>
+      <CollapsibleSection
+        title="일별 성과"
+        hint={dimension ? `선택한 기간·${dimension.label} 기준` : "선택한 기간 기준, 헤더 클릭으로 정렬"}
+        headerExtra={<ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} />}
+      >
         <Card>
-          <DualAxisGroupedBarChart data={dailyChartData} rightLabel={objectiveMetric.label} />
+          <ChartByKind kind={dailyChartKind} data={dailyChartData} rightLabel={objectiveMetric.label} />
         </Card>
         <Card className="px-0 py-2">
           <SortableTable

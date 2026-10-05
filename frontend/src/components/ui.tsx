@@ -20,33 +20,39 @@ export function Card({ className, children }: { className?: string; children: Re
   )
 }
 
-// 증감율 배지 — "default"/"stat" 두 변형이 공유한다. change==null 은 비교
-// 불가(직전 동기간 값이 0/없음, 0으로 나누기 방지) 상태. 색상은 국내 증권
-// 시세 관례(상승=빨강, 하락=파랑)를 따른다 — 서구권의 초록/빨강과 반대라
-// 헷갈리기 쉬워, 배지에 "직전 동기간 대비" 라벨을 항상 같이 보여준다
-// (title 툴팁만으로는 hover 전엔 안 보여서 불충분하다는 피드백 반영).
-function ChangeBadge({ change, size = "sm" }: { change: number | null; size?: "sm" | "md" }) {
-  const up = change != null && change > 0
-  const down = change != null && change < 0
+// 증감율 배지 — "default"/"stat" 두 변형이 공유한다. 예전엔 비교가 안 되는
+// 경우(직전 동기간 값이 0 이거나 아예 없음)를 전부 뭉뚱그려 "—" 로만 보여줘서
+// "0이었는데 왜 안 보여주지" 피드백이 있었다. 이제 세 경우를 구분한다:
+// (1) prevValue 자체가 없음(null/undefined, 비교 기준 없음) → 배지를 아예
+//     안 그린다, (2) 직전 0 → 지금 값 있음("신규"로 표시, 전부 새로 생긴 값),
+// (3) 직전도 지금도 0(진짜 변화 없음) → 중립 "0%". 색상은 국내 증권 시세
+// 관례(상승=빨강, 하락=파랑)를 따른다 — 서구권의 초록/빨강과 반대라 헷갈리기
+// 쉬워, 배지에 "직전 동기간 대비" 라벨을 항상 같이 보여준다(title 툴팁만으론
+// hover 전엔 안 보여서 불충분하다는 피드백 반영).
+function ChangeBadge({ value, prevValue, size = "sm" }: { value: number; prevValue: number | null | undefined; size?: "sm" | "md" }) {
+  if (prevValue == null) return null
+  const isNew = prevValue === 0 && value > 0
+  const change = isNew ? null : pctChange(value, prevValue)
+  const up = isNew || (change != null && change > 0)
+  const down = !isNew && change != null && change < 0
   const Icon = up ? TrendingUp : down ? TrendingDown : null
+  const text = isNew ? "신규" : change == null ? "0%" : `${Math.abs(change).toFixed(1)}%`
   return (
     <span className="inline-flex flex-col items-end gap-0.5">
       <span
         className={cn(
           "inline-flex shrink-0 items-center gap-1 rounded-full font-bold",
           size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-[12px]",
-          change == null
-            ? "bg-bg text-ink-faint dark:bg-[#1C2B4A]"
-            : up
-              ? "bg-[#FDECEC] text-[#EF4444] dark:bg-[#3A1414] dark:text-[#F87171]"
-              : down
-                ? "bg-[#EAF2FF] text-[#3B82F6] dark:bg-[#132A4D] dark:text-[#60A5FA]"
-                : "bg-bg text-ink-faint dark:bg-[#1C2B4A]",
+          up
+            ? "bg-[#FDECEC] text-[#EF4444] dark:bg-[#3A1414] dark:text-[#F87171]"
+            : down
+              ? "bg-[#EAF2FF] text-[#3B82F6] dark:bg-[#132A4D] dark:text-[#60A5FA]"
+              : "bg-bg text-ink-faint dark:bg-[#1C2B4A]",
         )}
-        title="직전 동기간(선택한 기간과 같은 일수의 바로 이전 구간) 대비"
+        title={isNew ? "직전 동기간에는 값이 없었습니다" : "직전 동기간(선택한 기간과 같은 일수의 바로 이전 구간) 대비"}
       >
         {Icon && <Icon size={size === "sm" ? 11 : 12} strokeWidth={2.75} />}
-        {change == null ? "—" : `${Math.abs(change).toFixed(1)}%`}
+        {text}
       </span>
       <span className="whitespace-nowrap text-[9.5px] font-medium text-ink-faint">직전 동기간 대비</span>
     </span>
@@ -119,13 +125,10 @@ export function KpiCards({
     : metricDefs.filter((m) => m.raw).slice(0, 3).map((m) => ({
         key: m.key, label: `${m.label} 합계`, unit: m.unit, decimals: m.decimals, value: totals[m.key], prevValue: prevTotals ? prevTotals[m.key] : undefined,
       }))
-  const hasPrev = cards ? cards.some((c) => c.prevValue !== undefined) : !!prevTotals
-
   if (variant === "stat") {
     return (
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {primary.map((m, i) => {
-          const change = hasPrev && m.prevValue != null ? pctChange(m.value, m.prevValue) : null
           const { icon: Icon, iconCls, bgCls } = statIconFor(m.key)
           return (
             <div
@@ -143,9 +146,9 @@ export function KpiCards({
                 <span className="ml-0.5 text-[13px] font-medium text-ink-faint">{m.unit || ""}</span>
               </div>
               <div className="mt-1 text-[12.5px] font-medium text-[#5B5480] dark:text-[#C3B8E8]">{m.label}</div>
-              {hasPrev && (
+              {m.prevValue != null && (
                 <div className="mt-3">
-                  <ChangeBadge change={change} size="md" />
+                  <ChangeBadge value={m.value} prevValue={m.prevValue} size="md" />
                 </div>
               )}
             </div>
@@ -158,12 +161,11 @@ export function KpiCards({
   return (
     <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {primary.map((m) => {
-        const change = hasPrev && m.prevValue != null ? pctChange(m.value, m.prevValue) : null
         return (
           <Card key={m.key} className="px-[22px] py-5">
             <div className="flex items-center justify-between gap-2">
               <div className="text-[12.5px] font-medium text-ink-sub dark:text-[#9EACC9]">{m.label}</div>
-              {hasPrev && <ChangeBadge change={change} />}
+              <ChangeBadge value={m.value} prevValue={m.prevValue} />
             </div>
             <div className="mt-2.5 text-[26px] font-bold tracking-tight">
               {cards ? fmtCardValue(m.value, m.decimals) : fmt(m.value)}
