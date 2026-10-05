@@ -19,10 +19,10 @@ export function DateRange({
 }) {
   return (
     <>
-      <input type="date" className={dateInputCls} value={start || ""} min={min} max={max}
+      <input type="date" aria-label="시작일" className={dateInputCls} value={start || ""} min={min} max={max}
         onChange={(e) => onChange(e.target.value || null, end)} />
       <span className="text-[11.5px] text-ink-faint">~</span>
-      <input type="date" className={dateInputCls} value={end || ""} min={min} max={max}
+      <input type="date" aria-label="종료일" className={dateInputCls} value={end || ""} min={min} max={max}
         onChange={(e) => onChange(start, e.target.value || null)} />
     </>
   )
@@ -69,14 +69,25 @@ export function CampaignMultiSelect({
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState("")
   const rootRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
     const onDoc = (e: MouseEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false)
     }
+    // 바깥 클릭 말고는 닫을 방법이 없었다 — 키보드 전용 사용자는 Esc 로 닫는
+    // 일반적 기대 동작이 전혀 안 먹혔다. 닫을 때 트리거 버튼으로 포커스를
+    // 되돌려서(focus trap 없이도) 드롭다운이 사라진 자리에서 헤매지 않게 한다.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setOpen(false); triggerRef.current?.focus() }
+    }
     document.addEventListener("click", onDoc)
-    return () => document.removeEventListener("click", onDoc)
+    document.addEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("click", onDoc)
+      document.removeEventListener("keydown", onKey)
+    }
   }, [open])
 
   const label = !selected.length
@@ -89,7 +100,9 @@ export function CampaignMultiSelect({
   return (
     <div className="relative" ref={rootRef}>
       <button
+        ref={triggerRef}
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="min-w-[140px] cursor-pointer rounded-lg border border-line bg-surface px-3.5 py-[7px] text-left font-sans text-[12.5px] font-bold text-ink hover:border-primary"
       >
@@ -203,19 +216,27 @@ export function SavedViews({
         {loadError ? (
           <span className="text-[11.5px] text-bad">저장된 필터를 불러오지 못했습니다 — 새로고침 후 다시 시도해주세요.</span>
         ) : views.length ? (
+          // 이전엔 바깥 전체가 <span onClick> 하나라 키보드로는 포커스조차 안
+          // 갔다(Tab 으로 못 감) — 적용/삭제 두 동작을 각각 포커스·Enter/Space
+          // 가능한 <button> 으로 분리했다(button 안에 button 은 중첩 불가라
+          // 바깥은 상호작용 없는 <span> 래퍼로 바꿨다). 삭제 버튼은 아이콘만
+          // 있어 aria-label 을 붙이고, 패딩을 늘려 터치 영역도 12px→약 24px 로 키웠다.
           views.map((v, i) => (
             <span
               key={`${v.name}-${i}`}
-              onClick={() => onApply(v)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-bg px-2.5 py-[5px] text-[11.5px] font-semibold text-ink-sub hover:border-primary hover:text-primary-dark"
+              className="inline-flex items-center gap-0.5 rounded-full border border-line bg-bg py-[3px] pl-2.5 pr-1 text-[11.5px] font-semibold text-ink-sub"
             >
-              {v.name}
-              <span
-                className="inline-flex opacity-50 hover:text-bad hover:opacity-100"
-                onClick={(e) => { e.stopPropagation(); remove(i) }}
+              <button type="button" onClick={() => onApply(v)} className="cursor-pointer py-1 hover:text-primary-dark">
+                {v.name}
+              </button>
+              <button
+                type="button"
+                aria-label={`${v.name} 필터 삭제`}
+                onClick={() => remove(i)}
+                className="inline-flex cursor-pointer items-center justify-center rounded-full p-1 opacity-50 hover:bg-bg hover:text-bad hover:opacity-100"
               >
                 <X size={12} strokeWidth={2.5} />
-              </span>
+              </button>
             </span>
           ))
         ) : (

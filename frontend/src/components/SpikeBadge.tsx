@@ -26,10 +26,15 @@ export function SpikeBadge({
   return (
     <>
       <span
-        className="inline-flex cursor-help items-center gap-1 rounded-md bg-[#FDEDED] px-1.5 py-0.5 font-bold text-bad dark:bg-[#3A1F24]"
+        tabIndex={0}
+        role="button"
+        aria-label={`전일 대비 ${pctText} 변동, 전일 ${fmtNum(prevValue)}${unit}에서 오늘 ${fmtNum(curValue)}${unit}`}
+        className="inline-flex cursor-help items-center gap-1 rounded-md bg-[#FDEDED] px-1.5 py-0.5 font-bold text-bad focus:outline-2 focus:outline-offset-2 focus:outline-primary dark:bg-[#3A1F24]"
         onMouseEnter={(e) => setPos({ x: e.clientX, y: e.clientY })}
         onMouseMove={(e) => setPos({ x: e.clientX, y: e.clientY })}
         onMouseLeave={() => setPos(null)}
+        onFocus={(e) => { const r = e.currentTarget.getBoundingClientRect(); setPos({ x: r.left, y: r.bottom }) }}
+        onBlur={() => setPos(null)}
       >
         {children}
         <Zap size={11} strokeWidth={2.5} />

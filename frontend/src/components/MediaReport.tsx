@@ -626,13 +626,23 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                 render: (r) => {
                   const adKey = String(r.adId || r.ad)
                   const img = mergedImages[adKey] ?? normalizedImageLookup.get(adKey.trim().toLowerCase())
+                  // 마우스 hover 전용이면 키보드·스크린리더 사용자는 소재 이미지를
+                  // 확인할 방법이 아예 없었다 — tabIndex 로 포커스 가능하게 하고
+                  // onFocus/onBlur 를 hover 와 나란히 둬서 Tab 으로도 같은 미리보기가
+                  // 뜨게 한다(Escape 지원까진 아니지만, Tab 으로 다음 요소로 넘어가면
+                  // onBlur 가 자연히 닫아준다).
                   return (
                     <span className="inline-flex items-center gap-1.5">
                       <span
-                        className={img ? "cursor-help border-b border-dashed border-ink-faint" : undefined}
+                        tabIndex={img ? 0 : undefined}
+                        role={img ? "button" : undefined}
+                        aria-label={img ? `${String(r.ad)} 소재 이미지 미리보기` : undefined}
+                        className={img ? "cursor-help border-b border-dashed border-ink-faint focus:outline-2 focus:outline-offset-2 focus:outline-primary" : undefined}
                         onMouseEnter={img ? (e) => setTooltip({ url: img, x: e.clientX, y: e.clientY }) : undefined}
                         onMouseMove={img ? (e) => setTooltip((t) => (t ? { ...t, x: e.clientX, y: e.clientY } : t)) : undefined}
                         onMouseLeave={img ? () => setTooltip(null) : undefined}
+                        onFocus={img ? (e) => { const r = e.currentTarget.getBoundingClientRect(); setTooltip({ url: img, x: r.left, y: r.bottom }) } : undefined}
+                        onBlur={img ? () => setTooltip(null) : undefined}
                       >
                         {String(r.ad)}
                       </span>
@@ -640,7 +650,8 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                         <button
                           type="button"
                           title="이미지 직접 등록/교체"
-                          className="cursor-pointer rounded p-0.5 opacity-40 hover:bg-bg hover:opacity-100"
+                          aria-label={`${String(r.ad)} 이미지 직접 등록/교체`}
+                          className="cursor-pointer rounded p-1.5 opacity-40 hover:bg-bg hover:opacity-100"
                           onClick={() => { uploadTargetRef.current = adKey; uploadInputRef.current?.click() }}
                         >
                           <ImageIcon size={13} strokeWidth={2} />

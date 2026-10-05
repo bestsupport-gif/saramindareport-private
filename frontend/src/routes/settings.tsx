@@ -51,6 +51,7 @@ function AsaFxRateSetting() {
       <div className="mt-3 flex flex-wrap items-center gap-2.5">
         <input
           type="number"
+          aria-label="ASA 지출 원화 환산 폴백 환율(원 / 1달러)"
           min="0"
           step="0.01"
           inputMode="decimal"
@@ -121,6 +122,7 @@ function YoutubeSubscriberFallbackSetting() {
       <div className="mt-3 flex flex-wrap items-center gap-2.5">
         <input
           type="number"
+          aria-label="VVC 탭 유튜브 구독자 수 폴백 값(명)"
           min="0"
           step="1"
           inputMode="numeric"

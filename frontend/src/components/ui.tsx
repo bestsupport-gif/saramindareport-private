@@ -180,10 +180,10 @@ export function KpiCards({
 export function SectionRow({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-2.5">
-      <h3 className="m-0 flex items-center gap-1 text-[15px] font-bold">
+      <h2 className="m-0 flex items-center gap-1 text-[15px] font-bold">
         <ChevronRight size={15} strokeWidth={2.5} className="text-ink-faint" />
         {title}
-      </h3>
+      </h2>
       {hint && <span className="text-[11.5px] text-ink-faint">{hint}</span>}
     </div>
   )
@@ -213,10 +213,10 @@ export function CollapsibleSection({
           onClick={() => setOpen((v) => !v)}
           className="cursor-pointer border-0 bg-transparent p-0 text-left"
         >
-          <h3 className="m-0 flex items-center gap-1 text-[15px] font-bold">
+          <h2 className="m-0 flex items-center gap-1 text-[15px] font-bold">
             <ChevronRight size={15} strokeWidth={2.5} className={cn("text-ink-faint transition-transform", open && "rotate-90")} />
             {title}
-          </h3>
+          </h2>
         </button>
         <div className="flex flex-wrap items-center gap-2.5">
           {hint && <span className="text-[11.5px] text-ink-faint">{hint}</span>}
@@ -298,7 +298,11 @@ export function TopBar({
   return (
     <div className="mb-[22px] flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div className="flex items-center gap-2.5 text-[22px] font-bold tracking-tight">
+        {/* 탭마다 페이지 제목을 h1 으로 — 예전엔 전체 앱에 h1/h2 가 하나도
+            없이 h3(SectionRow/CollapsibleSection)만 반복돼서, 스크린리더의
+            "헤딩으로 탐색" 기능으로는 지금 어느 탭(ASA? 메타?)에 있는지 알
+            방법이 없었다. */}
+        <h1 className="m-0 flex items-center gap-2.5 text-[22px] font-bold tracking-tight">
           {logo ? (
             <img
               src={logo}
@@ -314,7 +318,7 @@ export function TopBar({
               {badge}
             </span>
           )}
-        </div>
+        </h1>
       </div>
       {right}
     </div>

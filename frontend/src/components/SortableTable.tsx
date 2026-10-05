@@ -31,19 +31,39 @@ export function SortableTable<T extends Record<string, any>>({
         <thead>
           <tr>
             {columns.map((c, i) => {
-              const arrow = sort && sort.key === c.key ? (sort.dir === "desc" ? " ▼" : " ▲") : ""
+              const isSortable = c.sortable !== false && !!onSort
+              const active = sort && sort.key === c.key
+              const arrow = active ? (sort!.dir === "desc" ? " ▼" : " ▲") : ""
+              // 정렬 상태를 스크린리더에도 알린다 — 정렬 불가 컬럼은 속성 자체를
+              // 안 준다(aria-sort="none" 은 "정렬 가능한데 아직 안 했다"는 뜻이라
+              // 정렬이 안 되는 컬럼에 주면 오히려 오해를 준다).
+              const ariaSort = isSortable ? (active ? (sort!.dir === "desc" ? "descending" : "ascending") : "none") : undefined
               return (
                 <th
                   key={c.key}
-                  onClick={c.sortable !== false && onSort ? () => onSort(c.key) : undefined}
+                  scope="col"
+                  aria-sort={ariaSort}
                   className={cn(
-                    "whitespace-nowrap border-b border-line px-2.5 py-2 text-center text-[11px] font-semibold uppercase tracking-wide text-ink-faint",
-                    i === 0 && "sticky left-0 z-10 bg-surface pl-5",
-                    c.sortable !== false && onSort && "cursor-pointer select-none hover:text-primary-dark",
+                    "whitespace-nowrap border-b border-line text-[11px] font-semibold uppercase tracking-wide text-ink-faint",
+                    i === 0 && "sticky left-0 z-10 bg-surface",
                   )}
                 >
-                  {c.label}
-                  {arrow}
+                  {isSortable ? (
+                    // th 전체를 <button> 하나로 채운다 — 예전엔 th 자체의 onClick
+                    // 뿐이라 키보드로는 포커스조차 안 가고 정렬을 바꿀 방법이 없었다.
+                    // button 이면 Tab 으로 포커스되고 Enter/Space 로 기본 동작하며,
+                    // 클릭 가능 영역(패딩 포함)도 이전과 동일하게 유지된다.
+                    <button
+                      type="button"
+                      onClick={() => onSort!(c.key)}
+                      className={cn("w-full cursor-pointer select-none px-2.5 py-2 text-center hover:text-primary-dark", i === 0 && "pl-5")}
+                    >
+                      {c.label}
+                      {arrow}
+                    </button>
+                  ) : (
+                    <span className={cn("block px-2.5 py-2 text-center", i === 0 && "pl-5")}>{c.label}</span>
+                  )}
                 </th>
               )
             })}
