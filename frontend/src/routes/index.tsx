@@ -6,7 +6,7 @@ import {
 import { TopBar, Card, KpiCards, SectionRow, StatusPill } from "#/components/ui"
 import { SortableTable, type Column } from "#/components/SortableTable"
 import { DualAxisGroupedBarChart } from "#/components/DualAxisGroupedBarChart"
-import { aggregateMetrics, fmt, fmtMetric, getPreviousPeriod, sortList, type MetricDef, type SortState } from "#/lib/report"
+import { aggregateMetrics, fmtMetric, getPreviousPeriod, sortList, type MetricDef, type SortState } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { normalizeDate } from "#/lib/api"
 import { demoAppierInmobiRows, demoMmpFunnelRowsForDatesWithChannel } from "#/lib/demoData"
@@ -288,42 +288,40 @@ function SummaryPage() {
     return dailyInstalls
   }, [filteredPerMedia, mmpRawRows, start, end])
 
-  const mediaList = useMemo(
-    () =>
-      sortList(
-        filteredPerMedia
-          .filter((m) => m.ok)
-          .map((m) => ({
-            label: m.label,
-            icon: m.icon,
-            ...aggregateMetrics(m.rows, MEDIA_TABLE_METRIC_DEFS),
-            ...(mmpByMedia.get(m.source) ?? {}),
-          })),
+  // CPI(ASA/Google Ads)·DA(나머지) 두 그룹으로 나눠 각각 정렬한 뒤, 그룹
+  // 끝에 "CPI 합계"/"DA 합계" 행을 하나씩 붙인다 — 합계 행은 그룹에 속한
+  // 매체들의 원본 row 를 다시 aggregateMetrics 에 통째로 넣어 구한다(CTR/CPC
+  // 같은 계산 지표는 매체별 값을 단순히 더하면 틀리고, 원본 클릭/노출 합으로
+  // 다시 계산해야 맞다 — 다른 모든 집계 표와 동일한 방식).
+  const mediaList = useMemo(() => {
+    const connected = filteredPerMedia.filter((m) => m.ok)
+    const buildGroup = (label: string, inGroup: (source: string) => boolean) => {
+      const group = connected.filter((m) => inGroup(m.source))
+      if (!group.length) return []
+      const rows = sortList(
+        group.map((m) => ({
+          label: m.label,
+          icon: m.icon,
+          ...aggregateMetrics(m.rows, MEDIA_TABLE_METRIC_DEFS),
+          ...(mmpByMedia.get(m.source) ?? {}),
+        })),
         mediaSort,
-      ),
-    [filteredPerMedia, mediaSort, mmpByMedia],
-  )
-  const disconnectedMedia = useMemo(() => filteredPerMedia.filter((m) => !m.ok), [filteredPerMedia])
-
-  // "매체 효율 순위" — MMP 설치수가 집계되는 매체만 CPI(지출÷설치) 기준으로
-  // 오름차순(효율 좋은 순) 랭킹을 매긴다. Taboola/Reward 계열처럼 mmpMerge 가
-  // 없어 install 자체가 없는 매체는 비교 기준이 없어 순위에서 뺀다.
-  const leaderboard = useMemo(() => {
-    const withCpi = mediaList
-      // ASA 는 지출이 달러라 원화 기준 랭킹에 섞으면 안 된다("CPI 합계" 페이지가
-      // blendSpend:false 로 ASA 를 분리하는 것과 같은 이유) — 섞으면 CPI 가
-      // 몇백 분의 1로 작게 나와 "가장 효율 좋은 매체"로 잘못 1위에 오른다.
-      .filter((m) => m.label !== "ASA")
-      .map((m) => {
-        const install = Number((m as Record<string, any>).install) || 0
-        const spend = Number((m as Record<string, any>).spend) || 0
-        return { label: m.label, icon: m.icon, spend, install, cpi: install > 0 ? spend / install : null }
+      )
+      const subtotal: Record<string, any> = {
+        label, icon: null, isSubtotal: true,
+        ...aggregateMetrics(group.flatMap((m) => m.rows), MEDIA_TABLE_METRIC_DEFS),
+      }
+      MMP_SUMMARY_FIELDS.forEach((f) => {
+        subtotal[f.key] = group.reduce((s, m) => s + (Number(mmpByMedia.get(m.source)?.[f.key]) || 0), 0)
       })
-      .filter((m) => m.cpi != null)
-      .sort((a, b) => (a.cpi as number) - (b.cpi as number))
-      .map((m, i) => ({ ...m, rank: i + 1 }))
-    return withCpi
-  }, [mediaList])
+      return [...rows, subtotal]
+    }
+    return [
+      ...buildGroup("CPI 합계", (s) => s === "asa" || s === "google-ads"),
+      ...buildGroup("DA 합계", (s) => s !== "asa" && s !== "google-ads"),
+    ]
+  }, [filteredPerMedia, mediaSort, mmpByMedia])
+  const disconnectedMedia = useMemo(() => filteredPerMedia.filter((m) => !m.ok), [filteredPerMedia])
 
   // "최적화 제안" 배너용 — 다른 탭은 캠페인/OS 단위로 보지만, Summary 는
   // 그 한 단계 위(매체 단위)로 어느 매체의 지출 대비 설치 효율이 떨어지는지
@@ -412,7 +410,12 @@ function SummaryPage() {
   const mediaColumns: Column<Record<string, any>>[] = [
     {
       key: "label", label: "매체", sortable: false,
-      render: (r) => <span className="inline-flex items-center gap-1.5"><r.icon size={14} strokeWidth={2} />{r.label}</span>,
+      render: (r) => (
+        <span className="inline-flex items-center gap-1.5">
+          {r.icon && <r.icon size={14} strokeWidth={2} />}
+          {r.label}
+        </span>
+      ),
     },
     ...MEDIA_TABLE_METRIC_DEFS.map((m) => ({
       key: m.key,
@@ -479,26 +482,9 @@ function SummaryPage() {
           sort={mediaSort}
           onSort={toggleSort}
           rowKey={(r) => String(r.label)}
+          rowClassName={(r) => ((r as Record<string, any>).isSubtotal ? "bg-bg dark:bg-[#0C1424]" : undefined)}
         />
       </Card>
-
-      {leaderboard.length >= 2 && (
-        <>
-          <SectionRow title="매체 효율 순위" hint="MMP 설치수가 집계되는 매체만, CPI(지출÷설치) 낮은(효율 좋은) 순" />
-          <Card className="mb-6 px-0 py-2">
-            <SortableTable
-              columns={[
-                { key: "rank", label: "순위", sortable: false, render: (r) => `${r.rank}위` },
-                { key: "label", label: "매체", sortable: false, render: (r) => <span className="inline-flex items-center gap-1.5"><r.icon size={14} strokeWidth={2} />{r.label}</span> },
-                { key: "cpi", label: "CPI (원)", sortable: false, render: (r) => fmt(r.cpi) },
-                { key: "install", label: "설치 (건)", sortable: false, render: (r) => fmt(r.install) },
-              ]}
-              rows={leaderboard}
-              rowKey={(r) => String(r.label)}
-            />
-          </Card>
-        </>
-      )}
 
       <SnapshotHistory currentTotals={{ spend: grandTotals.spend, install: mmpGrandTotals.install, applyCompleted: mmpGrandTotals.applyCompleted }} />
 

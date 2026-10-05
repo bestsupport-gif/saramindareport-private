@@ -11,13 +11,15 @@ export interface Column<T> {
 }
 
 export function SortableTable<T extends Record<string, any>>({
-  columns, rows, sort, onSort, rowKey,
+  columns, rows, sort, onSort, rowKey, rowClassName,
 }: {
   columns: Column<T>[]
   rows: T[]
   sort?: SortState
   onSort?: (key: string) => void
   rowKey: (row: T, idx: number) => string
+  /* 특정 행(예: 합계 행)만 다르게 강조하고 싶을 때 쓴다 — 기본은 전부 동일. */
+  rowClassName?: (row: T) => string | undefined
 }) {
   return (
     // rounded-[20px]: Card(부모)와 같은 모서리 반경. 표가 카드보다 넓어서 가로
@@ -49,7 +51,7 @@ export function SortableTable<T extends Record<string, any>>({
         </thead>
         <tbody>
           {rows.map((row, ri) => (
-            <tr key={rowKey(row, ri)} className="group">
+            <tr key={rowKey(row, ri)} className={cn("group", rowClassName?.(row))}>
               {columns.map((c, i) => (
                 <td
                   key={c.key}
