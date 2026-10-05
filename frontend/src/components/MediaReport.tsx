@@ -4,7 +4,8 @@ import { Image as ImageIcon } from "lucide-react"
 import { fetchReport, type ReportData, type ReportRow } from "#/lib/api"
 import {
   MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmt, fmtMetric, getPreviousPeriod, loadImageOverrides, loadSavedState,
-  persistState, resolveObjectiveMetric, saveImageOverride, sortList, type MetricDef, type SavedView, type SortState,
+  perDayAverage, persistState, resolveObjectiveMetric, saveImageOverride, sortList, totalsRowClassName,
+  type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, ChartToggleButton, CollapsibleSection, KpiCards, MetricLabelTag, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
@@ -297,14 +298,17 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       )
       list = list.map((r) => ({ ...r, ...dist[r.campaign] }))
     }
-    return sortList(list, campaignSort)
-  }, [filtered, metricDefs, campaignSort, mmpMerge, mmpFiltered, prefix])
+    const sorted = sortList(list, campaignSort)
+    if (!sorted.length) return sorted
+    // "합계" 행은 정렬과 무관하게 항상 맨 아래 고정 — SimpleReport.tsx 와 동일.
+    return [...sorted, { campaign: "합계", ...totals, _isTotal: true }]
+  }, [filtered, metricDefs, campaignSort, mmpMerge, mmpFiltered, prefix, totals])
 
   // "최적화 제안" 배너용 — SimpleReport.tsx 와 동일한 패턴.
   const optimizationItems: OptimizationItem[] = useMemo(() => {
     if (!optimization) return []
     const spendKey = optimization.spendKey ?? "spend"
-    return campaignList.map((r) => ({
+    return campaignList.filter((r) => !(r as Record<string, any>)._isTotal).map((r) => ({
       key: String(r.campaign),
       label: String(r.campaign),
       spend: Number((r as Record<string, any>)[spendKey]) || 0,
@@ -371,7 +375,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   // spend 비중으로 나눈 MMP 분배값 포함)을 그대로 막대 하나씩으로 보여준다.
   // 기본으로는 안 보이고(campaignChartVisible) 버튼을 눌러야 만들어진다.
   const campaignChartData = useMemo(() => {
-    return campaignList.map((r) => {
+    return campaignList.filter((r) => !(r as Record<string, any>)._isTotal).map((r) => {
       const row = r as Record<string, any>
       const spend = Number(row.spend) || 0
       const right = objectiveMetric.fromClicks
@@ -468,15 +472,23 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         effectiveMetricDefs,
       ),
     }))
-    if (!spendLikeKey) return list
-    return list.map((row, i) => {
-      if (i === 0) return { ...row, _spike: false }
-      const prev = Number((list[i - 1] as Record<string, any>)[spendLikeKey]) || 0
-      const cur = Number((row as Record<string, any>)[spendLikeKey]) || 0
-      const pct = prev > 0 ? (cur - prev) / prev : 0
-      return { ...row, _spike: prev > 0 && Math.abs(pct) >= 0.5, _spikePct: pct, _spikePrev: prev }
-    })
-  }, [filtered, mmpFiltered, effectiveMetricDefs, spendLikeKey])
+    const flagged = !spendLikeKey
+      ? list
+      : list.map((row, i) => {
+          if (i === 0) return { ...row, _spike: false }
+          const prev = Number((list[i - 1] as Record<string, any>)[spendLikeKey]) || 0
+          const cur = Number((row as Record<string, any>)[spendLikeKey]) || 0
+          const pct = prev > 0 ? (cur - prev) / prev : 0
+          return { ...row, _spike: prev > 0 && Math.abs(pct) >= 0.5, _spikePct: pct, _spikePrev: prev }
+        })
+    if (!flagged.length) return flagged
+    // "합계"/"일평균" 두 행을 맨 아래 고정 — SimpleReport.tsx 와 동일한 관례.
+    return [
+      ...flagged,
+      { date: "합계", ...totals, _isTotal: true },
+      { date: "일평균", ...perDayAverage(totals, effectiveMetricDefs, dates.length), _isAvg: true },
+    ]
+  }, [filtered, mmpFiltered, effectiveMetricDefs, spendLikeKey, totals])
 
   // 캠페인·소재·일별 표 전부 effectiveMetricDefs(매체 지표 + MMP 퍼널) 기준
   // — MMP 값은 캠페인/소재별 표에서는 실제 귀속이 아니라 spend 비중으로 나눈
@@ -575,6 +587,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
             sort={campaignSort}
             onSort={toggleSort(campaignSort, setCampaignSort)}
             rowKey={(r) => String(r.campaign)}
+            rowClassName={totalsRowClassName}
           />
         </Card>
       </CollapsibleSection>
@@ -707,6 +720,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
             columnGroups={metricColumnGroups}
             rows={dailyList}
             rowKey={(r) => String(r.date)}
+            rowClassName={totalsRowClassName}
           />
         </Card>
       </CollapsibleSection>

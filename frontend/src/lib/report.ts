@@ -65,6 +65,28 @@ export function aggregateMetrics(rows: Record<string, any>[], metricDefs: Metric
   return o
 }
 
+// "일별 성과" 표의 "일평균" 행 — 이미 계산된 totals(합계)를 날짜 수로 그냥
+// 나누면 CTR/CPC 같은 비율 지표가 틀린다("평균의 평균"이 아니라 "합계÷합계"
+// 여야 맞다) — aggregateMetrics 와 같은 2단계(raw 먼저 나누고, compute 는
+// 그 나눈 raw 값으로 다시 계산)로 맞춘다.
+export function perDayAverage(totals: Record<string, number>, metricDefs: MetricDef[], days: number): Record<string, number> {
+  const o: Record<string, number> = {}
+  metricDefs.filter((m) => m.raw).forEach((m) => {
+    o[m.key] = days > 0 ? (totals[m.key] || 0) / days : 0
+  })
+  metricDefs.filter((m) => m.compute).forEach((m) => {
+    o[m.key] = m.compute!(o)
+  })
+  return o
+}
+
+// "캠페인별/일별 성과" 표 맨 아래 "합계"/"일평균" 행 강조 — SortableTable 의
+// rowClassName 에 그대로 넘긴다(두 탭 공용 컴포넌트 양쪽에서 같은 모양을
+// 쓰기 위해 report.ts 에 둔다).
+export function totalsRowClassName(row: Record<string, any>): string | undefined {
+  return row._isTotal || row._isAvg ? "bg-bg font-bold" : undefined
+}
+
 export function sortList<T extends Record<string, any>>(list: T[], sort: SortState): T[] {
   const mul = sort.dir === "asc" ? 1 : -1
   return list.slice().sort((a, b) => {

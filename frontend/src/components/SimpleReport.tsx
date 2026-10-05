@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { fetchReport, type ReportRow, type ReportSource } from "#/lib/api"
 import {
-  MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmt, fmtMetric, getPreviousPeriod, loadSavedState, persistState,
-  resolveObjectiveMetric, sortList, type MetricDef, type SavedView, type SortState,
+  MMP_FUNNEL_METRIC_DEFS, aggregateMetrics, fmt, fmtMetric, getPreviousPeriod, loadSavedState, perDayAverage,
+  persistState, resolveObjectiveMetric, sortList, totalsRowClassName, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
 import { Card, ChartToggleButton, CollapsibleSection, KpiCards, MetricLabelTag, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
@@ -462,8 +462,13 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       )
       list = list.map((r) => ({ ...r, ...dist[String(r[dimension.key])] }))
     }
-    return sortList(list, dimSort)
-  }, [filtered, dimension, metricDefs, dimSort, mmpScopeTotals, mmpMetricDefs, prefix])
+    const sorted = sortList(list, dimSort)
+    // "합계" 행은 정렬 기준과 무관하게 항상 맨 아래 고정한다 — totals 는
+    // 이미 이 탭 전체(필터 적용 후) effectiveMetricDefs 기준으로 계산된
+        // KPI 카드와 같은 값이라 그대로 재사용한다.
+    if (!dimension || !sorted.length) return sorted
+    return [...sorted, { [dimension.key]: "합계", ...totals, _isTotal: true }] as Record<string, any>[]
+  }, [filtered, dimension, metricDefs, dimSort, mmpScopeTotals, mmpMetricDefs, prefix, totals])
 
   // "최적화 제안" 배너용 — dimList(차원별 집계, MMP 분배분 포함)에서 지출/
   // 전환 두 숫자만 뽑는다. dimension 이 없거나 optimization 설정이 없으면
@@ -471,7 +476,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const optimizationItems: OptimizationItem[] = useMemo(() => {
     if (!optimization || !dimension) return []
     const spendKey = optimization.spendKey ?? "cost"
-    return dimList.map((r) => ({
+    return dimList.filter((r) => !(r as Record<string, any>)._isTotal).map((r) => ({
       key: String(r[dimension.key]),
       label: String(r[dimension.key]),
       spend: Number((r as Record<string, any>)[spendKey]) || 0,
@@ -495,8 +500,16 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           return { ...row, _spike: prev > 0 && Math.abs(pct) >= 0.5, _spikePct: pct, _spikePrev: prev }
         })
       : list
-    return sortList(flagged, dailySort)
-  }, [filtered, allDates, effectiveMetricDefs, dailySort, spendLikeKey])
+    const sorted = sortList(flagged, dailySort)
+    if (!sorted.length) return sorted
+    // "합계"/"일평균" 두 행을 정렬 기준과 무관하게 맨 아래 고정한다 — 캠페인별
+    // 성과 표의 "합계" 행과 같은 관례.
+    return [
+      ...sorted,
+      { date: "합계", ...totals, _isTotal: true },
+      { date: "일평균", ...perDayAverage(totals, effectiveMetricDefs, allDates.length), _isAvg: true },
+    ]
+  }, [filtered, allDates, effectiveMetricDefs, dailySort, spendLikeKey, totals])
 
   // "그룹명별 성과"(이중축 막대 차트) — MediaReport(Meta/Taboola)와 동일한
   // 패턴을 dimension 이 있는 모든 탭(ASA/Criteo/Google Ads/VVC 의 "캠페인",
@@ -575,7 +588,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   // 너무 길어진다는 피드백.
   const dimChartData = useMemo(() => {
     if (!dimension) return []
-    return dimList.map((r) => {
+    return dimList.filter((r) => !(r as Record<string, any>)._isTotal).map((r) => {
       const row = r as Record<string, any>
       const spend = chartSpendKey ? Number(row[chartSpendKey]) || 0 : Number(row.spend) || Number(row.cost) || 0
       const right = objectiveMetric.fromClicks
@@ -706,6 +719,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
               sort={dimSort}
               onSort={toggleSort(dimSort, setDimSort)}
               rowKey={(r) => String(r[dimension.key])}
+              rowClassName={totalsRowClassName}
             />
           </Card>
         </CollapsibleSection>
@@ -776,6 +790,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
             sort={dailySort}
             onSort={toggleSort(dailySort, setDailySort)}
             rowKey={(r) => String(r.date)}
+            rowClassName={totalsRowClassName}
           />
         </Card>
       </CollapsibleSection>
