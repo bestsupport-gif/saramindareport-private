@@ -7,7 +7,7 @@ import {
   persistState, resolveObjectiveMetric, sortList, totalsRowClassName, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { Card, ChartToggleButton, CollapsibleSection, KpiCards, MetricLabelTag, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
+import { Card, ChartToggleButton, CollapsibleSection, DateCell, KpiCards, MetricLabelTag, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
 import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
 import { GoalProgress } from "#/components/GoalProgress"
 import { BudgetPacing } from "#/components/BudgetPacing"
@@ -784,7 +784,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         </Card>
         <Card className="px-0 py-2">
           <SortableTable
-            columns={[{ key: "date", label: "날짜" }, ...metricColumns]}
+            columns={[{ key: "date", label: "날짜", render: (row) => <DateCell date={String(row.date)} /> }, ...metricColumns]}
             columnGroups={metricColumnGroups}
             rows={dailyList}
             sort={dailySort}

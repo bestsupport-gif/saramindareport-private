@@ -8,7 +8,7 @@ import {
   type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { Card, ChartToggleButton, CollapsibleSection, KpiCards, MetricLabelTag, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
+import { Card, ChartToggleButton, CollapsibleSection, DateCell, KpiCards, MetricLabelTag, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
 import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
 import { GoalProgress } from "#/components/GoalProgress"
 import { BudgetPacing } from "#/components/BudgetPacing"
@@ -716,7 +716,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         </Card>
         <Card className="px-0 py-2">
           <SortableTable
-            columns={[{ key: "date", label: "날짜" }, ...extendedMetricColumns]}
+            columns={[{ key: "date", label: "날짜", render: (row) => <DateCell date={String(row.date)} /> }, ...extendedMetricColumns]}
             columnGroups={metricColumnGroups}
             rows={dailyList}
             rowKey={(r) => String(r.date)}

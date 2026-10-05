@@ -4,7 +4,7 @@ import {
   BarChart3, ChevronRight, TrendingDown, TrendingUp,
 } from "lucide-react"
 import { cn } from "#/lib/utils"
-import { fmt, pctChange, type MetricDef } from "#/lib/report"
+import { dateCellParts, fmt, pctChange, type MetricDef } from "#/lib/report"
 
 // KPI 카드 숫자가 바뀔 때(기간 변경, 데이터 로드 완료) 바로 툭 바뀌는 대신
 // 짧게 세어 올라가는 느낌을 준다. prefers-reduced-motion 이면 애니메이션 없이
@@ -47,6 +47,19 @@ export function MetricLabelTag({ label }: { label: string }) {
     <span className="inline-flex items-center rounded-full bg-primary-tint px-2 py-0.5 text-[11px] font-semibold text-primary">
       {label}
     </span>
+  )
+}
+
+// "일별 성과" 표 날짜 컬럼 — "MM-DD 요일"(토=파랑/일=빨강), "합계"/"일평균"
+// 처럼 실제 날짜가 아닌 값은 그대로 보여준다.
+export function DateCell({ date }: { date: string }) {
+  const parts = dateCellParts(date)
+  if (!parts) return <>{date}</>
+  return (
+    <>
+      {parts.mmdd}{" "}
+      <span className={parts.isSun ? "text-bad" : parts.isSat ? "text-primary" : "text-ink-faint"}>{parts.weekday}</span>
+    </>
   )
 }
 

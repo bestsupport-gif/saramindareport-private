@@ -87,6 +87,16 @@ export function totalsRowClassName(row: Record<string, any>): string | undefined
   return row._isTotal || row._isAvg ? "bg-bg font-bold" : undefined
 }
 
+// "일별 성과" 표 날짜 컬럼 — "MM-DD 요일"(목업 확인)로 보여주고 주말은 색을
+// 넣는다. "합계"/"일평균" 처럼 실제 날짜가 아닌 행은 null 을 돌려줘 호출부가
+// 원래 문자열(dateStr) 그대로 보여주게 한다.
+const WEEKDAY_KR = ["일", "월", "화", "수", "목", "금", "토"]
+export function dateCellParts(dateStr: string): { mmdd: string; weekday: string; isSat: boolean; isSun: boolean } | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null
+  const day = new Date(`${dateStr}T00:00:00`).getDay()
+  return { mmdd: dateStr.slice(5), weekday: WEEKDAY_KR[day], isSat: day === 6, isSun: day === 0 }
+}
+
 export function sortList<T extends Record<string, any>>(list: T[], sort: SortState): T[] {
   const mul = sort.dir === "asc" ? 1 : -1
   return list.slice().sort((a, b) => {
