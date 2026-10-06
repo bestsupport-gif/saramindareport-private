@@ -384,7 +384,7 @@ export function GroupTotalReport({ config }: { config: GroupTotalConfig }) {
       <CollapsibleSection
         title="전체 일별 추이"
         hint="선택한 기간·연동된 매체 합산"
-        headerExtra={<ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} />}
+        headerExtra={<ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} allowed={["bar-v", "line", "calendar"]} />}
       >
         <Card>
           <ChartByKind

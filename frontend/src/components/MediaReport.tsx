@@ -739,7 +739,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         headerExtra={(
           <div className="flex items-center gap-2">
             {metricDepthToggle}
-            <ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} />
+            <ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} allowed={["bar-v", "line", "calendar"]} />
           </div>
         )}>
         <Card>

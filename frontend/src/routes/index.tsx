@@ -547,7 +547,7 @@ function SummaryPage() {
       <SectionRow
         title="전체 일별 추이"
         hint="연동된 모든 매체 합산, 선택한 기간 기준"
-        extra={<ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} />}
+        extra={<ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} allowed={["bar-v", "line", "calendar"]} />}
       />
       <Card className="mb-6">
         <ChartByKind kind={dailyChartKind} data={dailyChartData} rightLabel="MMP 설치수" />

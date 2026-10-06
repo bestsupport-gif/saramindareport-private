@@ -807,7 +807,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
         headerExtra={(
           <div className="flex items-center gap-2">
             {metricDepthToggle}
-            <ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} />
+            <ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} allowed={["bar-v", "line", "calendar"]} />
           </div>
         )}
       >
