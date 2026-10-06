@@ -29,6 +29,107 @@ function fmtWon(n: number): string {
   return Math.round(n).toLocaleString("ko-KR")
 }
 
+// 같은 항목(키)은 항상 같은 문구를 받지만(새로고침마다 바뀌면 오히려
+// "왜 다른 소리를 하나" 싶으니), 항목이 다르면 — 같은 탭 안의 1·2·3위든,
+// 다른 탭의 1위끼리든 — 문구가 겹치지 않게 간단한 문자열 해시로 4종 중
+// 하나를 고른다.
+function pickAngle(key: string, mod: number): number {
+  let h = 0
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0
+  return h % mod
+}
+
+interface FlaggedItem {
+  key: string
+  label: string
+  spend: number
+  conversions: number
+  cpi: number
+  spendShare: number
+  cpiAboveAvgPct: number
+  newAvgCpi: number
+  improvementPct: number
+}
+
+// 소재/그룹/예산조정/저효율소재 OFF — 4가지 다른 "방향"의 제안. label 이
+// 실제로는 캠페인/그룹/매체/소재 중 무엇이든(탭마다 다름) 자연스럽게
+// 읽히도록 "해당 항목 안의 소재·캠페인" 식으로 일반화된 표현을 쓴다.
+function strongAngles(f: FlaggedItem, avgCpi: number, conversionLabel: string): ReactNode[] {
+  return [
+    <>
+      <b>{f.label}</b>은(는) 전체 광고비의 <b>{f.spendShare.toFixed(1)}%</b>를 차지하면서 {conversionLabel} 기준 CPI가
+      평균보다 <b>{f.cpiAboveAvgPct.toFixed(0)}%</b> 높습니다. 예산 일부를 상대적으로 효율 좋은 항목으로 재배분하면
+      평균 CPI가 <b>{fmtWon(avgCpi)}원</b> → <b>{fmtWon(f.newAvgCpi)}원</b>으로 개선될 것으로 예상됩니다.
+    </>,
+    <>
+      <b>{f.label}</b>의 CPI가 평균보다 <b>{f.cpiAboveAvgPct.toFixed(0)}%</b> 높아 저효율 소재/캠페인으로 판단됩니다.
+      성과 하위 소재는 OFF 하거나 노출을 축소하는 것을 권장드립니다 — 제외 시 평균 CPI가{" "}
+      <b>{fmtWon(avgCpi)}원</b> → <b>{fmtWon(f.newAvgCpi)}원</b>으로 개선될 것으로 예상됩니다.
+    </>,
+    <>
+      <b>{f.label}</b>은(는) 지출 비중 <b>{f.spendShare.toFixed(1)}%</b> 대비 CPI가 평균보다{" "}
+      <b>{f.cpiAboveAvgPct.toFixed(0)}%</b> 높아 소재 피로도(크리에이티브 노후화)가 의심됩니다. 신규 소재로
+      교체하거나 기존 소재를 리프레시해보시는 것을 권장드립니다.
+    </>,
+    <>
+      <b>{f.label}</b>은(는) CPI가 평균보다 <b>{f.cpiAboveAvgPct.toFixed(0)}%</b> 높은데, 지출 비중은{" "}
+      <b>{f.spendShare.toFixed(1)}%</b>로 큰 편이라 타겟팅·그룹 설정이 효율을 끌어내리고 있을 가능성이 있습니다.
+      타겟팅 범위를 좁히거나 그룹을 세분화해 재구성해보시는 것을 권장드립니다.
+    </>,
+  ]
+}
+
+function mildAngles(f: FlaggedItem, conversionLabel: string): ReactNode[] {
+  return [
+    <>
+      <b>{f.label}</b>은(는) 지출 비중이 <b>{f.spendShare.toFixed(1)}%</b>로 큰 편이고 {conversionLabel} 기준 CPI가
+      평균보다 <b>{f.cpiAboveAvgPct.toFixed(0)}%</b> 높은 수준입니다. 예산 일부를 다른 항목으로 재배분하는 것도
+      고려해볼 만합니다.
+    </>,
+    <>
+      <b>{f.label}</b>은(는) CPI가 평균 대비 <b>{f.cpiAboveAvgPct.toFixed(0)}%</b> 높아 저효율로 넘어갈 조짐이
+      보입니다. 비중을 소폭 줄이며 소재별 성과를 지켜보는 것을 권장드립니다.
+    </>,
+    <>
+      <b>{f.label}</b>은(는) 지출 비중 <b>{f.spendShare.toFixed(1)}%</b>에 CPI가 평균보다{" "}
+      <b>{f.cpiAboveAvgPct.toFixed(0)}%</b> 높습니다. 소재 교체·리프레시를 검토해볼 시점으로 보입니다.
+    </>,
+    <>
+      <b>{f.label}</b>의 CPI가 평균보다 <b>{f.cpiAboveAvgPct.toFixed(0)}%</b> 높은 편이니, 타겟팅·그룹 설정을 한 번
+      점검해보시는 것을 권장드립니다.
+    </>,
+  ]
+}
+
+function neutralAngles(f: FlaggedItem): ReactNode[] {
+  const sign = f.cpiAboveAvgPct >= 0 ? "+" : ""
+  return [
+    <>
+      <b>{f.label}</b>은(는) 지출 비중이 <b>{f.spendShare.toFixed(1)}%</b>로 상위권이며, CPI는 평균과 큰 차이는
+      없지만(평균 대비 {sign}{f.cpiAboveAvgPct.toFixed(0)}%) 비중이 큰 만큼 다음 기간에도 효율 추이를 지켜볼
+      가치가 있습니다.
+    </>,
+    <>
+      <b>{f.label}</b>은(는) 현재 CPI가 평균 수준(평균 대비 {sign}{f.cpiAboveAvgPct.toFixed(0)}%)이라 당장
+      조치보다는, 지출 비중이 <b>{f.spendShare.toFixed(1)}%</b>로 큰 만큼 소재 신선도를 주기적으로 점검하는 것을
+      권장드립니다.
+    </>,
+    <>
+      <b>{f.label}</b>은(는) 지출 비중 <b>{f.spendShare.toFixed(1)}%</b>로 비중이 큰 항목입니다. CPI 자체는
+      평균과 비슷하지만(평균 대비 {sign}{f.cpiAboveAvgPct.toFixed(0)}%), 그룹 내 세부 성과(소재별) 편차가 있는지
+      한 번 들여다볼 가치가 있습니다.
+    </>,
+  ]
+}
+
+function suggestionFor(f: FlaggedItem, avgCpi: number, conversionLabel: string): ReactNode {
+  const strong = f.cpiAboveAvgPct >= 30
+  const mild = f.cpiAboveAvgPct >= 10 && f.cpiAboveAvgPct < 30
+  const tier = strong ? "strong" : mild ? "mild" : "neutral"
+  const angles = strong ? strongAngles(f, avgCpi, conversionLabel) : mild ? mildAngles(f, conversionLabel) : neutralAngles(f)
+  return angles[pickAngle(`${tier}:${f.key}`, angles.length)]
+}
+
 export function OptimizationSuggestions({
   items, conversionLabel = "전환", variant = "paragraph",
 }: {
@@ -121,6 +222,9 @@ export function OptimizationSuggestions({
                 <div className="mt-1 text-[12px] text-ink-sub">
                   지출 비중 <b>{f.spendShare.toFixed(1)}%</b> · CPI <b>{fmtWon(f.cpi)}원</b>
                 </div>
+                <div className="mt-1.5 text-[11.5px] leading-relaxed text-ink-sub">
+                  {suggestionFor(f, avgCpi, conversionLabel)}
+                </div>
               </div>
             )
           })}
@@ -132,35 +236,11 @@ export function OptimizationSuggestions({
   return (
     <OptimizationCard>
       <div className="flex flex-col gap-2">
-        {flagged.map((f) => {
-          // 어조만 격차 크기에 비례해서 다르게 — 숫자는 전부 그대로.
-          const strong = f.cpiAboveAvgPct >= 30
-          const mild = f.cpiAboveAvgPct >= 10 && f.cpiAboveAvgPct < 30
-          return (
-            <div key={f.key} className="text-[12.5px] leading-relaxed text-ink-sub">
-              {strong && (
-                <>
-                  <b>{f.label}</b>은(는) 전체 광고비의 <b>{f.spendShare.toFixed(1)}%</b>를 차지하면서 {conversionLabel} 기준 CPI가
-                  평균보다 <b>{f.cpiAboveAvgPct.toFixed(0)}%</b> 높습니다. 이 항목을 제외하면 평균 CPI가{" "}
-                  <b>{fmtWon(avgCpi)}원</b> → <b>{fmtWon(f.newAvgCpi)}원</b>으로 개선될 것으로 예상됩니다.
-                </>
-              )}
-              {mild && (
-                <>
-                  <b>{f.label}</b>은(는) 지출 비중이 <b>{f.spendShare.toFixed(1)}%</b>로 큰 편이고 {conversionLabel} 기준 CPI가
-                  평균보다 <b>{f.cpiAboveAvgPct.toFixed(0)}%</b> 높은 수준입니다. 예산 배분 전 한 번 더 확인해보시는 것을 권장드립니다.
-                </>
-              )}
-              {!strong && !mild && (
-                <>
-                  <b>{f.label}</b>은(는) 지출 비중이 <b>{f.spendShare.toFixed(1)}%</b>로 상위권이며, CPI는 평균과 큰 차이는
-                  없지만(평균 대비 {f.cpiAboveAvgPct >= 0 ? "+" : ""}
-                  {f.cpiAboveAvgPct.toFixed(0)}%) 비중이 큰 만큼 다음 기간에도 효율 추이를 지켜볼 가치가 있습니다.
-                </>
-              )}
-            </div>
-          )
-        })}
+        {flagged.map((f) => (
+          <div key={f.key} className="text-[12.5px] leading-relaxed text-ink-sub">
+            {suggestionFor(f, avgCpi, conversionLabel)}
+          </div>
+        ))}
       </div>
     </OptimizationCard>
   )
