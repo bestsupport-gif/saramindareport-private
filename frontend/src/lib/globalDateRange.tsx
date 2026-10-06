@@ -4,6 +4,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react"
 import { X } from "lucide-react"
 import { DateRange } from "#/components/filters"
+import { toLocalISODate } from "#/lib/report"
 
 const STORAGE_KEY = "globalDateRange"
 
@@ -46,22 +47,21 @@ export function useGlobalDateRange(): GlobalDateRangeValue {
   return ctx
 }
 
-function toISO(d: Date): string {
-  return d.toISOString().slice(0, 10)
-}
-
 // 자주 쓰는 기간을 매번 달력에서 고르지 않도록 바로가기 버튼으로 둔다 —
-// 전부 "오늘"(로컬 기준) 기준으로 계산한다.
+// 전부 "오늘"(로컬 기준) 기준으로 계산한다. toLocalISODate 를 꼭 써야 한다 —
+// d.toISOString() 로 바꾸면 UTC 기준으로 잘려서, 한국(UTC+9)처럼 UTC보다
+// 앞선 타임존에서는 로컬 자정이 전날 UTC로 밀려 모든 프리셋이 하루씩
+// 당겨져 버린다(예: "지난달"이 9/1~9/30 대신 8/31~9/29로 잡히던 버그).
 const PRESETS: { label: string; range: () => [string, string] }[] = [
-  { label: "오늘", range: () => { const t = toISO(new Date()); return [t, t] } },
-  { label: "어제", range: () => { const d = new Date(); d.setDate(d.getDate() - 1); const t = toISO(d); return [t, t] } },
+  { label: "오늘", range: () => { const t = toLocalISODate(new Date()); return [t, t] } },
+  { label: "어제", range: () => { const d = new Date(); d.setDate(d.getDate() - 1); const t = toLocalISODate(d); return [t, t] } },
   {
     label: "지난 7일",
     range: () => {
       const end = new Date()
       const start = new Date()
       start.setDate(start.getDate() - 6) // 오늘 포함 7일
-      return [toISO(start), toISO(end)]
+      return [toLocalISODate(start), toLocalISODate(end)]
     },
   },
   {
@@ -69,7 +69,7 @@ const PRESETS: { label: string; range: () => [string, string] }[] = [
     range: () => {
       const now = new Date()
       const start = new Date(now.getFullYear(), now.getMonth(), 1)
-      return [toISO(start), toISO(now)]
+      return [toLocalISODate(start), toLocalISODate(now)]
     },
   },
   {
@@ -78,7 +78,7 @@ const PRESETS: { label: string; range: () => [string, string] }[] = [
       const now = new Date()
       const start = new Date(now.getFullYear(), now.getMonth() - 1, 1)
       const end = new Date(now.getFullYear(), now.getMonth(), 0) // 이번 달 1일 - 1일 = 지난달 말일
-      return [toISO(start), toISO(end)]
+      return [toLocalISODate(start), toLocalISODate(end)]
     },
   },
 ]

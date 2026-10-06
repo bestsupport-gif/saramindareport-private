@@ -16,6 +16,19 @@ export interface SortState {
   dir: "asc" | "desc"
 }
 
+// Date → "YYYY-MM-DD", 로컬 달력 기준(타임존 무관). d.toISOString() 은 UTC로
+// 바꿔서 자르는데, 로컬 자정(예: 9/1 00:00 KST, UTC+9)을 UTC로 바꾸면
+// 8/31 15:00 이 돼 날짜가 하루 당겨진다 — "지난달" 등 로컬 자정으로 만든
+// 날짜를 UTC 기준 음수 오프셋(한국 등)에서 쓰면 항상 하루 앞선 날짜가
+// 나오는 버그의 원인이었다. getFullYear/Month/Date(전부 로컬 기준) 로
+// 직접 포맷해 타임존 변환 자체를 건너뛴다.
+export function toLocalISODate(d: Date): string {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, "0")
+  const day = String(d.getDate()).padStart(2, "0")
+  return `${y}-${m}-${day}`
+}
+
 // KPI 카드의 "직전 동기간 대비" 증감율 — 선택한 기간과 정확히 같은 일수만큼
 // 바로 이전 구간을 계산한다(예: 9/10~9/16(7일) 선택 시 직전 동기간은
 // 9/3~9/9). 기간을 명시적으로 고르지 않은 상태(start/end 둘 중 하나라도
@@ -31,8 +44,7 @@ export function getPreviousPeriod(start: string | null, end: string | null): { s
   prevEnd.setDate(prevEnd.getDate() - 1)
   const prevStart = new Date(prevEnd)
   prevStart.setDate(prevStart.getDate() - (days - 1))
-  const iso = (d: Date) => d.toISOString().slice(0, 10)
-  return { start: iso(prevStart), end: iso(prevEnd) }
+  return { start: toLocalISODate(prevStart), end: toLocalISODate(prevEnd) }
 }
 
 // (현재값-직전값)/직전값 × 100. 직전값이 0(또는 없음)이면 0으로 나누기를
