@@ -7,7 +7,10 @@ import {
   persistState, resolveObjectiveMetric, sortList, totalsRowClassName, type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { Card, ChartToggleButton, CollapsibleSection, DateCell, KpiCards, MetricLabelTag, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
+import {
+  Card, ChartToggleButton, CollapsibleSection, DateCell, KpiCards, MetricDepthToggle, MetricLabelTag, StatusPill,
+  TopBar, type KpiCardSpec,
+} from "#/components/ui"
 import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
 import { GoalProgress } from "#/components/GoalProgress"
 import { BudgetPacing } from "#/components/BudgetPacing"
@@ -145,6 +148,9 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   const [groupChartVisible, setGroupChartVisible] = useState(false)
   const [groupChartKind, setGroupChartKind] = useState<ChartKind>("bar-v")
   const [dailyChartKind, setDailyChartKind] = useState<ChartKind>("bar-v")
+  // 캠페인별/일별 성과 표의 MMP 컬럼 전체/핵심 보기 — MMP_FUNNEL_METRIC_DEFS
+  // 처럼 17개나 되는 탭에서 표가 너무 길어지는 것을 기본은 막는다.
+  const [showAllMetrics, setShowAllMetrics] = useState(false)
 
   // localStorage 저장 키. 기존 저장분(osExcluded/networkExcluded)과 호환된다.
   const excludedKey = dimension ? `${dimension.key}Excluded` : null
@@ -434,6 +440,26 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       ]
     : undefined
 
+  // MMP 컬럼이 많은 탭(DA MMP=17개)은 핵심 10개만 기본으로 보여주고, 적은
+  // 탭(CPI MMP=10개)은 애초에 펼칠 게 없어 토글 자체를 안 보여준다.
+  const CORE_MMP_COLUMN_COUNT = 10
+  const canCollapseMetrics = mmpMetricDefs.length > CORE_MMP_COLUMN_COUNT
+  const visibleMmpCount = showAllMetrics || !canCollapseMetrics ? mmpMetricDefs.length : CORE_MMP_COLUMN_COUNT
+  const visibleMetricColumns = canCollapseMetrics
+    ? metricColumns.slice(0, metricDefs.length + visibleMmpCount)
+    : metricColumns
+  const visibleMetricColumnGroups = metricColumnGroups && canCollapseMetrics
+    ? [metricColumnGroups[0], { ...metricColumnGroups[1], span: visibleMmpCount }]
+    : metricColumnGroups
+  const metricDepthToggle = canCollapseMetrics ? (
+    <MetricDepthToggle
+      coreCount={metricDefs.length + CORE_MMP_COLUMN_COUNT}
+      totalCount={metricDefs.length + mmpMetricDefs.length}
+      showAll={showAllMetrics}
+      onChange={setShowAllMetrics}
+    />
+  ) : null
+
   // 이 탭의 현재 필터 범위에서 MMP(에어브릿지) 합계 — 차원/추가차원 표 모두
   // 이 값을 spend 비중으로 나눠서 쓴다(distributeMmpAcrossRows, MediaReport
   // 의 캠페인·소재별 표와 동일한 방식). 실제 귀속이 아니라 미리보기용 추정
@@ -701,6 +727,7 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           hint={`선택한 기간·${dimension.label} 기준, 헤더 클릭으로 정렬`}
           headerExtra={(
             <div className="flex items-center gap-2">
+              {metricDepthToggle}
               {dimChartVisible && <ChartKindPicker value={dimChartKind} onChange={setDimChartKind} />}
               <ChartToggleButton visible={dimChartVisible} onToggle={() => setDimChartVisible((v) => !v)} />
             </div>
@@ -713,8 +740,8 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
           )}
           <Card className="px-0 py-2">
             <SortableTable
-              columns={[{ key: dimension.key, label: dimension.label }, ...metricColumns]}
-              columnGroups={metricColumnGroups}
+              columns={[{ key: dimension.key, label: dimension.label }, ...visibleMetricColumns]}
+              columnGroups={visibleMetricColumnGroups}
               rows={dimList}
               sort={dimSort}
               onSort={toggleSort(dimSort, setDimSort)}
@@ -777,15 +804,20 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
       <CollapsibleSection
         title="일별 성과"
         hint={dimension ? `선택한 기간·${dimension.label} 기준` : "선택한 기간 기준, 헤더 클릭으로 정렬"}
-        headerExtra={<ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} />}
+        headerExtra={(
+          <div className="flex items-center gap-2">
+            {metricDepthToggle}
+            <ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} />
+          </div>
+        )}
       >
         <Card>
           <ChartByKind kind={dailyChartKind} data={dailyChartData} rightLabel={objectiveMetric.label} />
         </Card>
         <Card className="px-0 py-2">
           <SortableTable
-            columns={[{ key: "date", label: "날짜", render: (row) => <DateCell date={String(row.date)} /> }, ...metricColumns]}
-            columnGroups={metricColumnGroups}
+            columns={[{ key: "date", label: "날짜", render: (row) => <DateCell date={String(row.date)} /> }, ...visibleMetricColumns]}
+            columnGroups={visibleMetricColumnGroups}
             rows={dailyList}
             sort={dailySort}
             onSort={toggleSort(dailySort, setDailySort)}

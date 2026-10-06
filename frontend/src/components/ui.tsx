@@ -52,6 +52,38 @@ export function MetricLabelTag({ label }: { label: string }) {
 
 // "일별 성과" 표 날짜 컬럼 — "MM-DD 요일"(토=파랑/일=빨강), "합계"/"일평균"
 // 처럼 실제 날짜가 아닌 값은 그대로 보여준다.
+// 캠페인별/일별 성과 표의 MMP 컬럼이 많은 탭(DA MMP 는 17개)에서 표가 옆으로
+// 너무 길어지는 것을 막는다 — 기본은 핵심 컬럼만, 눌러서 전체로 펼친다.
+// MMP 컬럼이 적은 탭(CPI MMP 는 10개뿐)은 애초에 펼칠 게 없어 호출부가
+// 아예 이 토글을 안 그린다.
+export function MetricDepthToggle({
+  coreCount, totalCount, showAll, onChange,
+}: {
+  coreCount: number
+  totalCount: number
+  showAll: boolean
+  onChange: (v: boolean) => void
+}) {
+  return (
+    <div className="inline-flex items-center gap-0.5 rounded-md border border-line bg-surface p-0.5 text-[11px]">
+      <button
+        type="button"
+        onClick={() => onChange(false)}
+        className={cn("cursor-pointer rounded px-2 py-1 font-semibold", !showAll ? "bg-primary text-white" : "text-ink-faint hover:bg-bg")}
+      >
+        핵심 지표 {coreCount}개
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange(true)}
+        className={cn("cursor-pointer rounded px-2 py-1 font-semibold", showAll ? "bg-primary text-white" : "text-ink-faint hover:bg-bg")}
+      >
+        전체 지표 {totalCount}개
+      </button>
+    </div>
+  )
+}
+
 export function DateCell({ date }: { date: string }) {
   const parts = dateCellParts(date)
   if (!parts) return <>{date}</>

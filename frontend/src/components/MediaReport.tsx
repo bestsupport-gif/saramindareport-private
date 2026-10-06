@@ -8,7 +8,10 @@ import {
   type MetricDef, type SavedView, type SortState,
 } from "#/lib/report"
 import { GlobalDateRangeControl, useGlobalDateRange } from "#/lib/globalDateRange"
-import { Card, ChartToggleButton, CollapsibleSection, DateCell, KpiCards, MetricLabelTag, StatusPill, TopBar, type KpiCardSpec } from "#/components/ui"
+import {
+  Card, ChartToggleButton, CollapsibleSection, DateCell, KpiCards, MetricDepthToggle, MetricLabelTag, StatusPill,
+  TopBar, type KpiCardSpec,
+} from "#/components/ui"
 import { OptimizationSuggestions, type OptimizationItem } from "#/components/OptimizationSuggestions"
 import { GoalProgress } from "#/components/GoalProgress"
 import { BudgetPacing } from "#/components/BudgetPacing"
@@ -124,6 +127,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   const [creativeChartKind, setCreativeChartKind] = useState<ChartKind>("bar-v")
   const [dailyChartKind, setDailyChartKind] = useState<ChartKind>("bar-v")
   const [groupTableSort, setGroupTableSort] = useState<SortState>({ key: "spend", dir: "desc" })
+  const [showAllMetrics, setShowAllMetrics] = useState(false)
 
   const rows = useMemo(() => {
     if (!data) return []
@@ -515,6 +519,26 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
       ]
     : undefined
 
+  // MMP 컬럼이 많아(DA MMP=17개) 표가 옆으로 너무 길어지는 것을 막는다 —
+  // SimpleReport.tsx 와 동일한 원리.
+  const CORE_MMP_COLUMN_COUNT = 10
+  const canCollapseMetrics = mmpMerge != null && MMP_FUNNEL_METRIC_DEFS.length > CORE_MMP_COLUMN_COUNT
+  const visibleMmpCount = showAllMetrics || !canCollapseMetrics ? MMP_FUNNEL_METRIC_DEFS.length : CORE_MMP_COLUMN_COUNT
+  const visibleMetricColumns = canCollapseMetrics
+    ? extendedMetricColumns.slice(0, metricDefs.length + visibleMmpCount)
+    : extendedMetricColumns
+  const visibleMetricColumnGroups = metricColumnGroups && canCollapseMetrics
+    ? [metricColumnGroups[0], { ...metricColumnGroups[1], span: visibleMmpCount }]
+    : metricColumnGroups
+  const metricDepthToggle = canCollapseMetrics ? (
+    <MetricDepthToggle
+      coreCount={metricDefs.length + CORE_MMP_COLUMN_COUNT}
+      totalCount={metricDefs.length + MMP_FUNNEL_METRIC_DEFS.length}
+      showAll={showAllMetrics}
+      onChange={setShowAllMetrics}
+    />
+  ) : null
+
   const toggleSort = (sort: SortState, set: (s: SortState) => void) => (key: string) => {
     if (sort.key === key) set({ key, dir: sort.dir === "desc" ? "asc" : "desc" })
     else set({ key, dir: "desc" })
@@ -569,6 +593,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         hint="선택한 기간·캠페인 기준, 헤더 클릭으로 정렬"
         headerExtra={(
           <div className="flex items-center gap-2">
+            {metricDepthToggle}
             {campaignChartVisible && <ChartKindPicker value={campaignChartKind} onChange={setCampaignChartKind} />}
             <ChartToggleButton visible={campaignChartVisible} onToggle={() => setCampaignChartVisible((v) => !v)} />
           </div>
@@ -581,8 +606,8 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         )}
         <Card className="px-0 py-2">
           <SortableTable
-            columns={[{ key: "campaign", label: "캠페인", sortable: false }, ...extendedMetricColumns]}
-            columnGroups={metricColumnGroups}
+            columns={[{ key: "campaign", label: "캠페인", sortable: false }, ...visibleMetricColumns]}
+            columnGroups={visibleMetricColumnGroups}
             rows={campaignList}
             sort={campaignSort}
             onSort={toggleSort(campaignSort, setCampaignSort)}
@@ -631,6 +656,7 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
         hint="아래에서 특정 캠페인만 골라 볼 수 있어요 (기간은 상단 전역 필터를 따릅니다)"
         headerExtra={(
           <div className="flex items-center gap-2">
+            {metricDepthToggle}
             {creativeChartVisible && <ChartKindPicker value={creativeChartKind} onChange={setCreativeChartKind} />}
             <ChartToggleButton visible={creativeChartVisible} onToggle={() => setCreativeChartVisible((v) => !v)} />
           </div>
@@ -697,9 +723,9 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
                   )
                 },
               },
-              ...extendedMetricColumns,
+              ...visibleMetricColumns,
             ]}
-            columnGroups={metricColumnGroups}
+            columnGroups={visibleMetricColumnGroups}
             rows={creativeList}
             sort={creativeSort}
             onSort={toggleSort(creativeSort, setCreativeSort)}
@@ -710,14 +736,19 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
 
       <CollapsibleSection title="일별 성과"
         hint={mmpMerge ? "선택한 기간 기준 (MMP 퍼널은 캠페인 선택과 무관하게 기간 전체 합계)" : "선택한 기간·캠페인 기준"}
-        headerExtra={<ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} />}>
+        headerExtra={(
+          <div className="flex items-center gap-2">
+            {metricDepthToggle}
+            <ChartKindPicker value={dailyChartKind} onChange={setDailyChartKind} />
+          </div>
+        )}>
         <Card>
           <ChartByKind kind={dailyChartKind} data={dailyChartData} rightLabel={objectiveMetric.label} />
         </Card>
         <Card className="px-0 py-2">
           <SortableTable
-            columns={[{ key: "date", label: "날짜", render: (row) => <DateCell date={String(row.date)} /> }, ...extendedMetricColumns]}
-            columnGroups={metricColumnGroups}
+            columns={[{ key: "date", label: "날짜", render: (row) => <DateCell date={String(row.date)} /> }, ...visibleMetricColumns]}
+            columnGroups={visibleMetricColumnGroups}
             rows={dailyList}
             rowKey={(r) => String(r.date)}
             rowClassName={totalsRowClassName}
