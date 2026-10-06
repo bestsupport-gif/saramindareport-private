@@ -24,6 +24,14 @@ function colAlign<T>(c: Column<T>, i: number): "left" | "center" | "right" {
 export interface ColumnGroup {
   label: string
   span: number
+  /* 두 그룹을 색으로 구분할 때만 준다(예: "광고 지표" vs "앱 지표(MMP)") —
+     안 주면 기존처럼 중립 회색. */
+  tone?: "primary" | "da"
+}
+
+const GROUP_TONE_CLS: Record<"primary" | "da", string> = {
+  primary: "bg-primary-tint text-primary",
+  da: "bg-da-tint text-da",
 }
 
 function renderHeaderCell<T>(
@@ -100,7 +108,10 @@ export function SortableTable<T extends Record<string, any>>({
                   key={gi}
                   colSpan={g.span}
                   scope="colgroup"
-                  className="whitespace-nowrap border-b border-line bg-bg px-2.5 py-1.5 text-center text-[10.5px] font-semibold uppercase tracking-wide text-ink-faint"
+                  className={cn(
+                    "whitespace-nowrap border-b border-line px-2.5 py-1.5 text-center text-[10.5px] font-semibold uppercase tracking-wide",
+                    g.tone ? GROUP_TONE_CLS[g.tone] : "bg-bg text-ink-faint",
+                  )}
                 >
                   {g.label}
                 </th>

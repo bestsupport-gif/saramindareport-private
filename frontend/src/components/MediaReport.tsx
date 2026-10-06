@@ -514,8 +514,8 @@ export function MediaReport({ config }: { config: MediaReportConfig }) {
   // 보여준다 — SimpleReport.tsx 와 동일한 원리.
   const metricColumnGroups = mmpMerge
     ? [
-        { label: "광고 지표", span: metricDefs.length },
-        { label: "앱 지표(MMP)", span: MMP_FUNNEL_METRIC_DEFS.length },
+        { label: "광고 지표", span: metricDefs.length, tone: "primary" as const },
+        { label: "앱 지표(MMP)", span: MMP_FUNNEL_METRIC_DEFS.length, tone: "da" as const },
       ]
     : undefined
 

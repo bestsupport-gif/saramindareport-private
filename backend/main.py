@@ -332,7 +332,7 @@ def health():
     # BUILD_MARKER: 배포가 최신 커밋을 반영했는지 확인하는 용도. 커밋할 때마다
     # 사람이 직접 바꾼다(자동 계산 아님 — 이미지에 .git 이 없을 수도 있어서
     # 커밋 SHA 를 신뢰 못 함). 이 값이 바뀌어 보이면 배포가 이 커밋까지 온 것.
-    return {"status": "ok", "build": "2026-10-06-metric-depth-toggle-v42"}
+    return {"status": "ok", "build": "2026-10-06-header-tone-v43"}
 
 
 def _read(source: str):
@@ -783,7 +783,7 @@ def get_fx_rates(start: str, end: str):
 # 하나 때문에 VVC 탭 전체가 깨지면 안 된다.
 YOUTUBE_CHANNEL_HANDLE = "ch_saramin"
 YOUTUBE_SUB_CACHE_FILE = DATA_DIR / "youtube_subscribers_cache.json"
-DEFAULT_YOUTUBE_SUBSCRIBERS = 12000  # 실제 연동 전부 실패 시 보여주는 더미값
+DEFAULT_YOUTUBE_SUBSCRIBERS = 60000  # 실제 연동 전부 실패 시 보여주는 더미값
 
 
 def _parse_korean_subscriber_count(text: str) -> int:

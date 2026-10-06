@@ -435,8 +435,8 @@ export function SimpleReport({ config }: { config: SimpleReportConfig }) {
   // 1단 헤더로 그린다).
   const metricColumnGroups = mmpMerge
     ? [
-        { label: "광고 지표", span: metricDefs.length },
-        { label: "앱 지표(MMP)", span: mmpMetricDefs.length },
+        { label: "광고 지표", span: metricDefs.length, tone: "primary" as const },
+        { label: "앱 지표(MMP)", span: mmpMetricDefs.length, tone: "da" as const },
       ]
     : undefined
 
