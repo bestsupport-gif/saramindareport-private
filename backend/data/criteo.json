@@ -1,0 +1,998 @@
+{
+  "updatedAt": "2026-12-30T06:00:00.000Z",
+  "advertiserId": 99000,
+  "rows": [
+    {
+      "date": "2026-10-29",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 116,
+      "impressions": 9804,
+      "cost": 13158
+    },
+    {
+      "date": "2026-10-29",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 192,
+      "impressions": 6844,
+      "cost": 23116
+    },
+    {
+      "date": "2026-10-30",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 322,
+      "impressions": 10838,
+      "cost": 48255
+    },
+    {
+      "date": "2026-10-30",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 98,
+      "impressions": 13147,
+      "cost": 21211
+    },
+    {
+      "date": "2026-10-31",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 474,
+      "impressions": 16331,
+      "cost": 120976
+    },
+    {
+      "date": "2026-10-31",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 309,
+      "impressions": 17330,
+      "cost": 56395
+    },
+    {
+      "date": "2026-11-01",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 84,
+      "impressions": 12606,
+      "cost": 4473
+    },
+    {
+      "date": "2026-11-01",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 189,
+      "impressions": 15594,
+      "cost": 50505
+    },
+    {
+      "date": "2026-11-02",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 339,
+      "impressions": 12354,
+      "cost": 35279
+    },
+    {
+      "date": "2026-11-02",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 465,
+      "impressions": 17743,
+      "cost": 52235
+    },
+    {
+      "date": "2026-11-03",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 589,
+      "impressions": 19947,
+      "cost": 65749
+    },
+    {
+      "date": "2026-11-03",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 472,
+      "impressions": 16867,
+      "cost": 33307
+    },
+    {
+      "date": "2026-11-04",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 236,
+      "impressions": 9119,
+      "cost": 41292
+    },
+    {
+      "date": "2026-11-04",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 92,
+      "impressions": 8599,
+      "cost": 26582
+    },
+    {
+      "date": "2026-11-05",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 40,
+      "impressions": 2550,
+      "cost": 11816
+    },
+    {
+      "date": "2026-11-05",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 215,
+      "impressions": 10064,
+      "cost": 18931
+    },
+    {
+      "date": "2026-11-06",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 308,
+      "impressions": 14437,
+      "cost": 73241
+    },
+    {
+      "date": "2026-11-06",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 197,
+      "impressions": 19161,
+      "cost": 37176
+    },
+    {
+      "date": "2026-11-07",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 100,
+      "impressions": 12275,
+      "cost": 21703
+    },
+    {
+      "date": "2026-11-07",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 127,
+      "impressions": 14250,
+      "cost": 33452
+    },
+    {
+      "date": "2026-11-08",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 173,
+      "impressions": 18281,
+      "cost": 22698
+    },
+    {
+      "date": "2026-11-08",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 218,
+      "impressions": 18064,
+      "cost": 15487
+    },
+    {
+      "date": "2026-11-09",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 214,
+      "impressions": 19811,
+      "cost": 62408
+    },
+    {
+      "date": "2026-11-09",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 259,
+      "impressions": 15099,
+      "cost": 50949
+    },
+    {
+      "date": "2026-11-10",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 68,
+      "impressions": 19933,
+      "cost": 8179
+    },
+    {
+      "date": "2026-11-10",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 292,
+      "impressions": 16639,
+      "cost": 20158
+    },
+    {
+      "date": "2026-11-11",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 211,
+      "impressions": 17234,
+      "cost": 51894
+    },
+    {
+      "date": "2026-11-11",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 421,
+      "impressions": 14877,
+      "cost": 40098
+    },
+    {
+      "date": "2026-11-12",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 58,
+      "impressions": 13629,
+      "cost": 17281
+    },
+    {
+      "date": "2026-11-12",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 83,
+      "impressions": 19840,
+      "cost": 21159
+    },
+    {
+      "date": "2026-11-13",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 165,
+      "impressions": 12240,
+      "cost": 35312
+    },
+    {
+      "date": "2026-11-13",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 258,
+      "impressions": 18627,
+      "cost": 27528
+    },
+    {
+      "date": "2026-11-14",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 8,
+      "impressions": 4572,
+      "cost": 1708
+    },
+    {
+      "date": "2026-11-14",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 0,
+      "impressions": 2720,
+      "cost": 0
+    },
+    {
+      "date": "2026-11-15",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 215,
+      "impressions": 8208,
+      "cost": 25000
+    },
+    {
+      "date": "2026-11-15",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 221,
+      "impressions": 16646,
+      "cost": 32427
+    },
+    {
+      "date": "2026-11-16",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 60,
+      "impressions": 2347,
+      "cost": 13880
+    },
+    {
+      "date": "2026-11-16",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 6,
+      "impressions": 3450,
+      "cost": 752
+    },
+    {
+      "date": "2026-11-17",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 1,
+      "impressions": 1616,
+      "cost": 264
+    },
+    {
+      "date": "2026-11-17",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 268,
+      "impressions": 16478,
+      "cost": 41137
+    },
+    {
+      "date": "2026-11-18",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 113,
+      "impressions": 7418,
+      "cost": 7968
+    },
+    {
+      "date": "2026-11-18",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 17,
+      "impressions": 776,
+      "cost": 2842
+    },
+    {
+      "date": "2026-11-19",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 212,
+      "impressions": 8388,
+      "cost": 25032
+    },
+    {
+      "date": "2026-11-19",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 11,
+      "impressions": 4108,
+      "cost": 1498
+    },
+    {
+      "date": "2026-11-20",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 11,
+      "impressions": 813,
+      "cost": 3193
+    },
+    {
+      "date": "2026-11-20",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 380,
+      "impressions": 17758,
+      "cost": 63668
+    },
+    {
+      "date": "2026-11-21",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 172,
+      "impressions": 16235,
+      "cost": 33409
+    },
+    {
+      "date": "2026-11-21",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 17,
+      "impressions": 14705,
+      "cost": 1097
+    },
+    {
+      "date": "2026-11-22",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 83,
+      "impressions": 13814,
+      "cost": 4691
+    },
+    {
+      "date": "2026-11-22",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 261,
+      "impressions": 18993,
+      "cost": 73261
+    },
+    {
+      "date": "2026-11-23",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 154,
+      "impressions": 6421,
+      "cost": 21908
+    },
+    {
+      "date": "2026-11-23",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 16,
+      "impressions": 3408,
+      "cost": 2688
+    },
+    {
+      "date": "2026-11-24",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 135,
+      "impressions": 19604,
+      "cost": 36848
+    },
+    {
+      "date": "2026-11-24",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 401,
+      "impressions": 18837,
+      "cost": 38261
+    },
+    {
+      "date": "2026-11-25",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 480,
+      "impressions": 19089,
+      "cost": 112008
+    },
+    {
+      "date": "2026-11-25",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 6,
+      "impressions": 3805,
+      "cost": 1138
+    },
+    {
+      "date": "2026-11-26",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 50,
+      "impressions": 6218,
+      "cost": 9949
+    },
+    {
+      "date": "2026-11-26",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 245,
+      "impressions": 9206,
+      "cost": 64656
+    },
+    {
+      "date": "2026-11-27",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 21,
+      "impressions": 1232,
+      "cost": 5032
+    },
+    {
+      "date": "2026-11-27",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 78,
+      "impressions": 15091,
+      "cost": 17158
+    },
+    {
+      "date": "2026-11-28",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 25,
+      "impressions": 1547,
+      "cost": 5682
+    },
+    {
+      "date": "2026-11-28",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 38,
+      "impressions": 2823,
+      "cost": 2886
+    },
+    {
+      "date": "2026-11-29",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 245,
+      "impressions": 8360,
+      "cost": 15464
+    },
+    {
+      "date": "2026-11-29",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 165,
+      "impressions": 15865,
+      "cost": 35421
+    },
+    {
+      "date": "2026-11-30",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 270,
+      "impressions": 14705,
+      "cost": 43453
+    },
+    {
+      "date": "2026-11-30",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 156,
+      "impressions": 13836,
+      "cost": 23840
+    },
+    {
+      "date": "2026-12-01",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 243,
+      "impressions": 18531,
+      "cost": 21377
+    },
+    {
+      "date": "2026-12-01",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 211,
+      "impressions": 14060,
+      "cost": 15547
+    },
+    {
+      "date": "2026-12-02",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 7,
+      "impressions": 1422,
+      "cost": 1515
+    },
+    {
+      "date": "2026-12-02",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 81,
+      "impressions": 4950,
+      "cost": 21520
+    },
+    {
+      "date": "2026-12-03",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 96,
+      "impressions": 9523,
+      "cost": 18089
+    },
+    {
+      "date": "2026-12-03",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 106,
+      "impressions": 15184,
+      "cost": 18761
+    },
+    {
+      "date": "2026-12-04",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 14,
+      "impressions": 973,
+      "cost": 1204
+    },
+    {
+      "date": "2026-12-04",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 378,
+      "impressions": 16074,
+      "cost": 89188
+    },
+    {
+      "date": "2026-12-05",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 417,
+      "impressions": 14070,
+      "cost": 41093
+    },
+    {
+      "date": "2026-12-05",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 235,
+      "impressions": 7969,
+      "cost": 50243
+    },
+    {
+      "date": "2026-12-06",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 99,
+      "impressions": 4570,
+      "cost": 8870
+    },
+    {
+      "date": "2026-12-06",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 210,
+      "impressions": 16520,
+      "cost": 13776
+    },
+    {
+      "date": "2026-12-07",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 62,
+      "impressions": 6192,
+      "cost": 5102
+    },
+    {
+      "date": "2026-12-07",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 362,
+      "impressions": 18163,
+      "cost": 98491
+    },
+    {
+      "date": "2026-12-08",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 441,
+      "impressions": 16349,
+      "cost": 40281
+    },
+    {
+      "date": "2026-12-08",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 246,
+      "impressions": 16242,
+      "cost": 23649
+    },
+    {
+      "date": "2026-12-09",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 368,
+      "impressions": 17738,
+      "cost": 36091
+    },
+    {
+      "date": "2026-12-09",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 174,
+      "impressions": 15924,
+      "cost": 24492
+    },
+    {
+      "date": "2026-12-10",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 127,
+      "impressions": 10315,
+      "cost": 25525
+    },
+    {
+      "date": "2026-12-10",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 124,
+      "impressions": 12862,
+      "cost": 26359
+    },
+    {
+      "date": "2026-12-11",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 24,
+      "impressions": 6265,
+      "cost": 6075
+    },
+    {
+      "date": "2026-12-11",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 180,
+      "impressions": 13465,
+      "cost": 38395
+    },
+    {
+      "date": "2026-12-12",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 95,
+      "impressions": 8799,
+      "cost": 19243
+    },
+    {
+      "date": "2026-12-12",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 126,
+      "impressions": 6831,
+      "cost": 36028
+    },
+    {
+      "date": "2026-12-13",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 130,
+      "impressions": 8545,
+      "cost": 33930
+    },
+    {
+      "date": "2026-12-13",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 17,
+      "impressions": 11055,
+      "cost": 4964
+    },
+    {
+      "date": "2026-12-14",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 523,
+      "impressions": 18002,
+      "cost": 132369
+    },
+    {
+      "date": "2026-12-14",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 40,
+      "impressions": 18500,
+      "cost": 6927
+    },
+    {
+      "date": "2026-12-15",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 208,
+      "impressions": 15336,
+      "cost": 33420
+    },
+    {
+      "date": "2026-12-15",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 55,
+      "impressions": 2990,
+      "cost": 3115
+    },
+    {
+      "date": "2026-12-16",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 59,
+      "impressions": 2212,
+      "cost": 10919
+    },
+    {
+      "date": "2026-12-16",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 115,
+      "impressions": 6520,
+      "cost": 16633
+    },
+    {
+      "date": "2026-12-17",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 55,
+      "impressions": 2924,
+      "cost": 13133
+    },
+    {
+      "date": "2026-12-17",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 163,
+      "impressions": 12043,
+      "cost": 42968
+    },
+    {
+      "date": "2026-12-18",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 225,
+      "impressions": 9983,
+      "cost": 34522
+    },
+    {
+      "date": "2026-12-18",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 405,
+      "impressions": 16857,
+      "cost": 68177
+    },
+    {
+      "date": "2026-12-19",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 224,
+      "impressions": 18595,
+      "cost": 65506
+    },
+    {
+      "date": "2026-12-19",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 9,
+      "impressions": 1398,
+      "cost": 1009
+    },
+    {
+      "date": "2026-12-20",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 8,
+      "impressions": 1110,
+      "cost": 875
+    },
+    {
+      "date": "2026-12-20",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 113,
+      "impressions": 11607,
+      "cost": 15395
+    },
+    {
+      "date": "2026-12-21",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 31,
+      "impressions": 7292,
+      "cost": 5119
+    },
+    {
+      "date": "2026-12-21",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 125,
+      "impressions": 14600,
+      "cost": 19614
+    },
+    {
+      "date": "2026-12-22",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 324,
+      "impressions": 12260,
+      "cost": 90479
+    },
+    {
+      "date": "2026-12-22",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 135,
+      "impressions": 5212,
+      "cost": 16402
+    },
+    {
+      "date": "2026-12-23",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 369,
+      "impressions": 12708,
+      "cost": 42000
+    },
+    {
+      "date": "2026-12-23",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 102,
+      "impressions": 8642,
+      "cost": 9467
+    },
+    {
+      "date": "2026-12-24",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 57,
+      "impressions": 3906,
+      "cost": 9414
+    },
+    {
+      "date": "2026-12-24",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 145,
+      "impressions": 15366,
+      "cost": 39095
+    },
+    {
+      "date": "2026-12-25",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 359,
+      "impressions": 13188,
+      "cost": 79677
+    },
+    {
+      "date": "2026-12-25",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 152,
+      "impressions": 5690,
+      "cost": 43124
+    },
+    {
+      "date": "2026-12-26",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 112,
+      "impressions": 14010,
+      "cost": 23795
+    },
+    {
+      "date": "2026-12-26",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 56,
+      "impressions": 1973,
+      "cost": 8593
+    },
+    {
+      "date": "2026-12-27",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 29,
+      "impressions": 3088,
+      "cost": 4309
+    },
+    {
+      "date": "2026-12-27",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 205,
+      "impressions": 7957,
+      "cost": 35676
+    },
+    {
+      "date": "2026-12-28",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 130,
+      "impressions": 7572,
+      "cost": 13856
+    },
+    {
+      "date": "2026-12-28",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 139,
+      "impressions": 10536,
+      "cost": 8157
+    },
+    {
+      "date": "2026-12-29",
+      "campaignId": "900001",
+      "campaign": "Demo App Install - iOS",
+      "clicks": 19,
+      "impressions": 1168,
+      "cost": 3160
+    },
+    {
+      "date": "2026-12-29",
+      "campaignId": "900002",
+      "campaign": "Demo App Install - AOS",
+      "clicks": 420,
+      "impressions": 18017,
+      "cost": 125441
+    }
+  ]
+}

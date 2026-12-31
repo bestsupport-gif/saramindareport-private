@@ -1,0 +1,798 @@
+{
+  "updatedAt": "2026-12-30T06:00:00.000Z",
+  "rows": [
+    {
+      "date": "2026-11-04",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 136251.62,
+      "impressions": 411351,
+      "clicks": 1422
+    },
+    {
+      "date": "2026-11-04",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 274908.02,
+      "impressions": 710300,
+      "clicks": 6657
+    },
+    {
+      "date": "2026-11-05",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 22547.1,
+      "impressions": 107611,
+      "clicks": 371
+    },
+    {
+      "date": "2026-11-05",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 110237.86,
+      "impressions": 536505,
+      "clicks": 3874
+    },
+    {
+      "date": "2026-11-06",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 180863.06,
+      "impressions": 454169,
+      "clicks": 4472
+    },
+    {
+      "date": "2026-11-08",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 64970.79,
+      "impressions": 205048,
+      "clicks": 2258
+    },
+    {
+      "date": "2026-11-08",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 81168.68,
+      "impressions": 292680,
+      "clicks": 1891
+    },
+    {
+      "date": "2026-11-09",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 139675.34,
+      "impressions": 420737,
+      "clicks": 3174
+    },
+    {
+      "date": "2026-11-09",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 163207.48,
+      "impressions": 580618,
+      "clicks": 3644
+    },
+    {
+      "date": "2026-11-10",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 155408.3,
+      "impressions": 488227,
+      "clicks": 5179
+    },
+    {
+      "date": "2026-11-10",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 56940.67,
+      "impressions": 198393,
+      "clicks": 1452
+    },
+    {
+      "date": "2026-11-11",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 147207.45,
+      "impressions": 619134,
+      "clicks": 4390
+    },
+    {
+      "date": "2026-11-11",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 207475.76,
+      "impressions": 571003,
+      "clicks": 5772
+    },
+    {
+      "date": "2026-11-12",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 106971.71,
+      "impressions": 437202,
+      "clicks": 3066
+    },
+    {
+      "date": "2026-11-13",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 230720.49,
+      "impressions": 719639,
+      "clicks": 4023
+    },
+    {
+      "date": "2026-11-14",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 127488.02,
+      "impressions": 380813,
+      "clicks": 3522
+    },
+    {
+      "date": "2026-11-16",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 80271.53,
+      "impressions": 344024,
+      "clicks": 3758
+    },
+    {
+      "date": "2026-11-16",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 63742.05,
+      "impressions": 313528,
+      "clicks": 1786
+    },
+    {
+      "date": "2026-11-17",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 150729.23,
+      "impressions": 523834,
+      "clicks": 5226
+    },
+    {
+      "date": "2026-11-17",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 109464.73,
+      "impressions": 357536,
+      "clicks": 2792
+    },
+    {
+      "date": "2026-11-18",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 100301.01,
+      "impressions": 346546,
+      "clicks": 3126
+    },
+    {
+      "date": "2026-11-18",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 165822.4,
+      "impressions": 526054,
+      "clicks": 4499
+    },
+    {
+      "date": "2026-11-19",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 111793.94,
+      "impressions": 334702,
+      "clicks": 2525
+    },
+    {
+      "date": "2026-11-19",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 112889.63,
+      "impressions": 318200,
+      "clicks": 1218
+    },
+    {
+      "date": "2026-11-20",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 101185.4,
+      "impressions": 278682,
+      "clicks": 1785
+    },
+    {
+      "date": "2026-11-20",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 205622.49,
+      "impressions": 666382,
+      "clicks": 5709
+    },
+    {
+      "date": "2026-11-21",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 139540.23,
+      "impressions": 646260,
+      "clicks": 6413
+    },
+    {
+      "date": "2026-11-22",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 198970.41,
+      "impressions": 500274,
+      "clicks": 4814
+    },
+    {
+      "date": "2026-11-23",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 169127.03,
+      "impressions": 423112,
+      "clicks": 2674
+    },
+    {
+      "date": "2026-11-23",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 85978.92,
+      "impressions": 407483,
+      "clicks": 4057
+    },
+    {
+      "date": "2026-11-24",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 160547.44,
+      "impressions": 593937,
+      "clicks": 3160
+    },
+    {
+      "date": "2026-11-24",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 152217.06,
+      "impressions": 448402,
+      "clicks": 3649
+    },
+    {
+      "date": "2026-11-25",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 191496.81,
+      "impressions": 548146,
+      "clicks": 5723
+    },
+    {
+      "date": "2026-11-26",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 149513.39,
+      "impressions": 569552,
+      "clicks": 5476
+    },
+    {
+      "date": "2026-11-27",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 120494.02,
+      "impressions": 534930,
+      "clicks": 5276
+    },
+    {
+      "date": "2026-11-27",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 177819.53,
+      "impressions": 775547,
+      "clicks": 3362
+    },
+    {
+      "date": "2026-11-28",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 32246.87,
+      "impressions": 121355,
+      "clicks": 531
+    },
+    {
+      "date": "2026-11-28",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 131165.51,
+      "impressions": 638596,
+      "clicks": 6841
+    },
+    {
+      "date": "2026-11-29",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 202756.21,
+      "impressions": 511709,
+      "clicks": 4041
+    },
+    {
+      "date": "2026-11-29",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 224781.09,
+      "impressions": 657574,
+      "clicks": 2168
+    },
+    {
+      "date": "2026-11-30",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 36350.41,
+      "impressions": 143569,
+      "clicks": 924
+    },
+    {
+      "date": "2026-11-30",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 27763.51,
+      "impressions": 134273,
+      "clicks": 500
+    },
+    {
+      "date": "2026-12-01",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 103578.32,
+      "impressions": 267297,
+      "clicks": 2514
+    },
+    {
+      "date": "2026-12-01",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 178118.94,
+      "impressions": 554191,
+      "clicks": 4646
+    },
+    {
+      "date": "2026-12-03",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 165650.59,
+      "impressions": 451255,
+      "clicks": 4439
+    },
+    {
+      "date": "2026-12-04",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 121979.62,
+      "impressions": 370378,
+      "clicks": 1645
+    },
+    {
+      "date": "2026-12-04",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 45145.27,
+      "impressions": 119673,
+      "clicks": 1060
+    },
+    {
+      "date": "2026-12-05",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 179301.59,
+      "impressions": 574226,
+      "clicks": 5253
+    },
+    {
+      "date": "2026-12-05",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 229845.71,
+      "impressions": 616152,
+      "clicks": 2823
+    },
+    {
+      "date": "2026-12-06",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 97894.18,
+      "impressions": 439542,
+      "clicks": 4602
+    },
+    {
+      "date": "2026-12-07",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 177089.18,
+      "impressions": 542620,
+      "clicks": 4461
+    },
+    {
+      "date": "2026-12-07",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 44774.38,
+      "impressions": 172338,
+      "clicks": 1899
+    },
+    {
+      "date": "2026-12-08",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 200462.31,
+      "impressions": 537890,
+      "clicks": 3963
+    },
+    {
+      "date": "2026-12-08",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 36760.33,
+      "impressions": 153451,
+      "clicks": 1105
+    },
+    {
+      "date": "2026-12-09",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 199009.04,
+      "impressions": 541688,
+      "clicks": 6303
+    },
+    {
+      "date": "2026-12-10",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 167007.45,
+      "impressions": 460459,
+      "clicks": 1898
+    },
+    {
+      "date": "2026-12-10",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 47854.76,
+      "impressions": 211069,
+      "clicks": 1574
+    },
+    {
+      "date": "2026-12-11",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 178492.34,
+      "impressions": 546754,
+      "clicks": 5128
+    },
+    {
+      "date": "2026-12-11",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 197918.74,
+      "impressions": 666560,
+      "clicks": 4985
+    },
+    {
+      "date": "2026-12-12",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 188211.54,
+      "impressions": 582438,
+      "clicks": 4692
+    },
+    {
+      "date": "2026-12-12",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 121867.54,
+      "impressions": 329611,
+      "clicks": 3636
+    },
+    {
+      "date": "2026-12-13",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 38167.75,
+      "impressions": 157953,
+      "clicks": 650
+    },
+    {
+      "date": "2026-12-13",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 78860.22,
+      "impressions": 255110,
+      "clicks": 3006
+    },
+    {
+      "date": "2026-12-14",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 38069.72,
+      "impressions": 129333,
+      "clicks": 742
+    },
+    {
+      "date": "2026-12-15",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 203400.65,
+      "impressions": 599175,
+      "clicks": 3762
+    },
+    {
+      "date": "2026-12-15",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 122053.85,
+      "impressions": 335328,
+      "clicks": 1666
+    },
+    {
+      "date": "2026-12-16",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 146544.74,
+      "impressions": 367177,
+      "clicks": 1310
+    },
+    {
+      "date": "2026-12-17",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 31161.66,
+      "impressions": 114080,
+      "clicks": 1107
+    },
+    {
+      "date": "2026-12-18",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 38564.37,
+      "impressions": 172902,
+      "clicks": 2019
+    },
+    {
+      "date": "2026-12-20",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 199580.8,
+      "impressions": 654103,
+      "clicks": 4434
+    },
+    {
+      "date": "2026-12-20",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 186852.55,
+      "impressions": 576444,
+      "clicks": 2092
+    },
+    {
+      "date": "2026-12-21",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 45572.78,
+      "impressions": 162543,
+      "clicks": 1860
+    },
+    {
+      "date": "2026-12-21",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 204869.14,
+      "impressions": 718002,
+      "clicks": 6757
+    },
+    {
+      "date": "2026-12-22",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 45317.26,
+      "impressions": 117888,
+      "clicks": 1291
+    },
+    {
+      "date": "2026-12-22",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 68091.75,
+      "impressions": 209038,
+      "clicks": 2440
+    },
+    {
+      "date": "2026-12-23",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 122031.61,
+      "impressions": 569444,
+      "clicks": 3659
+    },
+    {
+      "date": "2026-12-23",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 282450.37,
+      "impressions": 719579,
+      "clicks": 7273
+    },
+    {
+      "date": "2026-12-24",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 193492.13,
+      "impressions": 571279,
+      "clicks": 6370
+    },
+    {
+      "date": "2026-12-24",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 49945.39,
+      "impressions": 205023,
+      "clicks": 1365
+    },
+    {
+      "date": "2026-12-25",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 230940.58,
+      "impressions": 695461,
+      "clicks": 2824
+    },
+    {
+      "date": "2026-12-26",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 214640.87,
+      "impressions": 581873,
+      "clicks": 3802
+    },
+    {
+      "date": "2026-12-26",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 109464.57,
+      "impressions": 339057,
+      "clicks": 4043
+    },
+    {
+      "date": "2026-12-27",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 38201.08,
+      "impressions": 121087,
+      "clicks": 1425
+    },
+    {
+      "date": "2026-12-27",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 199196.57,
+      "impressions": 720357,
+      "clicks": 7569
+    },
+    {
+      "date": "2026-12-28",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 102187.56,
+      "impressions": 395660,
+      "clicks": 3629
+    },
+    {
+      "date": "2026-12-28",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 204292.6,
+      "impressions": 580893,
+      "clicks": 2813
+    },
+    {
+      "date": "2026-12-29",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "interview",
+      "adId": "demo_a",
+      "spend": 123899.37,
+      "impressions": 371582,
+      "clicks": 1823
+    },
+    {
+      "date": "2026-12-29",
+      "campaign": "demo_WB_traffic_WEB",
+      "ad": "brand_story",
+      "adId": "demo_b",
+      "spend": 53003.79,
+      "impressions": 251013,
+      "clicks": 1073
+    }
+  ],
+  "creativeImages": {}
+}

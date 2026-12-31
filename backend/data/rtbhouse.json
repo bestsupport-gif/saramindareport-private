@@ -1,0 +1,997 @@
+{
+  "updatedAt": "2026-12-30T06:00:00.000Z",
+  "rows": [
+    {
+      "date": "2026-10-29",
+      "os": "AOS",
+      "impression": 21330,
+      "click": 5279,
+      "cost": 91169,
+      "action": 323
+    },
+    {
+      "date": "2026-10-29",
+      "os": "iOS",
+      "impression": 50391,
+      "click": 5244,
+      "cost": 77764,
+      "action": 646
+    },
+    {
+      "date": "2026-10-30",
+      "os": "AOS",
+      "impression": 51038,
+      "click": 14312,
+      "cost": 104975,
+      "action": 2380
+    },
+    {
+      "date": "2026-10-30",
+      "os": "iOS",
+      "impression": 13327,
+      "click": 1522,
+      "cost": 34189,
+      "action": 134
+    },
+    {
+      "date": "2026-10-31",
+      "os": "AOS",
+      "impression": 43138,
+      "click": 11319,
+      "cost": 148298,
+      "action": 671
+    },
+    {
+      "date": "2026-10-31",
+      "os": "iOS",
+      "impression": 23593,
+      "click": 6380,
+      "cost": 101673,
+      "action": 952
+    },
+    {
+      "date": "2026-11-01",
+      "os": "AOS",
+      "impression": 40340,
+      "click": 4937,
+      "cost": 66141,
+      "action": 509
+    },
+    {
+      "date": "2026-11-01",
+      "os": "iOS",
+      "impression": 57796,
+      "click": 8127,
+      "cost": 87173,
+      "action": 1040
+    },
+    {
+      "date": "2026-11-02",
+      "os": "AOS",
+      "impression": 25214,
+      "click": 5793,
+      "cost": 58267,
+      "action": 443
+    },
+    {
+      "date": "2026-11-02",
+      "os": "iOS",
+      "impression": 37433,
+      "click": 7081,
+      "cost": 76689,
+      "action": 1182
+    },
+    {
+      "date": "2026-11-03",
+      "os": "AOS",
+      "impression": 58027,
+      "click": 15875,
+      "cost": 240977,
+      "action": 2294
+    },
+    {
+      "date": "2026-11-03",
+      "os": "iOS",
+      "impression": 51683,
+      "click": 10201,
+      "cost": 149571,
+      "action": 669
+    },
+    {
+      "date": "2026-11-04",
+      "os": "AOS",
+      "impression": 33431,
+      "click": 5194,
+      "cost": 52855,
+      "action": 736
+    },
+    {
+      "date": "2026-11-04",
+      "os": "iOS",
+      "impression": 10205,
+      "click": 2361,
+      "cost": 19253,
+      "action": 464
+    },
+    {
+      "date": "2026-11-05",
+      "os": "AOS",
+      "impression": 43352,
+      "click": 12801,
+      "cost": 151561,
+      "action": 738
+    },
+    {
+      "date": "2026-11-05",
+      "os": "iOS",
+      "impression": 32331,
+      "click": 3921,
+      "cost": 69314,
+      "action": 304
+    },
+    {
+      "date": "2026-11-06",
+      "os": "AOS",
+      "impression": 24251,
+      "click": 4849,
+      "cost": 91288,
+      "action": 881
+    },
+    {
+      "date": "2026-11-06",
+      "os": "iOS",
+      "impression": 54626,
+      "click": 11850,
+      "cost": 188330,
+      "action": 2248
+    },
+    {
+      "date": "2026-11-07",
+      "os": "AOS",
+      "impression": 53641,
+      "click": 5679,
+      "cost": 194518,
+      "action": 476
+    },
+    {
+      "date": "2026-11-07",
+      "os": "iOS",
+      "impression": 55076,
+      "click": 12352,
+      "cost": 240652,
+      "action": 630
+    },
+    {
+      "date": "2026-11-08",
+      "os": "AOS",
+      "impression": 57642,
+      "click": 14900,
+      "cost": 176356,
+      "action": 2070
+    },
+    {
+      "date": "2026-11-08",
+      "os": "iOS",
+      "impression": 41113,
+      "click": 7570,
+      "cost": 85322,
+      "action": 809
+    },
+    {
+      "date": "2026-11-09",
+      "os": "AOS",
+      "impression": 43026,
+      "click": 6493,
+      "cost": 132720,
+      "action": 1109
+    },
+    {
+      "date": "2026-11-09",
+      "os": "iOS",
+      "impression": 52345,
+      "click": 6179,
+      "cost": 123718,
+      "action": 746
+    },
+    {
+      "date": "2026-11-10",
+      "os": "AOS",
+      "impression": 23205,
+      "click": 6216,
+      "cost": 96016,
+      "action": 1209
+    },
+    {
+      "date": "2026-11-10",
+      "os": "iOS",
+      "impression": 23786,
+      "click": 2647,
+      "cost": 75376,
+      "action": 224
+    },
+    {
+      "date": "2026-11-11",
+      "os": "AOS",
+      "impression": 18380,
+      "click": 4477,
+      "cost": 35207,
+      "action": 745
+    },
+    {
+      "date": "2026-11-11",
+      "os": "iOS",
+      "impression": 46381,
+      "click": 4760,
+      "cost": 200578,
+      "action": 460
+    },
+    {
+      "date": "2026-11-12",
+      "os": "AOS",
+      "impression": 33556,
+      "click": 6686,
+      "cost": 104967,
+      "action": 1223
+    },
+    {
+      "date": "2026-11-12",
+      "os": "iOS",
+      "impression": 18310,
+      "click": 1959,
+      "cost": 35793,
+      "action": 222
+    },
+    {
+      "date": "2026-11-13",
+      "os": "AOS",
+      "impression": 35221,
+      "click": 10123,
+      "cost": 93445,
+      "action": 532
+    },
+    {
+      "date": "2026-11-13",
+      "os": "iOS",
+      "impression": 47887,
+      "click": 5629,
+      "cost": 152324,
+      "action": 1058
+    },
+    {
+      "date": "2026-11-14",
+      "os": "AOS",
+      "impression": 36534,
+      "click": 10655,
+      "cost": 150972,
+      "action": 1997
+    },
+    {
+      "date": "2026-11-14",
+      "os": "iOS",
+      "impression": 51632,
+      "click": 7529,
+      "cost": 109847,
+      "action": 1200
+    },
+    {
+      "date": "2026-11-15",
+      "os": "AOS",
+      "impression": 46993,
+      "click": 7382,
+      "cost": 153918,
+      "action": 1390
+    },
+    {
+      "date": "2026-11-15",
+      "os": "iOS",
+      "impression": 51207,
+      "click": 11684,
+      "cost": 160804,
+      "action": 1768
+    },
+    {
+      "date": "2026-11-16",
+      "os": "AOS",
+      "impression": 49016,
+      "click": 11626,
+      "cost": 199804,
+      "action": 2299
+    },
+    {
+      "date": "2026-11-16",
+      "os": "iOS",
+      "impression": 21441,
+      "click": 5246,
+      "cost": 50041,
+      "action": 968
+    },
+    {
+      "date": "2026-11-17",
+      "os": "AOS",
+      "impression": 15852,
+      "click": 4236,
+      "cost": 37620,
+      "action": 308
+    },
+    {
+      "date": "2026-11-17",
+      "os": "iOS",
+      "impression": 31771,
+      "click": 9046,
+      "cost": 130354,
+      "action": 666
+    },
+    {
+      "date": "2026-11-18",
+      "os": "AOS",
+      "impression": 11930,
+      "click": 2172,
+      "cost": 44493,
+      "action": 336
+    },
+    {
+      "date": "2026-11-18",
+      "os": "iOS",
+      "impression": 59120,
+      "click": 14977,
+      "cost": 118636,
+      "action": 1122
+    },
+    {
+      "date": "2026-11-19",
+      "os": "AOS",
+      "impression": 34606,
+      "click": 3939,
+      "cost": 134325,
+      "action": 465
+    },
+    {
+      "date": "2026-11-19",
+      "os": "iOS",
+      "impression": 12261,
+      "click": 3215,
+      "cost": 46689,
+      "action": 424
+    },
+    {
+      "date": "2026-11-20",
+      "os": "AOS",
+      "impression": 47044,
+      "click": 9076,
+      "cost": 150849,
+      "action": 1496
+    },
+    {
+      "date": "2026-11-20",
+      "os": "iOS",
+      "impression": 53731,
+      "click": 12293,
+      "cost": 98874,
+      "action": 1197
+    },
+    {
+      "date": "2026-11-21",
+      "os": "AOS",
+      "impression": 14004,
+      "click": 2865,
+      "cost": 38559,
+      "action": 566
+    },
+    {
+      "date": "2026-11-21",
+      "os": "iOS",
+      "impression": 57202,
+      "click": 17061,
+      "cost": 215099,
+      "action": 3106
+    },
+    {
+      "date": "2026-11-22",
+      "os": "AOS",
+      "impression": 54238,
+      "click": 14637,
+      "cost": 236028,
+      "action": 2696
+    },
+    {
+      "date": "2026-11-22",
+      "os": "iOS",
+      "impression": 19373,
+      "click": 4790,
+      "cost": 84437,
+      "action": 364
+    },
+    {
+      "date": "2026-11-23",
+      "os": "AOS",
+      "impression": 41316,
+      "click": 8411,
+      "cost": 154523,
+      "action": 821
+    },
+    {
+      "date": "2026-11-23",
+      "os": "iOS",
+      "impression": 30245,
+      "click": 5196,
+      "cost": 84126,
+      "action": 562
+    },
+    {
+      "date": "2026-11-24",
+      "os": "AOS",
+      "impression": 35315,
+      "click": 6461,
+      "cost": 81948,
+      "action": 957
+    },
+    {
+      "date": "2026-11-24",
+      "os": "iOS",
+      "impression": 59489,
+      "click": 15717,
+      "cost": 147856,
+      "action": 1208
+    },
+    {
+      "date": "2026-11-25",
+      "os": "AOS",
+      "impression": 50788,
+      "click": 12036,
+      "cost": 222210,
+      "action": 1556
+    },
+    {
+      "date": "2026-11-25",
+      "os": "iOS",
+      "impression": 18636,
+      "click": 5525,
+      "cost": 29067,
+      "action": 523
+    },
+    {
+      "date": "2026-11-26",
+      "os": "AOS",
+      "impression": 15283,
+      "click": 4277,
+      "cost": 62812,
+      "action": 488
+    },
+    {
+      "date": "2026-11-26",
+      "os": "iOS",
+      "impression": 16770,
+      "click": 4659,
+      "cost": 62672,
+      "action": 494
+    },
+    {
+      "date": "2026-11-27",
+      "os": "AOS",
+      "impression": 41163,
+      "click": 7310,
+      "cost": 151404,
+      "action": 1150
+    },
+    {
+      "date": "2026-11-27",
+      "os": "iOS",
+      "impression": 47874,
+      "click": 5109,
+      "cost": 127113,
+      "action": 570
+    },
+    {
+      "date": "2026-11-28",
+      "os": "AOS",
+      "impression": 49832,
+      "click": 14331,
+      "cost": 75968,
+      "action": 1434
+    },
+    {
+      "date": "2026-11-28",
+      "os": "iOS",
+      "impression": 42198,
+      "click": 10969,
+      "cost": 133619,
+      "action": 1487
+    },
+    {
+      "date": "2026-11-29",
+      "os": "AOS",
+      "impression": 31645,
+      "click": 6674,
+      "cost": 116878,
+      "action": 1023
+    },
+    {
+      "date": "2026-11-29",
+      "os": "iOS",
+      "impression": 35985,
+      "click": 5098,
+      "cost": 123287,
+      "action": 763
+    },
+    {
+      "date": "2026-11-30",
+      "os": "AOS",
+      "impression": 28525,
+      "click": 5923,
+      "cost": 52110,
+      "action": 913
+    },
+    {
+      "date": "2026-11-30",
+      "os": "iOS",
+      "impression": 50312,
+      "click": 5265,
+      "cost": 78469,
+      "action": 965
+    },
+    {
+      "date": "2026-12-01",
+      "os": "AOS",
+      "impression": 45981,
+      "click": 6203,
+      "cost": 189051,
+      "action": 905
+    },
+    {
+      "date": "2026-12-01",
+      "os": "iOS",
+      "impression": 20193,
+      "click": 5327,
+      "cost": 36070,
+      "action": 736
+    },
+    {
+      "date": "2026-12-02",
+      "os": "AOS",
+      "impression": 44053,
+      "click": 10662,
+      "cost": 116982,
+      "action": 1893
+    },
+    {
+      "date": "2026-12-02",
+      "os": "iOS",
+      "impression": 17975,
+      "click": 2261,
+      "cost": 31382,
+      "action": 121
+    },
+    {
+      "date": "2026-12-03",
+      "os": "AOS",
+      "impression": 16909,
+      "click": 1874,
+      "cost": 47915,
+      "action": 276
+    },
+    {
+      "date": "2026-12-03",
+      "os": "iOS",
+      "impression": 14206,
+      "click": 3319,
+      "cost": 42625,
+      "action": 258
+    },
+    {
+      "date": "2026-12-04",
+      "os": "AOS",
+      "impression": 16766,
+      "click": 4340,
+      "cost": 74101,
+      "action": 526
+    },
+    {
+      "date": "2026-12-04",
+      "os": "iOS",
+      "impression": 12852,
+      "click": 2497,
+      "cost": 48155,
+      "action": 131
+    },
+    {
+      "date": "2026-12-05",
+      "os": "AOS",
+      "impression": 39898,
+      "click": 11434,
+      "cost": 100255,
+      "action": 615
+    },
+    {
+      "date": "2026-12-05",
+      "os": "iOS",
+      "impression": 45393,
+      "click": 6135,
+      "cost": 88480,
+      "action": 838
+    },
+    {
+      "date": "2026-12-06",
+      "os": "AOS",
+      "impression": 45575,
+      "click": 5224,
+      "cost": 152824,
+      "action": 827
+    },
+    {
+      "date": "2026-12-06",
+      "os": "iOS",
+      "impression": 21674,
+      "click": 4418,
+      "cost": 43332,
+      "action": 636
+    },
+    {
+      "date": "2026-12-07",
+      "os": "AOS",
+      "impression": 36380,
+      "click": 10109,
+      "cost": 102399,
+      "action": 1498
+    },
+    {
+      "date": "2026-12-07",
+      "os": "iOS",
+      "impression": 27126,
+      "click": 4715,
+      "cost": 47662,
+      "action": 870
+    },
+    {
+      "date": "2026-12-08",
+      "os": "AOS",
+      "impression": 57378,
+      "click": 6706,
+      "cost": 199760,
+      "action": 1052
+    },
+    {
+      "date": "2026-12-08",
+      "os": "iOS",
+      "impression": 44825,
+      "click": 10042,
+      "cost": 164846,
+      "action": 1088
+    },
+    {
+      "date": "2026-12-09",
+      "os": "AOS",
+      "impression": 32970,
+      "click": 5733,
+      "cost": 139253,
+      "action": 999
+    },
+    {
+      "date": "2026-12-09",
+      "os": "iOS",
+      "impression": 52816,
+      "click": 7402,
+      "cost": 235208,
+      "action": 568
+    },
+    {
+      "date": "2026-12-10",
+      "os": "AOS",
+      "impression": 24656,
+      "click": 5754,
+      "cost": 44279,
+      "action": 722
+    },
+    {
+      "date": "2026-12-10",
+      "os": "iOS",
+      "impression": 36248,
+      "click": 5970,
+      "cost": 71047,
+      "action": 716
+    },
+    {
+      "date": "2026-12-11",
+      "os": "AOS",
+      "impression": 35380,
+      "click": 3628,
+      "cost": 56692,
+      "action": 323
+    },
+    {
+      "date": "2026-12-11",
+      "os": "iOS",
+      "impression": 40890,
+      "click": 12186,
+      "cost": 141930,
+      "action": 1024
+    },
+    {
+      "date": "2026-12-12",
+      "os": "AOS",
+      "impression": 17212,
+      "click": 3376,
+      "cost": 38417,
+      "action": 652
+    },
+    {
+      "date": "2026-12-12",
+      "os": "iOS",
+      "impression": 58643,
+      "click": 10738,
+      "cost": 164052,
+      "action": 1642
+    },
+    {
+      "date": "2026-12-13",
+      "os": "AOS",
+      "impression": 13051,
+      "click": 1743,
+      "cost": 45418,
+      "action": 255
+    },
+    {
+      "date": "2026-12-13",
+      "os": "iOS",
+      "impression": 50091,
+      "click": 5361,
+      "cost": 95859,
+      "action": 322
+    },
+    {
+      "date": "2026-12-14",
+      "os": "AOS",
+      "impression": 46092,
+      "click": 12943,
+      "cost": 97116,
+      "action": 2398
+    },
+    {
+      "date": "2026-12-14",
+      "os": "iOS",
+      "impression": 32212,
+      "click": 6694,
+      "cost": 53521,
+      "action": 936
+    },
+    {
+      "date": "2026-12-15",
+      "os": "AOS",
+      "impression": 46391,
+      "click": 7075,
+      "cost": 139082,
+      "action": 1175
+    },
+    {
+      "date": "2026-12-15",
+      "os": "iOS",
+      "impression": 54997,
+      "click": 13810,
+      "cost": 234846,
+      "action": 1109
+    },
+    {
+      "date": "2026-12-16",
+      "os": "AOS",
+      "impression": 35198,
+      "click": 8387,
+      "cost": 124845,
+      "action": 1451
+    },
+    {
+      "date": "2026-12-16",
+      "os": "iOS",
+      "impression": 22436,
+      "click": 6299,
+      "cost": 62099,
+      "action": 567
+    },
+    {
+      "date": "2026-12-17",
+      "os": "AOS",
+      "impression": 34322,
+      "click": 5739,
+      "cost": 71062,
+      "action": 604
+    },
+    {
+      "date": "2026-12-17",
+      "os": "iOS",
+      "impression": 53849,
+      "click": 6561,
+      "cost": 167909,
+      "action": 902
+    },
+    {
+      "date": "2026-12-18",
+      "os": "AOS",
+      "impression": 46282,
+      "click": 9023,
+      "cost": 126981,
+      "action": 1285
+    },
+    {
+      "date": "2026-12-18",
+      "os": "iOS",
+      "impression": 38074,
+      "click": 4191,
+      "cost": 66180,
+      "action": 808
+    },
+    {
+      "date": "2026-12-19",
+      "os": "AOS",
+      "impression": 37070,
+      "click": 3820,
+      "cost": 155990,
+      "action": 634
+    },
+    {
+      "date": "2026-12-19",
+      "os": "iOS",
+      "impression": 12683,
+      "click": 3012,
+      "cost": 55670,
+      "action": 183
+    },
+    {
+      "date": "2026-12-20",
+      "os": "AOS",
+      "impression": 50346,
+      "click": 12517,
+      "cost": 134153,
+      "action": 2115
+    },
+    {
+      "date": "2026-12-20",
+      "os": "iOS",
+      "impression": 15990,
+      "click": 3888,
+      "cost": 54046,
+      "action": 680
+    },
+    {
+      "date": "2026-12-21",
+      "os": "AOS",
+      "impression": 37998,
+      "click": 7179,
+      "cost": 154070,
+      "action": 656
+    },
+    {
+      "date": "2026-12-21",
+      "os": "iOS",
+      "impression": 53403,
+      "click": 10514,
+      "cost": 116564,
+      "action": 1741
+    },
+    {
+      "date": "2026-12-22",
+      "os": "AOS",
+      "impression": 44086,
+      "click": 10384,
+      "cost": 78552,
+      "action": 1120
+    },
+    {
+      "date": "2026-12-22",
+      "os": "iOS",
+      "impression": 49064,
+      "click": 9191,
+      "cost": 85735,
+      "action": 1649
+    },
+    {
+      "date": "2026-12-23",
+      "os": "AOS",
+      "impression": 25287,
+      "click": 7187,
+      "cost": 48033,
+      "action": 1152
+    },
+    {
+      "date": "2026-12-23",
+      "os": "iOS",
+      "impression": 37321,
+      "click": 4416,
+      "cost": 81733,
+      "action": 532
+    },
+    {
+      "date": "2026-12-24",
+      "os": "AOS",
+      "impression": 44347,
+      "click": 5386,
+      "cost": 95815,
+      "action": 508
+    },
+    {
+      "date": "2026-12-24",
+      "os": "iOS",
+      "impression": 25610,
+      "click": 6155,
+      "cost": 104948,
+      "action": 482
+    },
+    {
+      "date": "2026-12-25",
+      "os": "AOS",
+      "impression": 33414,
+      "click": 9018,
+      "cost": 77810,
+      "action": 829
+    },
+    {
+      "date": "2026-12-25",
+      "os": "iOS",
+      "impression": 36637,
+      "click": 10165,
+      "cost": 126593,
+      "action": 594
+    },
+    {
+      "date": "2026-12-26",
+      "os": "AOS",
+      "impression": 54278,
+      "click": 15793,
+      "cost": 119264,
+      "action": 2477
+    },
+    {
+      "date": "2026-12-26",
+      "os": "iOS",
+      "impression": 33134,
+      "click": 6707,
+      "cost": 78977,
+      "action": 882
+    },
+    {
+      "date": "2026-12-27",
+      "os": "AOS",
+      "impression": 28845,
+      "click": 8072,
+      "cost": 92991,
+      "action": 1423
+    },
+    {
+      "date": "2026-12-27",
+      "os": "iOS",
+      "impression": 18670,
+      "click": 4092,
+      "cost": 57777,
+      "action": 663
+    },
+    {
+      "date": "2026-12-28",
+      "os": "AOS",
+      "impression": 36381,
+      "click": 9778,
+      "cost": 121589,
+      "action": 588
+    },
+    {
+      "date": "2026-12-28",
+      "os": "iOS",
+      "impression": 39524,
+      "click": 5448,
+      "cost": 59363,
+      "action": 927
+    },
+    {
+      "date": "2026-12-29",
+      "os": "AOS",
+      "impression": 58987,
+      "click": 9356,
+      "cost": 99913,
+      "action": 863
+    },
+    {
+      "date": "2026-12-29",
+      "os": "iOS",
+      "impression": 10091,
+      "click": 1956,
+      "cost": 23892,
+      "action": 175
+    }
+  ]
+}

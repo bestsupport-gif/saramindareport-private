@@ -1,0 +1,1265 @@
+{
+  "updatedAt": "2026-12-30T06:00:00.000Z",
+  "rows": [
+    {
+      "date": "20261104",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 29575,
+      "click": 927,
+      "action": 133,
+      "cost": 42223
+    },
+    {
+      "date": "20261104",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 44867,
+      "click": 1554,
+      "action": 324,
+      "cost": 71500
+    },
+    {
+      "date": "20261104",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 9083,
+      "click": 176,
+      "action": 58,
+      "cost": 16190
+    },
+    {
+      "date": "20261105",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 8885,
+      "click": 355,
+      "action": 80,
+      "cost": 37494
+    },
+    {
+      "date": "20261106",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 20836,
+      "click": 562,
+      "action": 92,
+      "cost": 40802
+    },
+    {
+      "date": "20261106",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 27084,
+      "click": 996,
+      "action": 367,
+      "cost": 142945
+    },
+    {
+      "date": "20261107",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 5119,
+      "click": 105,
+      "action": 31,
+      "cost": 12120
+    },
+    {
+      "date": "20261107",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 39722,
+      "click": 430,
+      "action": 167,
+      "cost": 51385
+    },
+    {
+      "date": "20261108",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 32897,
+      "click": 1159,
+      "action": 199,
+      "cost": 74214
+    },
+    {
+      "date": "20261109",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 28469,
+      "click": 875,
+      "action": 238,
+      "cost": 124035
+    },
+    {
+      "date": "20261110",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 33833,
+      "click": 1334,
+      "action": 211,
+      "cost": 113019
+    },
+    {
+      "date": "20261110",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 40904,
+      "click": 1448,
+      "action": 516,
+      "cost": 184691
+    },
+    {
+      "date": "20261111",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 8002,
+      "click": 292,
+      "action": 110,
+      "cost": 39335
+    },
+    {
+      "date": "20261111",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 33526,
+      "click": 1265,
+      "action": 253,
+      "cost": 106522
+    },
+    {
+      "date": "20261111",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 27120,
+      "click": 466,
+      "action": 186,
+      "cost": 43205
+    },
+    {
+      "date": "20261111",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 32915,
+      "click": 1233,
+      "action": 212,
+      "cost": 108822
+    },
+    {
+      "date": "20261112",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 22465,
+      "click": 686,
+      "action": 83,
+      "cost": 22290
+    },
+    {
+      "date": "20261112",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 44449,
+      "click": 1305,
+      "action": 252,
+      "cost": 54328
+    },
+    {
+      "date": "20261112",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 42205,
+      "click": 1596,
+      "action": 589,
+      "cost": 220390
+    },
+    {
+      "date": "20261113",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 22186,
+      "click": 348,
+      "action": 73,
+      "cost": 29143
+    },
+    {
+      "date": "20261113",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 47894,
+      "click": 1789,
+      "action": 577,
+      "cost": 300006
+    },
+    {
+      "date": "20261114",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 20257,
+      "click": 261,
+      "action": 61,
+      "cost": 14453
+    },
+    {
+      "date": "20261114",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 21711,
+      "click": 463,
+      "action": 115,
+      "cost": 60830
+    },
+    {
+      "date": "20261115",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 49174,
+      "click": 1276,
+      "action": 133,
+      "cost": 56982
+    },
+    {
+      "date": "20261116",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 7431,
+      "click": 267,
+      "action": 65,
+      "cost": 15140
+    },
+    {
+      "date": "20261117",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 32255,
+      "click": 878,
+      "action": 266,
+      "cost": 85094
+    },
+    {
+      "date": "20261117",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 49059,
+      "click": 992,
+      "action": 165,
+      "cost": 67136
+    },
+    {
+      "date": "20261117",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 30332,
+      "click": 470,
+      "action": 132,
+      "cost": 61239
+    },
+    {
+      "date": "20261118",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 6251,
+      "click": 245,
+      "action": 98,
+      "cost": 52266
+    },
+    {
+      "date": "20261118",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 16712,
+      "click": 548,
+      "action": 192,
+      "cost": 54224
+    },
+    {
+      "date": "20261118",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 37596,
+      "click": 1237,
+      "action": 358,
+      "cost": 116857
+    },
+    {
+      "date": "20261119",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 20000,
+      "click": 743,
+      "action": 107,
+      "cost": 53235
+    },
+    {
+      "date": "20261119",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 16554,
+      "click": 173,
+      "action": 20,
+      "cost": 9360
+    },
+    {
+      "date": "20261119",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 43581,
+      "click": 1222,
+      "action": 290,
+      "cost": 125484
+    },
+    {
+      "date": "20261120",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 36047,
+      "click": 695,
+      "action": 148,
+      "cost": 30365
+    },
+    {
+      "date": "20261120",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 10266,
+      "click": 405,
+      "action": 82,
+      "cost": 39782
+    },
+    {
+      "date": "20261120",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 24874,
+      "click": 405,
+      "action": 113,
+      "cost": 39463
+    },
+    {
+      "date": "20261121",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 26807,
+      "click": 993,
+      "action": 243,
+      "cost": 54089
+    },
+    {
+      "date": "20261121",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 23287,
+      "click": 830,
+      "action": 174,
+      "cost": 35085
+    },
+    {
+      "date": "20261121",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 48210,
+      "click": 1562,
+      "action": 473,
+      "cost": 98092
+    },
+    {
+      "date": "20261121",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 35133,
+      "click": 672,
+      "action": 212,
+      "cost": 57748
+    },
+    {
+      "date": "20261122",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 18236,
+      "click": 687,
+      "action": 125,
+      "cost": 38127
+    },
+    {
+      "date": "20261122",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 32722,
+      "click": 1194,
+      "action": 429,
+      "cost": 174278
+    },
+    {
+      "date": "20261123",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 19372,
+      "click": 625,
+      "action": 161,
+      "cost": 70862
+    },
+    {
+      "date": "20261123",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 41601,
+      "click": 1451,
+      "action": 292,
+      "cost": 163364
+    },
+    {
+      "date": "20261123",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 14205,
+      "click": 240,
+      "action": 60,
+      "cost": 20656
+    },
+    {
+      "date": "20261123",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 6320,
+      "click": 205,
+      "action": 28,
+      "cost": 13188
+    },
+    {
+      "date": "20261124",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 6208,
+      "click": 208,
+      "action": 36,
+      "cost": 19323
+    },
+    {
+      "date": "20261124",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 43730,
+      "click": 720,
+      "action": 288,
+      "cost": 126941
+    },
+    {
+      "date": "20261124",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 31061,
+      "click": 800,
+      "action": 188,
+      "cost": 63434
+    },
+    {
+      "date": "20261125",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 44934,
+      "click": 1508,
+      "action": 217,
+      "cost": 93915
+    },
+    {
+      "date": "20261125",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 39060,
+      "click": 1169,
+      "action": 218,
+      "cost": 76244
+    },
+    {
+      "date": "20261125",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 26278,
+      "click": 293,
+      "action": 84,
+      "cost": 34069
+    },
+    {
+      "date": "20261125",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 43130,
+      "click": 582,
+      "action": 80,
+      "cost": 26908
+    },
+    {
+      "date": "20261126",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 22476,
+      "click": 442,
+      "action": 79,
+      "cost": 45690
+    },
+    {
+      "date": "20261126",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 26347,
+      "click": 939,
+      "action": 267,
+      "cost": 158414
+    },
+    {
+      "date": "20261126",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 23173,
+      "click": 245,
+      "action": 30,
+      "cost": 17338
+    },
+    {
+      "date": "20261128",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 30973,
+      "click": 789,
+      "action": 224,
+      "cost": 120180
+    },
+    {
+      "date": "20261129",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 49245,
+      "click": 1314,
+      "action": 239,
+      "cost": 57681
+    },
+    {
+      "date": "20261129",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 16459,
+      "click": 216,
+      "action": 38,
+      "cost": 19872
+    },
+    {
+      "date": "20261129",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 25322,
+      "click": 750,
+      "action": 133,
+      "cost": 69306
+    },
+    {
+      "date": "20261129",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 21153,
+      "click": 519,
+      "action": 191,
+      "cost": 72667
+    },
+    {
+      "date": "20261130",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 30939,
+      "click": 434,
+      "action": 104,
+      "cost": 35226
+    },
+    {
+      "date": "20261130",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 6082,
+      "click": 133,
+      "action": 29,
+      "cost": 8052
+    },
+    {
+      "date": "20261130",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 47924,
+      "click": 1816,
+      "action": 327,
+      "cost": 144792
+    },
+    {
+      "date": "20261130",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 5352,
+      "click": 126,
+      "action": 31,
+      "cost": 9319
+    },
+    {
+      "date": "20261201",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 35245,
+      "click": 756,
+      "action": 283,
+      "cost": 84104
+    },
+    {
+      "date": "20261201",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 12317,
+      "click": 240,
+      "action": 32,
+      "cost": 7625
+    },
+    {
+      "date": "20261201",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 13481,
+      "click": 491,
+      "action": 144,
+      "cost": 29548
+    },
+    {
+      "date": "20261201",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 46418,
+      "click": 1651,
+      "action": 580,
+      "cost": 116304
+    },
+    {
+      "date": "20261202",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 10211,
+      "click": 376,
+      "action": 135,
+      "cost": 42766
+    },
+    {
+      "date": "20261202",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 19859,
+      "click": 286,
+      "action": 49,
+      "cost": 10560
+    },
+    {
+      "date": "20261202",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 14994,
+      "click": 530,
+      "action": 197,
+      "cost": 41331
+    },
+    {
+      "date": "20261202",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 46275,
+      "click": 1208,
+      "action": 349,
+      "cost": 183282
+    },
+    {
+      "date": "20261203",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 47136,
+      "click": 791,
+      "action": 135,
+      "cost": 42212
+    },
+    {
+      "date": "20261203",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 34785,
+      "click": 702,
+      "action": 230,
+      "cost": 133970
+    },
+    {
+      "date": "20261203",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 47697,
+      "click": 790,
+      "action": 296,
+      "cost": 156347
+    },
+    {
+      "date": "20261203",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 22701,
+      "click": 891,
+      "action": 138,
+      "cost": 48347
+    },
+    {
+      "date": "20261204",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 47138,
+      "click": 559,
+      "action": 116,
+      "cost": 59253
+    },
+    {
+      "date": "20261204",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 29572,
+      "click": 990,
+      "action": 339,
+      "cost": 147598
+    },
+    {
+      "date": "20261204",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 49814,
+      "click": 1199,
+      "action": 344,
+      "cost": 139367
+    },
+    {
+      "date": "20261204",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 9229,
+      "click": 161,
+      "action": 54,
+      "cost": 27643
+    },
+    {
+      "date": "20261205",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 33238,
+      "click": 596,
+      "action": 168,
+      "cost": 85824
+    },
+    {
+      "date": "20261205",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 36720,
+      "click": 942,
+      "action": 330,
+      "cost": 187515
+    },
+    {
+      "date": "20261206",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 44114,
+      "click": 988,
+      "action": 316,
+      "cost": 112053
+    },
+    {
+      "date": "20261206",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 26296,
+      "click": 358,
+      "action": 117,
+      "cost": 50541
+    },
+    {
+      "date": "20261206",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 5059,
+      "click": 51,
+      "action": 10,
+      "cost": 5645
+    },
+    {
+      "date": "20261207",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 5817,
+      "click": 227,
+      "action": 82,
+      "cost": 40547
+    },
+    {
+      "date": "20261207",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 39759,
+      "click": 1101,
+      "action": 308,
+      "cost": 81951
+    },
+    {
+      "date": "20261207",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 18088,
+      "click": 634,
+      "action": 73,
+      "cost": 30410
+    },
+    {
+      "date": "20261207",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 26770,
+      "click": 676,
+      "action": 166,
+      "cost": 49063
+    },
+    {
+      "date": "20261208",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 37363,
+      "click": 1129,
+      "action": 445,
+      "cost": 264339
+    },
+    {
+      "date": "20261209",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 8610,
+      "click": 246,
+      "action": 34,
+      "cost": 9191
+    },
+    {
+      "date": "20261210",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 44746,
+      "click": 1453,
+      "action": 222,
+      "cost": 62936
+    },
+    {
+      "date": "20261211",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 44753,
+      "click": 979,
+      "action": 278,
+      "cost": 99833
+    },
+    {
+      "date": "20261212",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 49260,
+      "click": 1395,
+      "action": 287,
+      "cost": 65525
+    },
+    {
+      "date": "20261212",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 33812,
+      "click": 1297,
+      "action": 147,
+      "cost": 55070
+    },
+    {
+      "date": "20261213",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 9600,
+      "click": 324,
+      "action": 89,
+      "cost": 22087
+    },
+    {
+      "date": "20261214",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 8079,
+      "click": 118,
+      "action": 31,
+      "cost": 17703
+    },
+    {
+      "date": "20261214",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 31833,
+      "click": 548,
+      "action": 203,
+      "cost": 58911
+    },
+    {
+      "date": "20261215",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 14826,
+      "click": 221,
+      "action": 45,
+      "cost": 24496
+    },
+    {
+      "date": "20261216",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 20836,
+      "click": 598,
+      "action": 156,
+      "cost": 78558
+    },
+    {
+      "date": "20261216",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 13193,
+      "click": 438,
+      "action": 94,
+      "cost": 45213
+    },
+    {
+      "date": "20261216",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 9668,
+      "click": 278,
+      "action": 91,
+      "cost": 19537
+    },
+    {
+      "date": "20261217",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 29936,
+      "click": 988,
+      "action": 208,
+      "cost": 100774
+    },
+    {
+      "date": "20261217",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 25017,
+      "click": 733,
+      "action": 293,
+      "cost": 89123
+    },
+    {
+      "date": "20261217",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 45657,
+      "click": 1067,
+      "action": 367,
+      "cost": 140221
+    },
+    {
+      "date": "20261217",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 24159,
+      "click": 864,
+      "action": 121,
+      "cost": 67469
+    },
+    {
+      "date": "20261218",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 9939,
+      "click": 390,
+      "action": 63,
+      "cost": 15691
+    },
+    {
+      "date": "20261218",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 44396,
+      "click": 712,
+      "action": 266,
+      "cost": 151678
+    },
+    {
+      "date": "20261218",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 44800,
+      "click": 1393,
+      "action": 361,
+      "cost": 104379
+    },
+    {
+      "date": "20261218",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 39796,
+      "click": 1497,
+      "action": 244,
+      "cost": 64271
+    },
+    {
+      "date": "20261219",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 49220,
+      "click": 1864,
+      "action": 473,
+      "cost": 217971
+    },
+    {
+      "date": "20261219",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 6616,
+      "click": 225,
+      "action": 30,
+      "cost": 17137
+    },
+    {
+      "date": "20261220",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 5058,
+      "click": 118,
+      "action": 29,
+      "cost": 14563
+    },
+    {
+      "date": "20261221",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 26954,
+      "click": 862,
+      "action": 107,
+      "cost": 26374
+    },
+    {
+      "date": "20261221",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 11950,
+      "click": 432,
+      "action": 96,
+      "cost": 32435
+    },
+    {
+      "date": "20261221",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 48652,
+      "click": 1192,
+      "action": 372,
+      "cost": 205654
+    },
+    {
+      "date": "20261222",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 14925,
+      "click": 149,
+      "action": 36,
+      "cost": 16383
+    },
+    {
+      "date": "20261222",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 19284,
+      "click": 397,
+      "action": 89,
+      "cost": 19943
+    },
+    {
+      "date": "20261222",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 24991,
+      "click": 340,
+      "action": 107,
+      "cost": 23440
+    },
+    {
+      "date": "20261223",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 31032,
+      "click": 1063,
+      "action": 208,
+      "cost": 66480
+    },
+    {
+      "date": "20261223",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 11980,
+      "click": 182,
+      "action": 44,
+      "cost": 9520
+    },
+    {
+      "date": "20261223",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 19201,
+      "click": 668,
+      "action": 133,
+      "cost": 61981
+    },
+    {
+      "date": "20261224",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 7873,
+      "click": 192,
+      "action": 52,
+      "cost": 29391
+    },
+    {
+      "date": "20261224",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 29982,
+      "click": 721,
+      "action": 240,
+      "cost": 124505
+    },
+    {
+      "date": "20261225",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 23856,
+      "click": 281,
+      "action": 38,
+      "cost": 20810
+    },
+    {
+      "date": "20261225",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 46989,
+      "click": 1323,
+      "action": 374,
+      "cost": 171708
+    },
+    {
+      "date": "20261225",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 36710,
+      "click": 1034,
+      "action": 367,
+      "cost": 102131
+    },
+    {
+      "date": "20261226",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 23184,
+      "click": 392,
+      "action": 96,
+      "cost": 19490
+    },
+    {
+      "date": "20261226",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 15551,
+      "click": 591,
+      "action": 148,
+      "cost": 71019
+    },
+    {
+      "date": "20261226",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 10900,
+      "click": 411,
+      "action": 115,
+      "cost": 25079
+    },
+    {
+      "date": "20261227",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 7994,
+      "click": 164,
+      "action": 39,
+      "cost": 17800
+    },
+    {
+      "date": "20261227",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 34646,
+      "click": 764,
+      "action": 88,
+      "cost": 22038
+    },
+    {
+      "date": "20261227",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 10960,
+      "click": 153,
+      "action": 29,
+      "cost": 11829
+    },
+    {
+      "date": "20261228",
+      "network": "DemoOfferwallA",
+      "os": "iOS",
+      "impression": 17624,
+      "click": 599,
+      "action": 201,
+      "cost": 110874
+    },
+    {
+      "date": "20261228",
+      "network": "DemoOfferwallB",
+      "os": "AOS",
+      "impression": 5411,
+      "click": 164,
+      "action": 58,
+      "cost": 32030
+    },
+    {
+      "date": "20261228",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 37176,
+      "click": 1020,
+      "action": 246,
+      "cost": 127412
+    },
+    {
+      "date": "20261229",
+      "network": "DemoOfferwallA",
+      "os": "AOS",
+      "impression": 49229,
+      "click": 1808,
+      "action": 233,
+      "cost": 123387
+    },
+    {
+      "date": "20261229",
+      "network": "DemoOfferwallB",
+      "os": "iOS",
+      "impression": 26630,
+      "click": 661,
+      "action": 169,
+      "cost": 58178
+    }
+  ]
+}
